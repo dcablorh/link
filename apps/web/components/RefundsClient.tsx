@@ -1,0 +1,205 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { Badge, Button, Card, Money, Notice, StatusBadge, inputClass } from "@sottolink/ui";
+import { ApiError, apiSend, parseAmountToMinor } from "@/lib/client";
+import { CopyButton } from "./CopyButton";
+
+interface PaymentOption {
+  id: string;
+  invoiceId: string;
+  invoiceLabel: string;
+  appliedMinor: string;
+  txHash: string;
+  assetCode: string;
+  assetIssuer: string | null;
+}
+
+interface RefundItem {
+  id: string;
+  invoiceId: string;
+  ledgerEventId: string;
+  amountMinor: string;
+  destination: string;
+  assetCode: string;
+  assetIssuer: string | null;
+  reason: string;
+  status: string;
+  txHash: string | null;
+  createdAt: string;
+  requestedBy: string;
+}
+
+export function RefundsClient({
+  role,
+  payments,
+  refunds,
+  assetDecimals,
+  payoutEnabled,
+}: {
+  role: string;
+  payments: PaymentOption[];
+  refunds: RefundItem[];
+  assetDecimals: number;
+  payoutEnabled: boolean;
+}) {
+  const router = useRouter();
+  const [paymentId, setPaymentId] = useState(payments[0]?.id ?? "");
+  const [amount, setAmount] = useState("");
+  const [destination, setDestination] = useState("");
+  const [reason, setReason] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  const selected = payments.find((p) => p.id === paymentId);
+
+  async function submitRequest(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+    setNotice(null);
+    if (!selected) return setError("Select a verified payment to refund against.");
+    const minor = parseAmountToMinor(amount, assetDecimals);
+    if (!minor || BigInt(minor) <= 0n) return setError(`Enter a valid ${selected.assetCode} amount.`);
+    if (destination.trim().length < 20) return setError("Enter the destination Stellar address.");
+    if (reason.trim().length < 3) return setError("Add a refund reason.");
+    setBusy("request");
+    try {
+      await apiSend("/api/refunds", "POST", {
+        invoiceId: selected.invoiceId,
+        paymentId: selected.id,
+        amountMinor: minor,
+        destination: destination.trim(),
+        assetCode: selected.assetCode,
+        assetIssuer: selected.assetIssuer ?? undefined,
+        reason,
+      });
+      setAmount("");
+      setReason("");
+      setNotice("Refund requested. An owner must approve it before any funds move.");
+      router.refresh();
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Could not request the refund.");
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function act(refundId: string, action: "approve" | "reject" | "payout") {
+    setError(null);
+    setNotice(null);
+    setBusy(`${action}:${refundId}`);
+    try {
+      const result = await apiSend<{ txHash?: string }>(`/api/refunds/${refundId}/${action}`, "POST", action === "reject" ? { note: "Rejected by owner" } : undefined);
+      if (action === "payout" && result.txHash) {
+        setNotice(`Payout submitted on testnet: ${result.txHash}`);
+      }
+      router.refresh();
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Action failed.");
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  return (
+    <div className="space-y-6">
+      {error ? <Notice tone="danger">{error}</Notice> : null}
+      {notice ? <Notice tone="success">{notice}</Notice> : null}
+
+      {role === "owner" || role === "cashier" ? (
+        <Card className="p-5">
+          <h2 className="text-base font-semibold">Request a refund</h2>
+          <p className="mt-1 text-[13px] text-muted">
+            Refunds must reference a verified payment. Cashiers can only request within their delegated limit; an owner approves every refund.
+          </p>
+          {payments.length === 0 ? (
+            <p className="mt-4 text-sm text-muted">No verified payments are available to refund yet.</p>
+          ) : (
+            <form onSubmit={submitRequest} className="mt-4 grid gap-4 sm:grid-cols-2">
+              <div className="sm:col-span-2">
+                <label htmlFor="refund-payment" className="mb-1 block text-[13px] font-medium">Verified payment</label>
+                <select id="refund-payment" className={inputClass} value={paymentId} onChange={(e) => setPaymentId(e.target.value)}>
+                  {payments.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.invoiceLabel} · {(Number(p.appliedMinor) / 10 ** assetDecimals).toFixed(2)} {p.assetCode} · {p.txHash.slice(0, 10)}…
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label htmlFor="refund-amount" className="mb-1 block text-[13px] font-medium">
+                  Amount ({selected?.assetCode ?? "asset"})
+                </label>
+                <input id="refund-amount" className={inputClass} inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="e.g. 5.00" />
+              </div>
+              <div>
+                <label htmlFor="refund-destination" className="mb-1 block text-[13px] font-medium">Destination Stellar address</label>
+                <input id="refund-destination" className={inputClass} value={destination} onChange={(e) => setDestination(e.target.value)} placeholder="G… or M…" />
+              </div>
+              <div className="sm:col-span-2">
+                <label htmlFor="refund-reason" className="mb-1 block text-[13px] font-medium">Reason</label>
+                <input id="refund-reason" className={inputClass} value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Customer returned an item" maxLength={300} />
+              </div>
+              <div className="sm:col-span-2">
+                <Button type="submit" disabled={busy !== null}>
+                  {busy === "request" ? "Submitting…" : "Request refund"}
+                </Button>
+              </div>
+            </form>
+          )}
+        </Card>
+      ) : null}
+
+      {refunds.length === 0 ? (
+        <Card className="p-6 text-sm text-muted">No refunds requested yet.</Card>
+      ) : (
+        <div className="space-y-3">
+          {refunds.map((r) => (
+            <Card key={r.id} className="p-4">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <StatusBadge status={r.status} />
+                    <Money amount={r.amountMinor} decimals={assetDecimals} code={r.assetCode} className="font-semibold" />
+                  </div>
+                  <p className="mt-1 text-sm">{r.reason}</p>
+                  <p className="mt-1 break-all text-[12px] text-muted">To: {r.destination}</p>
+                  {r.txHash ? (
+                    <div className="mt-1 flex flex-wrap items-center gap-2">
+                      <span className="break-all font-mono text-[12px] text-muted">{r.txHash}</span>
+                      <CopyButton value={r.txHash} label="Copy hash" className="min-h-[28px] rounded-ctl border border-line px-2 text-[12px]" />
+                    </div>
+                  ) : null}
+                  <p className="mt-1 text-[12px] text-muted">Requested {new Date(r.createdAt).toLocaleString()}</p>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {role === "owner" && r.status === "pending_approval" ? (
+                    <>
+                      <Button size="sm" onClick={() => act(r.id, "approve")} disabled={busy !== null}>
+                        {busy === `approve:${r.id}` ? "Approving…" : "Approve"}
+                      </Button>
+                      <Button size="sm" variant="danger" onClick={() => act(r.id, "reject")} disabled={busy !== null}>
+                        Reject
+                      </Button>
+                    </>
+                  ) : null}
+                  {role === "owner" && r.status === "approved" ? (
+                    payoutEnabled ? (
+                      <Button size="sm" variant="secondary" onClick={() => act(r.id, "payout")} disabled={busy !== null}>
+                        {busy === `payout:${r.id}` ? "Submitting…" : "Submit testnet payout"}
+                      </Button>
+                    ) : (
+                      <Badge tone="neutral">Approved · settle from merchant wallet</Badge>
+                    )
+                  ) : null}
+                </div>
+              </div>
+            </Card>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
