@@ -1,0 +1,201 @@
+import Link from "next/link";
+import { Badge, Card, EmptyState, LinkButton, Money, PageHeader, Stat, StatusBadge, formatMoney } from "@sottolink/ui";
+import { requireSession, sessionActor } from "@/lib/auth";
+import {
+  getDailyReport,
+  getDb,
+  getOpenShift,
+  listExceptions,
+  listInvoices,
+  listPayments,
+  listRefunds,
+} from "@sottolink/db";
+import { formatUsdc } from "@/lib/client";
+import { paymentView } from "@/lib/view";
+
+export const dynamic = "force-dynamic";
+
+export default async function DashboardPage() {
+  const session = await requireSession();
+  const actor = sessionActor(session);
+  const db = await getDb();
+  const now = Date.now();
+  const report = await getDailyReport(db, actor, { fromMs: now - 86_400_000, toMs: now + 60_000 });
+  const invoices = await listInvoices(db, actor, { limit: 8 });
+  const payments = (await listPayments(db, actor, 5)).map(paymentView);
+  const openExceptions = (await listExceptions(db, actor)).filter((e) => e.status === "open");
+  const refunds = await listRefunds(db, actor).catch(() => []);
+  const pendingRefunds = refunds.filter((r) => r.status === "pending_approval" || r.status === "approved");
+  const openInvoices = await listInvoices(db, actor, { limit: 200 });
+  const outstanding = openInvoices.filter((i) => ["open", "partially_paid", "expired"].includes(i.status));
+  const outstandingLocal = outstanding.reduce((sum, i) => sum + (i.totalMinor - (i.expectedAssetMinor ? (i.totalMinor * i.receivedMinor) / (i.expectedAssetMinor || 1n) : 0n)), 0n);
+  const shift = session.role === "cashier" ? await getOpenShift(db, actor) : null;
+  const assetCode = report.assetCode;
+
+  return (
+    <div>
+      <PageHeader
+        title={`Good day, ${session.name.split(" ")[0]}`}
+        subtitle="Today at a glance — settled amounts come from finalized testnet ledger events."
+        actions={
+          <>
+            <LinkButton href="/invoices/new" variant="primary">
+              New invoice
+            </LinkButton>
+            <LinkButton href="/pos" variant="secondary">
+              Open POS
+            </LinkButton>
+          </>
+        }
+      />
+
+      {shift ? (
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-card border border-accent/25 bg-accent/5 px-4 py-3 text-sm">
+          <span>
+            <span className="font-medium">Shift open</span> since {new Date(shift.openedAt).toLocaleTimeString()}
+          </span>
+          <Link href="/pos" className="font-medium text-accent underline underline-offset-2">
+            Go to POS
+          </Link>
+        </div>
+      ) : null}
+
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <Stat
+          label="Today's settled sales"
+          value={
+            <span className="flex items-baseline gap-1">
+              {formatMoney(report.totals.settledAssetMinor, 7)}
+              <span className="text-sm font-medium text-muted">{assetCode}</span>
+            </span>
+          }
+          hint={`${report.totals.paymentsCount} verified payment${report.totals.paymentsCount === 1 ? "" : "s"} · last 24h`}
+        />
+        <Stat
+          label="Outstanding invoices"
+          value={String(outstanding.length)}
+          hint={`${formatMoney(outstandingLocal, 2)} GHS estimated value`}
+        />
+        <Stat
+          label="Pending refunds"
+          value={String(pendingRefunds.length)}
+          hint={pendingRefunds.length === 0 ? "Nothing waiting for approval" : "Needs owner review"}
+        />
+        <Stat
+          label="Open exceptions"
+          value={String(openExceptions.length)}
+          hint={openExceptions.length === 0 ? "All payments matched" : "Payments held, not credited"}
+        />
+      </div>
+
+      <div className="mt-6 grid gap-6 lg:grid-cols-3">
+        <Card className="lg:col-span-2">
+          <div className="flex items-center justify-between border-b border-line px-5 py-4">
+            <h2 className="text-base font-semibold">Recent invoices</h2>
+            <Link href="/invoices" className="text-[13px] font-medium text-accent underline underline-offset-2">
+              View all
+            </Link>
+          </div>
+          {invoices.length === 0 ? (
+            <div className="p-5">
+              <EmptyState
+                title="No invoices yet"
+                body="Create your first GHS-priced invoice. Customers pay in USDC on Stellar testnet and we match the payment automatically."
+                action={<LinkButton href="/invoices/new">Create an invoice</LinkButton>}
+              />
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-sm">
+                <thead className="text-[12px] uppercase tracking-wide text-muted">
+                  <tr className="border-b border-line">
+                    <th className="px-5 py-2 font-medium">Invoice</th>
+                    <th className="px-5 py-2 font-medium">Customer</th>
+                    <th className="px-5 py-2 font-medium">Amount</th>
+                    <th className="px-5 py-2 font-medium">Status</th>
+                    <th className="px-5 py-2" />
+                  </tr>
+                </thead>
+                <tbody>
+                  {invoices.map((inv) => (
+                    <tr key={inv.id} className="border-b border-line last:border-0">
+                      <td className="px-5 py-3">
+                        <span className="font-medium">{inv.publicToken.slice(5, 12)}</span>
+                        <span className="block text-[12px] text-muted">#{inv.invoiceSeq.toString()}</span>
+                      </td>
+                      <td className="px-5 py-3 text-muted">{inv.customerName ?? "—"}</td>
+                      <td className="px-5 py-3">
+                        <Money amount={inv.totalMinor} decimals={inv.localDecimals} code={inv.localCurrency} />
+                      </td>
+                      <td className="px-5 py-3">
+                        <StatusBadge status={inv.status} />
+                      </td>
+                      <td className="px-5 py-3 text-right">
+                        <Link href={`/invoices/${inv.id}`} className="text-[13px] font-medium text-accent underline underline-offset-2">
+                          Open
+                        </Link>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </Card>
+
+        <div className="space-y-6">
+          <Card>
+            <div className="flex items-center justify-between border-b border-line px-5 py-4">
+              <h2 className="text-base font-semibold">Latest payments</h2>
+              <Link href="/payments" className="text-[13px] font-medium text-accent underline underline-offset-2">
+                Ledger
+              </Link>
+            </div>
+            {payments.length === 0 ? (
+              <p className="px-5 py-6 text-sm text-muted">No verified ledger payments yet.</p>
+            ) : (
+              <ul className="divide-y divide-line">
+                {payments.map((p) => (
+                  <li key={p.id} className="px-5 py-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <Money amount={p.appliedMinor} decimals={7} code={assetCode} />
+                      <Badge tone={p.outcome === "allocated" ? "success" : p.outcome === "exception" ? "warning" : "danger"}>
+                        {p.outcomeReason ?? p.outcome}
+                      </Badge>
+                    </div>
+                    <p className="mt-1 truncate font-mono text-[12px] text-muted" title={p.txHash}>
+                      {p.txHash.slice(0, 18)}…
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Card>
+
+          <Card className="p-5">
+            <h2 className="text-base font-semibold">Network</h2>
+            <dl className="mt-3 space-y-2 text-sm">
+              <div className="flex justify-between gap-2">
+                <dt className="text-muted">Environment</dt>
+                <dd className="font-medium">Stellar Testnet</dd>
+              </div>
+              <div className="flex justify-between gap-2">
+                <dt className="text-muted">Settlement asset</dt>
+                <dd className="font-medium">{assetCode}</dd>
+              </div>
+              <div className="flex justify-between gap-2">
+                <dt className="text-muted">Rate source</dt>
+                <dd className="max-w-[60%] truncate text-right text-[13px]" title={invoices[0] ? undefined : undefined}>
+                  Disclosed fixture
+                </dd>
+              </div>
+            </dl>
+            <p className="mt-3 text-[13px] text-muted">
+              Payments are only credited after a finalized ledger event is verified against the invoice reference.
+            </p>
+          </Card>
+        </div>
+      </div>
+    </div>
+  );
+}

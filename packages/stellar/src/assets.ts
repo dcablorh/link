@@ -62,6 +62,15 @@ export function assetFromHorizonFields(fields: {
   return null;
 }
 
+/** Stellar Asset Contract id for a classic asset (or the contract id itself for contract assets). */
+export function sacContractId(asset: AssetId, passphrase: string): string {
+  if (asset.kind === "contract") {
+    if (!asset.contractId) throw new RangeError("Contract asset is missing its contract id");
+    return asset.contractId;
+  }
+  return toStellarAsset(asset).contractId(passphrase);
+}
+
 export function describeAsset(asset: AssetId): string {
   return assetKey(asset);
 }

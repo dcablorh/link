@@ -1,0 +1,26 @@
+{
+  "name": "@sottolink/worker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "tsx src/cli.ts index",
+    "migrate": "tsx src/cli.ts migrate",
+    "seed": "tsx src/cli.ts seed",
+    "smoke:testnet": "tsx src/cli.ts smoke",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@sottolink/db": "workspace:*",
+    "@sottolink/domain": "workspace:*",
+    "@sottolink/stellar": "workspace:*",
+    "dotenv": "16.4.7",
+    "tsx": "4.19.2"
+  },
+  "devDependencies": {
+    "typescript": "5.7.2",
+    "vitest": "2.1.8"
+  }
+}

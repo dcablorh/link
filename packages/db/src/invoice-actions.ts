@@ -261,6 +261,11 @@ export async function listQuotes(db: Db, invoiceId: string): Promise<QuoteRecord
   return res.rows.map(mapQuote);
 }
 
+export async function listLatestQuote(db: Db, invoiceId: string): Promise<QuoteRecord | null> {
+  const res = await db.query("select * from quotes where invoice_id = $1 order by created_at desc limit 1", [invoiceId]);
+  return res.rows[0] ? mapQuote(res.rows[0]) : null;
+}
+
 export async function hydrateInvoiceById(db: Db, invoiceId: string): Promise<InvoiceRecord | null> {
   const res = await db.query(
     `select i.*, s.name as store_name from invoices i join stores s on s.id = i.store_id where i.id = $1`,
