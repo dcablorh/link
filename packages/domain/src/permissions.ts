@@ -63,10 +63,11 @@ export function assertCan(actor: Actor, capability: Capability, storeId?: string
   }
 }
 
-export class ForbiddenError extends Error {
-  readonly code = "FORBIDDEN" as const;
+import { DomainError } from "./errors.js";
+
+export class ForbiddenError extends DomainError {
   constructor(message: string) {
-    super(message);
+    super("FORBIDDEN", message);
     this.name = "ForbiddenError";
   }
 }

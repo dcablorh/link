@@ -1,0 +1,29 @@
+{
+  "name": "@sottolink/db",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "0.6.4",
+    "@sottolink/domain": "workspace:*",
+    "@sottolink/stellar": "workspace:*",
+    "pg": "8.23.1",
+    "zod": "3.24.1"
+  },
+  "devDependencies": {
+    "@types/pg": "8.11.10",
+    "typescript": "5.7.2",
+    "vitest": "2.1.8",
+    "@stellar/stellar-sdk": "17.5.0"
+  }
+}
