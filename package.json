@@ -1,0 +1,31 @@
+{
+  "name": "sottolink",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@9.15.9",
+  "engines": {
+    "node": ">=20.9.0"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @sottolink/web dev",
+    "build": "pnpm -r --if-present build",
+    "lint": "pnpm -r --if-present lint",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "test": "pnpm -r --if-present test",
+    "test:watch": "pnpm --filter @sottolink/domain test:watch",
+    "test:e2e": "playwright test",
+    "db:migrate": "pnpm --filter @sottolink/worker migrate",
+    "seed": "pnpm --filter @sottolink/worker seed",
+    "worker": "pnpm --filter @sottolink/worker start",
+    "smoke:testnet": "pnpm --filter @sottolink/worker smoke:testnet",
+    "contract:test": "cd contracts/sottolink && cargo test",
+    "testnet:deploy": "bash scripts/deploy-testnet.sh"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.49.1",
+    "@types/node": "22.10.2",
+    "prettier": "3.4.2",
+    "typescript": "5.7.2",
+    "vitest": "2.1.8"
+  }
+}
