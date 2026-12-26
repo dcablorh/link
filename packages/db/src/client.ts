@@ -141,7 +141,7 @@ export interface DbOptions {
 function resolveDbOptions(options: DbOptions = {}): { databaseUrl?: string; pgliteDir: string } {
   return {
     databaseUrl: options.databaseUrl ?? process.env.DATABASE_URL ?? undefined,
-    pgliteDir: options.pgliteDir ?? process.env.PGLITE_DIR ?? resolve(process.cwd(), ".pglite"),
+    pgliteDir: options.pgliteDir ?? process.env.PGLITE_DIR ?? (process.env.VERCEL ? "/tmp/.pglite" : resolve(process.cwd(), ".pglite")),
   };
 }
 
@@ -159,6 +159,13 @@ export async function getDb(): Promise<Db> {
     g.__sottolinkDb = (async () => {
       const db = await createDb();
       await migrate(db);
+      if (process.env.AUTO_SEED === "true") {
+        const existing = await db.query("select 1 from users limit 1");
+        if (existing.rows.length === 0) {
+          const { seed } = await import("./seed.js");
+          await seed(db);
+        }
+      }
       return db;
     })().catch((err) => {
       g.__sottolinkDb = undefined;

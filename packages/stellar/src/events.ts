@@ -1,15 +1,19 @@
 import { Address, scValToNative, xdr } from "@stellar/stellar-sdk";
 import type { VerifiedPaymentEvent, AssetId } from "@sottolink/domain";
-import { parseDestination } from "./addresses.js";
+import { encodeMuxedContractAddress, isContractAddress, parseDestination } from "./addresses.js";
 
 /**
- * Decodes an asset transfer event from the Stellar Asset Contract (SAC) transfer
- * event shape:
- *   topics: [symbol("transfer"), from: Address, to: Address]
- *   data:   amount: i128
+ * Decodes an asset transfer event from the Stellar Asset Contract (SAC).
  *
- * The `to` topic may be a CAP-84 muxed contract address (W...), which carries the
- * uint64 invoice id. This is the primary routing mechanism for SottoLink.
+ * Supports both SAC transfer event shapes:
+ * 1. Protocol 23+/30 CAP-67 + CAP-84 muxed transfer shape (observed live on Testnet):
+ *      topics: [symbol("transfer"), from: Address, to: Address (C... or G...), asset?: string]
+ *      data:   Map { amount: i128, to_muxed_id?: u64 | string | Bytes }
+ *    When `to` is a `C...` contract address and `to_muxed_id` is a positive uint64,
+ *    the destination is reconstructed as the CAP-84 `W...` muxed contract address.
+ * 2. Classic SAC transfer shape:
+ *      topics: [symbol("transfer"), from: Address, to: Address (G..., C..., or W...)]
+ *      data:   amount: i128
  */
 export interface SacTransferInput {
   network: VerifiedPaymentEvent["network"];
@@ -29,24 +33,51 @@ export interface DecodedTransfer {
   amountMinor: bigint;
 }
 
+function toBigIntAmount(val: unknown): bigint | null {
+  if (typeof val === "bigint") return val;
+  if (typeof val === "number" && Number.isInteger(val)) return BigInt(val);
+  if (typeof val === "string" && /^d+$/.test(val)) return BigInt(val);
+  return null;
+}
+
 export function decodeSacTransfer(topics: xdr.ScVal[], value: xdr.ScVal): DecodedTransfer | null {
   if (topics.length < 3) return null;
   const fnName = safeSymbol(topics[0]!);
   if (fnName !== "transfer") return null;
   const from = addressFromScVal(topics[1]!);
-  const to = addressFromScVal(topics[2]!);
-  if (!from || !to) return null;
-  let amount: bigint;
+  const rawTo = addressFromScVal(topics[2]!);
+  if (!from || !rawTo) return null;
+
+  let amount: bigint | null = null;
+  let toMuxedId: bigint | null = null;
+
   try {
     const native = scValToNative(value);
-    if (typeof native === "bigint") amount = native;
-    else if (typeof native === "number" && Number.isInteger(native)) amount = BigInt(native);
-    else if (typeof native === "string" && /^\d+$/.test(native)) amount = BigInt(native);
-    else return null;
+    const direct = toBigIntAmount(native);
+    if (direct !== null) {
+      amount = direct;
+    } else if (native && typeof native === "object") {
+      const record = native as Record<string, unknown>;
+      amount = toBigIntAmount(record.amount);
+      if (record.to_muxed_id !== undefined && record.to_muxed_id !== null) {
+        toMuxedId = toBigIntAmount(record.to_muxed_id);
+      }
+    }
   } catch {
     return null;
   }
-  if (amount < 0n) return null;
+
+  if (amount === null || amount < 0n) return null;
+
+  let to = rawTo;
+  if (toMuxedId !== null && toMuxedId > 0n && isContractAddress(rawTo)) {
+    try {
+      to = encodeMuxedContractAddress(rawTo, toMuxedId);
+    } catch {
+      // Keep rawTo if toMuxedId is out of uint64 range
+    }
+  }
+
   return { from, to, amountMinor: amount };
 }
 

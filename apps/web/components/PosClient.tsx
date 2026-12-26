@@ -65,7 +65,7 @@ export function PosClient({
   const [notice, setNotice] = useState<string | null>(null);
   const [checkout, setCheckout] = useState<CheckoutResult | null>(null);
   const [online, setOnline] = useState(true);
-  const [paidReceipts, setPaidReceipts] = useState<Array<{ publicToken: string;\n  amountMinor: string; txHash: string }>>([]);
+  const [paidReceipts, setPaidReceipts] = useState<Array<{ publicToken: string; amountMinor: string; txHash: string }>>([]);
   const [floatInput, setFloatInput] = useState("0");
   const [countedInput, setCountedInput] = useState("");
 
