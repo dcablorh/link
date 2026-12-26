@@ -12,15 +12,20 @@ function csrfToken(): string {
 export function LogoutButton() {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
   async function logout() {
     setBusy(true);
+    setFailed(false);
     try {
-      await fetch("/api/auth/logout", {
+      const response = await fetch("/api/auth/logout", {
         method: "POST",
         headers: { "x-csrf-token": csrfToken() },
       });
+      if (!response.ok) throw new Error("Could not sign out");
       router.push("/login");
       router.refresh();
+    } catch {
+      setFailed(true);
     } finally {
       setBusy(false);
     }
@@ -30,9 +35,9 @@ export function LogoutButton() {
       type="button"
       onClick={logout}
       disabled={busy}
-      className="min-h-[36px] rounded-ctl border border-line bg-surface px-3 text-[13px] text-muted hover:bg-canvas disabled:opacity-50"
+      className="min-h-11 shrink-0 whitespace-nowrap rounded-full border border-line bg-surface px-3 text-[13px] text-muted hover:bg-cloud disabled:opacity-50"
     >
-      {busy ? "Signing out…" : "Sign out"}
+      {busy ? "Signing out…" : failed ? "Retry sign out" : "Sign out"}
     </button>
   );
 }

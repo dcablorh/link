@@ -43,7 +43,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-line bg-canvas/95 px-4 backdrop-blur md:px-8">
           <div className="flex min-w-0 items-center gap-2">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-ctl bg-accent text-sm font-bold text-white md:hidden">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-charcoal text-sm font-semibold text-cloud md:hidden">
               S
             </span>
             <div className="min-w-0">
@@ -54,8 +54,8 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <span className="hidden items-center gap-1.5 rounded-full border border-warn/30 bg-warn/10 px-2.5 py-1 text-[11px] font-medium uppercase tracking-wide text-warn sm:inline-flex">
-              <span className="h-1.5 w-1.5 rounded-full bg-warn" aria-hidden />
+            <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-cloud px-2 py-1 text-[10px] font-medium text-accent sm:text-xs">
+              <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden />
               Stellar Testnet
             </span>
             <LogoutButton />

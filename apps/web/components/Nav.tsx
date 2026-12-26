@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRef } from "react";
 import { usePathname } from "next/navigation";
 import { cx } from "@sottolink/ui";
 
@@ -14,9 +15,9 @@ export function SidebarNav({ items }: { items: NavItem[] }) {
   const pathname = usePathname();
   const active = (href: string) => pathname === href || (href !== "/dashboard" && pathname.startsWith(href + "/"));
   return (
-    <nav aria-label="Primary" className="hidden w-[232px] shrink-0 flex-col border-r border-line bg-surface md:flex">
+    <nav aria-label="Primary" className="hidden w-[232px] shrink-0 flex-col border-r border-line bg-cloud/55 md:flex">
       <div className="flex h-16 items-center gap-2 border-b border-line px-5">
-        <span className="flex h-8 w-8 items-center justify-center rounded-ctl bg-accent text-sm font-bold text-white">
+        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-charcoal text-sm font-semibold text-cloud">
           S
         </span>
         <div>
@@ -33,8 +34,8 @@ export function SidebarNav({ items }: { items: NavItem[] }) {
               href={item.href}
               aria-current={active(item.href) ? "page" : undefined}
               className={cx(
-                "flex min-h-[40px] items-center rounded-ctl px-3 text-sm transition-colors",
-                active(item.href) ? "bg-accent/10 font-medium text-accent" : "text-ink hover:bg-canvas",
+                "flex min-h-[44px] items-center rounded-full px-3 text-sm transition-colors",
+                active(item.href) ? "bg-surface font-semibold text-ink" : "text-ink hover:bg-surface",
               )}
             >
               {item.label}
@@ -42,11 +43,6 @@ export function SidebarNav({ items }: { items: NavItem[] }) {
           </li>
         ))}
       </ul>
-      <div className="border-t border-line p-3">
-        <Link href="/pos" className="flex min-h-[44px] items-center justify-center rounded-ctl bg-accent px-3 text-sm font-medium text-white hover:bg-[#8f4f20]">
-          Open POS
-        </Link>
-      </div>
     </nav>
   );
 }
@@ -54,26 +50,67 @@ export function SidebarNav({ items }: { items: NavItem[] }) {
 export function MobileNav({ items }: { items: NavItem[] }) {
   const pathname = usePathname();
   const active = (href: string) => pathname === href || (href !== "/dashboard" && pathname.startsWith(href + "/"));
-  const shown = items.filter((i) => i.primary).slice(0, 5);
+  const shown = items.filter((item) => item.primary).slice(0, 4);
+  const additional = items.filter((item) => !shown.includes(item));
+  const menu = useRef<HTMLDetailsElement>(null);
+  const summary = useRef<HTMLElement>(null);
+
+  function closeMenu() {
+    if (menu.current) menu.current.open = false;
+  }
+
   return (
     <nav
       aria-label="Primary mobile"
-      className="fixed inset-x-0 bottom-0 z-40 flex border-t border-line bg-surface md:hidden"
-      style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
+      className="fixed inset-x-2 bottom-2 z-40 flex rounded-[28px] border border-line bg-surface/95 px-1 backdrop-blur-md md:hidden"
+      style={{ marginBottom: "env(safe-area-inset-bottom)" }}
     >
       {shown.map((item) => (
         <Link
           key={item.href}
           href={item.href}
           aria-current={active(item.href) ? "page" : undefined}
+          onClick={closeMenu}
           className={cx(
-            "flex min-h-[56px] flex-1 items-center justify-center px-1 text-center text-[12px]",
-            active(item.href) ? "font-medium text-accent" : "text-muted",
+            "my-1 flex min-h-[48px] min-w-0 flex-1 items-center justify-center rounded-full px-1 text-center text-[12px]",
+            active(item.href) ? "bg-cloud font-semibold text-ink" : "text-muted",
           )}
         >
           {item.label}
         </Link>
       ))}
+      {additional.length ? (
+        <details
+          className="my-1 min-w-0 flex-1"
+          ref={menu}
+          onKeyDown={(event) => {
+            if (event.key !== "Escape") return;
+            closeMenu();
+            summary.current?.focus();
+          }}
+        >
+          <summary
+            ref={summary}
+            className="flex min-h-[48px] cursor-pointer list-none items-center justify-center rounded-full text-[12px] text-muted [&::-webkit-details-marker]:hidden"
+          >
+            More
+          </summary>
+          <ul className="absolute bottom-full right-0 mb-2 max-h-[50vh] min-w-44 overflow-auto rounded-card border border-line bg-surface p-2">
+            {additional.map((item) => (
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  aria-current={active(item.href) ? "page" : undefined}
+                  className="flex min-h-11 items-center rounded-full px-3 text-sm hover:bg-cloud"
+                  onClick={closeMenu}
+                >
+                  {item.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </details>
+      ) : null}
     </nav>
   );
 }

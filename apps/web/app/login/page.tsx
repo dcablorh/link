@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { inputClass } from "@sottolink/ui";
+import { Badge, inputClass } from "@sottolink/ui";
 
 const DEMO_USERS = [
   { email: "owner@sottolink.test", label: "Ama · Owner", note: "Full access, refund approval, settings" },
@@ -16,6 +16,9 @@ export default function LoginPage() {
   const [password, setPassword] = useState("sottolink-demo");
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => setReady(true), []);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -44,18 +47,15 @@ export default function LoginPage() {
   return (
     <main className="flex min-h-screen flex-col items-center justify-center px-4 py-10">
       <div className="w-full max-w-md">
-        <div className="mb-6 text-center">
-          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-card bg-accent text-xl font-bold text-white">
-            S
-          </div>
-          <h1 className="text-2xl font-semibold tracking-tight">SottoLink</h1>
-          <p className="mt-1 text-sm text-muted">Merchant checkout and automatic reconciliation</p>
-          <span className="mt-2 inline-block rounded-full border border-warn/30 bg-warn/10 px-2 py-0.5 text-[11px] font-medium uppercase tracking-wide text-warn">
-            Stellar Testnet
-          </span>
-        </div>
-
-        <form onSubmit={submit} className="rounded-card border border-line bg-surface p-6 shadow-sm" aria-label="Sign in">
+        <header className="mb-5 rounded-[32px] bg-[image:var(--hero-sky)] px-6 py-7 sm:px-8">
+          <a href="/" className="mb-5 inline-flex min-h-11 items-center gap-2 font-semibold">
+            <span aria-hidden="true" className="grid h-8 w-8 place-items-center rounded-full bg-charcoal text-cloud">S</span>
+            SottoLink
+          </a>
+          <div><Badge tone="accent">Stellar Testnet</Badge></div>
+          <h1 className="mt-3 text-[34px] font-semibold leading-none tracking-[-0.03em] sm:text-[40px]">Merchant sign in</h1>
+        </header>
+        <form method="post" onSubmit={submit} className="rounded-card border border-line bg-surface p-6" aria-label="Sign in">
           <div className="mb-4">
             <label htmlFor="email" className="mb-1 block text-[13px] font-medium">
               Email
@@ -91,25 +91,27 @@ export default function LoginPage() {
           ) : null}
           <button
             type="submit"
-            disabled={pending}
-            className="flex min-h-[44px] w-full items-center justify-center rounded-ctl bg-accent px-4 text-sm font-medium text-white hover:bg-[#8f4f20] disabled:opacity-60"
+            disabled={!ready || pending}
+            className="flex min-h-[44px] w-full items-center justify-center rounded-full bg-charcoal px-4 text-sm font-medium text-cloud hover:bg-charcoal/90 disabled:opacity-60"
           >
             {pending ? "Signing in…" : "Sign in"}
           </button>
         </form>
 
         <div className="mt-5 rounded-card border border-line bg-surface p-4">
-          <p className="mb-2 text-[13px] font-medium text-muted">Demo accounts (password: sottolink-demo)</p>
+          <p className="mb-2 text-[13px] font-medium text-muted">Explore a demo role</p>
           <div className="space-y-2">
             {DEMO_USERS.map((u) => (
               <button
                 key={u.email}
                 type="button"
+                disabled={!ready || pending}
+                aria-pressed={email === u.email}
                 onClick={() => {
                   setEmail(u.email);
                   setPassword("sottolink-demo");
                 }}
-                className="w-full rounded-ctl border border-line px-3 py-2 text-left text-sm hover:bg-canvas focus-visible:ring-2 focus-visible:ring-accent"
+                className="min-h-12 w-full rounded-ctl border border-line px-3 py-2 text-left text-sm hover:bg-cloud focus-visible:ring-2 focus-visible:ring-accent"
               >
                 <span className="font-medium">{u.label}</span>
                 <span className="block text-[13px] text-muted">{u.note}</span>
