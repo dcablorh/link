@@ -9,6 +9,7 @@ import {
   parseLedgerCloseTimeMs,
   decodeSacTransfer,
   resolveNetwork,
+  toVerifiedPaymentEvent,
 } from "../src/index.js";
 
 const CONTRACT = "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD2KM";
@@ -117,5 +118,39 @@ describe("network config", () => {
 
   it("preserves millisecond timestamps", () => {
     expect(parseLedgerCloseTimeMs("2026-12-24T12:00:00.999Z")).toBe(1798113600999n);
+  });
+});
+
+describe("CAP-67/CAP-84 live Protocol 30 SAC map transfer event", () => {
+  it("reconstructs W... muxed contract destination from C... topic + to_muxed_id map payload", () => {
+    const contractId = "CAXZAUON4DDX34MPGE7AND2DCAUYJFXKWIQBA6Z57WV5RG27ZSELZR3V";
+    const from = "GA6DGHJJEAXTPWQXNUKJO5NVDFEOGFCYIJML36G6QCAY5GGOJQ7JT4QY";
+    const topics = [
+      nativeToScVal("transfer", { type: "symbol" }),
+      Address.fromString(from).toScVal(),
+      Address.fromString(contractId).toScVal(),
+      nativeToScVal("USDC:GCKJP4MXA4327UZZW2NY3NKPW7C6S5D7VSI5OSDF7XRZN6IFFDCXBSXJ", { type: "string" }),
+    ];
+    const value = nativeToScVal(
+      { amount: 100_000_000n, to_muxed_id: 1n },
+      { type: { amount: ["symbol", "i128"], to_muxed_id: ["symbol", "u64"] } as any },
+    );
+    const ev = toVerifiedPaymentEvent({
+      network: "testnet",
+      txHash: "e462aebf43f90534eeb7746f1891c2d51722a5daa1c681f51d68b6cf1a5bcd4c",
+      eventIndex: 0,
+      ledgerSequence: 6445212,
+      ledgerCloseTimeMs: 1766713719000n,
+      asset: { kind: "credit", code: "USDC", issuer: "GCKJP4MXA4327UZZW2NY3NKPW7C6S5D7VSI5OSDF7XRZN6IFFDCXBSXJ" },
+      topic: topics,
+      value,
+    });
+    expect(ev).not.toBeNull();
+    expect(ev!.amountMinor).toBe(100_000_000n);
+    expect(ev!.destination).toEqual({
+      kind: "muxed_contract",
+      contractId,
+      invoiceId: 1n,
+    });
   });
 });

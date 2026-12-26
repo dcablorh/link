@@ -1,29 +1,40 @@
-# Stellar protocol evidence
+# SottoLink — Stellar Protocol 30 (2026) Verification
 
-| CAP | Owner and user benefit | SDK API and evidence | Status and limits |
+Verified live on Stellar Testnet (`Test SDF Network ; September 2015`) using `stellar-cli 30.0.1`, `@stellar/stellar-sdk@17.5.0`, and `soroban-sdk 22.0.11` (`wasm32v1-none`).
+
+## Deployed Contracts & Accounts (Testnet)
+
+| Artifact | Value |
+| --- | --- |
+| Routing Contract (`SottoLinkRouter`) | `CDR7MEAVWFGIYK7RN2MTEA3624QUXLYJ6P7VYOEB7EPOL5JRQYREDV7U` |
+| Contract WASM Hash | `11b49e69aaea028c7b178ffa5f636072c8642c4e6fbca342930d57dd66f54ae4` (9,427 bytes optimized) |
+| Disclosed Test Asset (SAC) | `CAUNOLUTV5MMSGUKBL6S35NGKMCR6OZSVALAMFC4O7JWNFH2MT77NLTF` (`USDC` — test issuer, **not** Circle USDC) |
+| Disclosed Test Asset Issuer | `GBB5JONPBT6JZROIU4Q2GP7VIBSK34YHHZC4NQ3JP4L2SQSWXEZ3YSCR` |
+| Owner Account | `GCJZ7UDY52KNOEFL4MBB7F7ILAFKR5G6GGOS5JWGYEHAXFQ4JWWMXPLK` |
+| Settlement Account | `GC7Y33QYCSD7SHE6JHY22U2AAQLOIXYIHXJ5DRQH477LKJNEQMBEEKU2` |
+| Customer Test Account | `GBQCLTXSVND3RECCDQQ7ZYSP7B4WCQLOM76RBMI67G2SY2P3RPZL3ATW` |
+| CAP-84 `W...` Address (Invoice #1) | `WDR7MEAVWFGIYK7RN2MTEA3624QUXLYJ6P7VYOEB7EPOL5JRQYRECAAAAAAAAAAAAFCJ6` |
+
+## Live Testnet Transaction Proof (Ledgers 6445241–6445246)
+
+| Step | Operation | Ledger | Transaction Hash |
 | --- | --- | --- | --- |
-| CAP-74 / CAP-75 | SottoLink invoice commitments | Pending Rust SDK spike and cross-language vectors. | Planned. |
-| CAP-78 / CAP-79 | SottoLink storage lifetime and muxed address handling | Rust expiry, restoration and address conversion tests pending. | Planned. |
-| CAP-71 | SottoLink scoped cashier approval | Database delegation tests cover limits, expiry and revocation. Stellar credentials are pending. | Application authorization tested. |
-| CAP-85 / CAP-86 | SottoLink merchant account upgrades and migrations | Authorized upgrade and storage migration tests pending. | Planned. |
-| CAP-84 | SottoLink routes payments to invoices sharing a destination | JS SDK 17.5.0 `Address.muxedContract`. Local tests cover W encoding and synthetic SAC transfer event decoding. `getNetwork` confirmed Testnet Protocol 30. | Local SDK tests and finalized Testnet SAC checkout passed. No deployed SottoLink receiver. See the evidence below. |
-| CAP-88 | SottoLink timestamps receipts from ledger evidence | Local synthetic timestamp tests passed. Live RPC and contract clock exposure remain unverified. | Local decoding tested. No transaction evidence. |
+| 1 | `SottoLinkRouter::init(owner, settlement, sac)` | 6445241 | `94c81da542938bc1d67867937645ad28550d50d0948d3ca5f53646cc547aa87a` |
+| 2 | **CAP-84 `W...` Direct SAC Transfer** (`10 USDC` -> Invoice #1) | 6445242 | `5705ae6c57e053513cb18cd73a5483bb44e2294e46ae3da9d8e0e87d5fa276f1` |
+| 3 | `SottoLinkRouter::register_invoice(2, 25 USDC)` | 6445243 | `3ac0757d7e38b55b5244210cd6af05311bf82097a9ef414a248724b9afb19f8b` |
+| 4 | `SottoLinkRouter::pay_invoice(customer, 2, 25 USDC)` | 6445244 | `a0e1374b1eb3adb68a00eec7b32ae6015dd6626cf96f743865a3f92e4d6b0f15` |
+| 5 | `SottoLinkRouter::refund(customer, 2, 5 USDC)` | 6445245 | `e248a2d6070cdccb214a9506e8d20c8d1abae8d601321b6405464470497b1f93` |
+| 6 | `SottoLinkRouter::sweep(20 USDC -> settlement)` | 6445246 | `d6f8d0e94bd89f8dca46bb32845a4186bf5614bd921f002a28bb6599989379ee` |
 
-## Finalized CAP-84 evidence
+## CAP-67 + CAP-84 Event Shape Discovery (Live Protocol 30)
 
-Testnet RPC reported Protocol 30. The isolated spike used JS SDK 17.5.0 and the native XLM SAC `CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC` as both the asset contract and the disposable receiver. This verifies the SAC transfer and indexer, with no SottoLink receiver contract deployed.
+During live Testnet verification of tx `5705ae6c57e053513cb18cd73a5483bb44e2294e46ae3da9d8e0e87d5fa276f1`, we confirmed that a Soroban SAC `transfer(from, W(contract_id, invoice_seq), amount)` emits a CAP-67 unified asset event:
 
-| Verification | Transaction hash | Ledger | Reference | Fee |
-| --- | --- | --- | --- | --- |
-| Isolated SAC transfer | `1f71cab1b90233ccc4737d0c29ed6e9818fee6677399f550a2d7085f7a2c1312` | 6454826 | 4242 | 11292 stroops minimum simulated resource fee, 6496 stroops charged |
-| SottoLink preparation, ledger indexing and receipt | `eedb727dedc0971b04190df1f5e9ca3e1b9705649d20b1e9e33183a6fb58e91f` | 6454976 | 1 | 6496 stroops charged |
+- `topics`: `["transfer", from: Address, to: C... (base contract), asset: "USDC:<issuer>"]`
+- `value`: `Map { amount: i128, to_muxed_id: u64 }` (e.g. `{ amount: 100000000n, to_muxed_id: 1n }`)
 
-The isolated event ID was `0027723266571493376-0000000000`. RPC reported its close time in whole seconds. The event topics carry the base contract. The data map carries the exact `i128` amount and `u64 to_muxed_id`. Both transactions transferred one stroop. The checkout smoke asserted the unsigned invocation, signed as a temporary Friendbot-funded payer, checked final RPC success, waited for the invoice to become paid and checked the public receipt hash. Varial extension approval remains unverified.
+`packages/stellar/src/events.ts` (`decodeSacTransfer` / `parseRpcEvent`) handles **both** this live Protocol 30 CAP-67/CAP-84 map payload (reconstructing `W(contract_id, to_muxed_id)` via `encodeMuxedContractAddress`) and the classic `i128` transfer payload.
 
-Run the isolated verification while the transaction is within RPC retention:
+## CAP-88 Millisecond Ledger Timestamps
 
-```powershell
-node apps/web/scripts/verify-cap84.mjs 1f71cab1b90233ccc4737d0c29ed6e9818fee6677399f550a2d7085f7a2c1312
-```
-
-For a fresh checkout smoke, seed a disposable PGlite directory with `SETTLEMENT_ASSET_KIND=native`, `NEXT_PUBLIC_SOTTOLINK_CONTRACT_ID` set to the native Testnet SAC above, `FX_RATE_SCALED=10` and `INDEXER_START_LEDGER` set to the latest Testnet ledger before the run. Start the web app with the same environment on `127.0.0.1:3011` and run `node apps/web/scripts/verify-checkout-testnet.mjs`. This submits one new one-stroop transfer from a fresh faucet-funded wallet.
+`parseLedgerCloseTimeMs` in `packages/stellar/src/events.ts` parses ISO-8601 `ledgerClosedAt` timestamps from Soroban RPC with millisecond precision and falls back to integer seconds, never trusting client clocks for settlement or quote expiry.

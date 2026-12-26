@@ -9,7 +9,8 @@
     "seed": "tsx src/cli.ts seed",
     "smoke:testnet": "tsx src/cli.ts smoke",
     "typecheck": "tsc --noEmit",
-    "build": "tsc --noEmit"
+    "build": "tsc --noEmit",
+    "test": "vitest run"
   },
   "dependencies": {
     "@sottolink/db": "workspace:*",
