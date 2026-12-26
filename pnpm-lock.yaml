@@ -26,6 +26,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@electric-sql/pglite':
+        specifier: 0.6.4
+        version: 0.6.4
       '@sottolink/db':
         specifier: workspace:*
         version: link:../../packages/db
@@ -44,6 +47,9 @@ importers:
       next:
         specifier: 15.5.31
         version: 15.5.31(@playwright/test@1.49.1)(@types/node@22.10.2)(react-dom@19.1.0(react@19.1.0))(react@19.1.0)
+      pg:
+        specifier: 8.23.1
+        version: 8.23.1
       qrcode:
         specifier: 1.5.4
         version: 1.5.4
