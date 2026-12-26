@@ -1,16 +1,8 @@
 import { Address, scValToNative, xdr } from "@stellar/stellar-sdk";
 import type { VerifiedPaymentEvent, AssetId } from "@sottolink/domain";
-import { parseDestination } from "./addresses.js";
+import { encodeMuxedContractAddress, parseDestination } from "./addresses.js";
 
-/**
- * Decodes an asset transfer event from the Stellar Asset Contract (SAC) transfer
- * event shape:
- *   topics: [symbol("transfer"), from: Address, to: Address]
- *   data:   amount: i128
- *
- * The `to` topic may be a CAP-84 muxed contract address (W...), which carries the
- * uint64 invoice id. This is the primary routing mechanism for SottoLink.
- */
+// CAP-84 puts the base contract in topic 2 and to_muxed_id in the data map.
 export interface SacTransferInput {
   network: VerifiedPaymentEvent["network"];
   txHash: string;
@@ -34,20 +26,38 @@ export function decodeSacTransfer(topics: xdr.ScVal[], value: xdr.ScVal): Decode
   const fnName = safeSymbol(topics[0]!);
   if (fnName !== "transfer") return null;
   const from = addressFromScVal(topics[1]!);
-  const to = addressFromScVal(topics[2]!);
-  if (!from || !to) return null;
-  let amount: bigint;
-  try {
-    const native = scValToNative(value);
-    if (typeof native === "bigint") amount = native;
-    else if (typeof native === "number" && Number.isInteger(native)) amount = BigInt(native);
-    else if (typeof native === "string" && /^\d+$/.test(native)) amount = BigInt(native);
-    else return null;
-  } catch {
+  const destination = addressFromScVal(topics[2]!);
+  if (!from || !destination) return null;
+
+  let amount = value;
+  let to = destination;
+  if (value.type === "scvMap") {
+    const entries = value.map ?? [];
+    const amountEntry = entries.find((entry) => safeSymbol(entry.key) === "amount");
+    const muxedId = entries.find((entry) => safeSymbol(entry.key) === "to_muxed_id")?.val;
+    if (!amountEntry) return null;
+    amount = amountEntry.val;
+    if (muxedId) {
+      if (muxedId.type !== "scvU64") return null;
+      try {
+        const id = muxedId.u64;
+        const address = Address.fromString(destination);
+        if (address.type === "contract") {
+          to = encodeMuxedContractAddress(destination, id);
+        } else if (address.type !== "account") {
+          return null;
+        }
+      } catch {
+        return null;
+      }
+    }
+  } else if (destination.startsWith("W")) {
     return null;
   }
-  if (amount < 0n) return null;
-  return { from, to, amountMinor: amount };
+  if (amount.type !== "scvI128") return null;
+  const amountMinor = scValToNative(amount) as bigint;
+  if (amountMinor <= 0n) return null;
+  return { from, to, amountMinor };
 }
 
 function safeSymbol(val: xdr.ScVal): string | null {

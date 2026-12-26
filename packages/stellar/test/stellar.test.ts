@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { Address, Asset, Keypair, StrKey, xdr } from "@stellar/stellar-sdk";
+import { Address, Asset, Keypair, StrKey, nativeToScVal, xdr } from "@stellar/stellar-sdk";
 import {
   encodeMuxedContractAddress,
   parseDestination,
@@ -71,9 +71,12 @@ describe("SAC transfer event decoding", () => {
     const topics = [
       xdr.ScVal.scvSymbol("transfer"),
       Address.fromString(from).toScVal(),
-      Address.fromString(toW).toScVal(),
+      Address.fromString(CONTRACT).toScVal(),
     ];
-    const value = xdr.ScVal.scvI128(new xdr.Int128Parts({ hi: xdr.Int64.fromString("0"), lo: xdr.Uint64.fromString("85000000") }));
+    const value = xdr.ScVal.scvMap([
+      new xdr.ScMapEntry({ key: xdr.ScVal.scvSymbol("amount"), val: nativeToScVal(85_000_000n, { type: "i128" }) }),
+      new xdr.ScMapEntry({ key: xdr.ScVal.scvSymbol("to_muxed_id"), val: nativeToScVal(42n, { type: "u64" }) }),
+    ]);
     const decoded = decodeSacTransfer(topics, value);
     expect(decoded).toEqual({ from, to: toW, amountMinor: 85_000_000n });
 
