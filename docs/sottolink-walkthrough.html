@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SottoLink | Interactive walkthrough</title>
+<style>
+:root{color-scheme:light;--ink:#222326;--charcoal:#1f2025;--cloud:#ebf0f8;--muted:#5c6069;--line:#d7dee9;--blue:#314abf;--sky:linear-gradient(155deg,#d2e5ff,#ebf0f8 60%,#fff9ee)}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,Inter,"Segoe UI",system-ui,sans-serif}
+h1,h2,h3,p,figure{margin:0}
+h1,h2,h3{font-weight:600;line-height:1.1;letter-spacing:-.03em}
+h1{font-size:clamp(32px,5vw,44px)}h2{font-size:23px}h3{font-size:18px}
+a{color:var(--blue);text-underline-offset:.2em}
+button,input,select{font:inherit}
+:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px clamp(16px,4vw,48px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font-weight:600;min-height:44px}
+.mark{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--charcoal);color:#fff}
+.pill{display:inline-block;border-radius:999px;background:var(--cloud);color:var(--blue);padding:4px 10px;font-size:12px;font-weight:600}
+.pill.ok{background:#e7f3eb;color:#225c45}.pill.warn{background:#fff2d7;color:#75490c}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border:1px solid transparent;border-radius:999px;background:var(--charcoal);color:#fff;cursor:pointer;text-decoration:none;transition:background 150ms,transform 150ms}
+.btn:hover{background:#393b43}.btn:active{transform:scale(.98)}.btn.alt{border-color:var(--line);background:#fff;color:var(--ink)}.btn.alt:hover{background:var(--cloud)}.btn:disabled{opacity:.5;cursor:default}
+.shell{display:grid;grid-template-columns:216px minmax(0,1fr);min-height:calc(100dvh - 65px)}
+aside,.mobile{padding:16px;background:#f5f7fb;border-right:1px solid var(--line)}
+.mobile{display:none}
+.menu{display:grid;gap:2px}.menu a{display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:999px;color:var(--ink);text-decoration:none;font-size:14px}
+.menu a:hover,.menu a[aria-current=page]{background:#fff}.menu a[aria-current=page]{font-weight:600}
+main{width:min(100%,1240px);min-width:0;margin:0 auto;padding:clamp(16px,4vw,48px)}
+main:focus{outline:none}
+.screen,.stack,.head{display:grid;gap:16px}.screen{gap:24px;animation:enter 180ms ease-out}.head{gap:8px}
+@keyframes enter{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.actions,.spread{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px}.spread{justify-content:space-between}
+.card{min-width:0;padding:clamp(16px,3vw,28px);border:1px solid var(--line);border-radius:24px;background:#fff}.cloud{background:var(--cloud);border-color:transparent}
+.hero{display:grid;grid-template-columns:1.15fr 1fr;align-items:center;gap:clamp(24px,6vw,72px);padding:clamp(24px,6vw,72px);border-radius:32px;background:var(--sky)}
+.hero h1{max-width:12ch;font-size:clamp(40px,7vw,80px)}.hero .card{box-shadow:0 12px 36px -20px #1f20256b}
+.preview .card:first-child{margin-right:18px}.preview .card:nth-child(2){margin-top:-24px;margin-left:18px;position:relative}
+.evidence{background:var(--charcoal);color:var(--cloud)}.evidence .muted{color:#d6deed}
+.public .screen{gap:clamp(36px,6vw,72px)}.compact{width:min(100%,550px);margin:auto}
+.amount{font-size:clamp(22px,4vw,33px);font-weight:600;letter-spacing:-.025em;overflow-wrap:anywhere}
+.amount,.number{font-variant-numeric:tabular-nums}.muted{color:var(--muted)}.small{font-size:13px}.mono{font-family:ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+.table{overflow:auto}table{width:100%;min-width:330px;border-collapse:collapse;text-align:left;font-size:14px}
+td,th{padding:10px;border-bottom:1px solid var(--line)}th{font-weight:600;color:var(--muted)}tbody tr:last-child td{border:0}
+label{display:grid;gap:4px;font-weight:600;font-size:14px}input,select{width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+.lines{display:grid;grid-template-columns:minmax(0,2fr) minmax(54px,1fr) minmax(70px,1fr);gap:8px}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.keypad button{min-height:50px}
+.notice{padding:12px;border-radius:12px;background:var(--cloud)}.notice.warn{background:#fff2d7}
+dialog{width:min(calc(100% - 32px),490px);padding:24px;border:1px solid var(--line);border-radius:24px;color:var(--ink)}dialog::backdrop{background:#1f202566}
+#toast{position:fixed;right:16px;bottom:16px;max-width:min(380px,calc(100vw - 32px));padding:10px 16px;border-radius:16px;background:var(--charcoal);color:#fff}#toast:empty{display:none}
+@media(max-width:760px){.shell{display:block}aside{display:none}.mobile{display:block;border:0;border-bottom:1px solid var(--line);padding:0 16px}.mobile summary{display:flex;align-items:center;min-height:44px;cursor:pointer}.mobile .menu{grid-template-columns:repeat(2,minmax(0,1fr));padding-bottom:8px}.grid,.hero{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#home"><span class="mark" aria-hidden="true">S</span>SottoLink</a>
+  <div class="actions"><span class="pill">Offline walkthrough</span><a class="btn alt" href="#login">Demo roles</a></div>
+</header>
+<div id="workspace">
+  <aside id="sidebar"></aside>
+  <details class="mobile" id="mobile"><summary>Merchant navigation</summary><div id="mobile-links"></div></details>
+  <main id="screen" tabindex="-1"></main>
+</div>
+<dialog id="confirm" aria-labelledby="confirm-title">
+  <form method="dialog" class="stack">
+    <h2 id="confirm-title"></h2><p id="confirm-copy"></p>
+    <div class="actions"><button class="btn alt" value="cancel">Cancel</button><button class="btn" value="approve">Continue</button></div>
+  </form>
+</dialog>
+<div id="toast" role="status"></div>
+<script>
+"use strict";
+const $ = (selector) => document.querySelector(selector);
+const pages = [
+  ["dashboard","Overview"],["invoices","Invoices"],["payments","Payments"],["exceptions","Exceptions"],
+  ["refunds","Refunds"],["pos","Point of sale"],["catalog","Catalog"],["reports","Reports"],
+  ["settings","Settings"],["developers","Developer settings"],
+];
+const invoices = [
+  {id:42,name:"Badu Studio",total:12000,state:"Open",lines:[["Market tote",2,6000]]},
+  {id:41,name:"Nartey House",total:8500,state:"Paid example",lines:[["Desk order",1,8500]]},
+  {id:40,name:"East Legon Books",total:4500,state:"Draft",lines:[["Stationery",1,4500]]},
+];
+const products=[{name:"Market tote",price:6000,active:true},{name:"Stationery",price:4500,active:true}];
+const payments=[{id:41,total:8500}];
+const refunds=[];
+const keys=[];
+let nextId=43, role="Owner", selected=42, exception=true, shift=false, cart=[], keypad="", secret="", toastTimer;
+const escape=(v)=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const ghs=(value)=>new Intl.NumberFormat("en-GH",{style:"currency",currency:"GHS"}).format(value/100);
+const minor=(value)=>{
+  if(!/^\d{1,7}(\.\d{1,2})?$/.test(String(value))) return null;
+  const [whole,fraction=""]=String(value).split(".");
+  return Number(whole)*100+Number(fraction.padEnd(2,"0"));
+};
+const title=(text,sub="")=>'<header class="head"><h1>'+escape(text)+'</h1>'+(sub?'<p class="muted">'+escape(sub)+'</p>':'')+'</header>';
+const badge=(text,tone="")=>'<span class="pill '+tone+'">'+escape(text)+'</span>';
+const card=(content,cloud=false)=>'<section class="card stack'+(cloud?' cloud':'')+'">'+content+'</section>';
+const link=(path,text,alt=false)=>'<a class="btn'+(alt?' alt':'')+'" href="#'+path+'">'+escape(text)+'</a>';
+const action=(name,text,id="",alt=false)=>'<button type="button" class="btn'+(alt?' alt':'')+'" data-action="'+name+'" data-id="'+escape(id)+'">'+escape(text)+'</button>';
+const note=(text)=>'<p class="notice">'+escape(text)+'</p>';
+const stat=(text,value)=>card('<h3>'+escape(text)+'</h3><p class="amount">'+escape(value)+'</p>',true);
+const invoice=()=>invoices.find(i=>i.id===selected)??invoices[0];
+const toast=(text)=>{
+  $("#toast").textContent=text;
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>$("#toast").textContent="",3300);
+};
+const go=(route)=>{if(location.hash==="#"+route) render();else location.hash=route;};
+const allowed=(page)=>role==="Owner"||(role==="Cashier"
+  ? !["refunds","reports","settings","developers"].includes(page)
+  : !["new","pos","catalog","settings","developers"].includes(page));
+const rows=(heads,data)=>'<div class="table"><table><thead><tr>'+heads.map(h=>'<th scope="col">'+escape(h)+'</th>').join('')+'</tr></thead><tbody>'+data.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+const invoiceRows=(data)=>rows(["Invoice","Total","Status"],data.map(i=>[
+  '<a href="#invoice/'+i.id+'">#'+i.id+' · '+escape(i.name)+'</a>',ghs(i.total),badge(i.state,i.state.includes("Paid")?"ok":""),
+]));
+function confirm(titleText,copy,callback){
+  const dialog=$("#confirm");
+  $("#confirm-title").textContent=titleText;
+  $("#confirm-copy").textContent=copy;
+  dialog.returnValue="cancel";
+  dialog.addEventListener("close",()=>{if(dialog.returnValue==="approve") callback();},{once:true});
+  dialog.showModal();
+}
+const screens={
+  home:()=>'<section class="hero"><div class="stack"><div>'+badge("Product walkthrough")+'</div><h1>Keep sales and payments in sync.</h1><p class="muted">Create invoices in GHS, review a Stellar checkout, and follow the reference from sale to receipt.</p><div>'+link("login","Open merchant demo")+'</div></div>'+
+    '<figure class="preview stack">'+card('<div class="spread"><h2>Accra Threads</h2>'+badge('Example checkout')+'</div><p class="muted">Market tote order</p><p class="amount">120.00 GHS</p>')+
+    card('<p class="muted small">Merchant ledger</p><div class="spread"><strong>Invoice #42</strong>'+badge('Matched example','ok')+'</div>')+
+    '<figcaption class="muted small">One reference connects checkout and the merchant ledger.</figcaption></figure>'+
+    '</section><section class="stack"><h2>From invoice to receipt</h2><div class="grid three">'+[
+    ["Issue an invoice","Set prices in cedis and review the customer’s total."],
+    ["Review a payment","Check the amount and destination before approving."],
+    ["Match the transfer","Follow the invoice reference through payments and reporting."],
+    ].map(s=>card('<h3>'+s[0]+'</h3><p class="muted">'+s[1]+'</p>',true)).join('')+'</div></section>'+
+    '<section class="card stack evidence"><h2>A payment you can trace</h2><p class="muted">The connected Testnet app finalized a one-stroop XLM payment in ledger 6,454,976. The offline walkthrough uses its own examples.</p><p class="mono small">eedb727dedc0971b04190df1f5e9ca3e1b9705649d20b1e9e33183a6fb58e91f</p></section>',
+  login:()=>'<div class="compact stack">'+title("Choose a demo role","Changes stay in this walkthrough until you close or reload it.")+card(
+    ["Owner","Cashier","Accountant"].map(r=>'<div class="spread"><p>'+r+'</p>'+action("role","Enter workspace",r,true)+'</div>').join(''),true)+'</div>',
+  dashboard:()=>title("Merchant overview",role+" · Accra Threads demo store")+
+    (role!=="Accountant"?'<div class="actions">'+link("new","New invoice")+link("pos","Open POS",true)+'</div>':'')+
+    '<div class="grid three">'+stat("Open invoices",invoices.filter(i=>i.state==="Open").length)+stat("Example payments",payments.length)+stat("Exceptions",exception?1:0)+'</div>'+
+    card('<div class="spread"><h2>Recent invoices</h2><a href="#invoices">View all</a></div>'+invoiceRows(invoices.slice(0,4))),
+  invoices:()=>title("Invoices","Review drafts, open invoices and sample receipts.")+
+    (role!=="Accountant"?'<div>'+link("new","New invoice")+'</div>':'')+card(invoiceRows(invoices)),
+  new:()=>title("New invoice","Save a draft and review it before publishing.")+
+    '<div class="grid"><form class="card stack" id="invoice-form"><label>Customer<input name="customer" maxlength="80" required></label><div class="stack" id="invoice-lines"></div><div class="actions">'+
+    action("add-line","Add line item","",true)+'<button class="btn" type="submit">Save draft</button></div></form>'+
+    stat("Draft total","0.00 GHS").replace('class="amount"','class="amount" id="draft-total"')+'</div>',
+  invoice:()=>{
+    const i=invoice();
+    return title("Invoice #"+i.id,i.name)+'<div class="grid">'+card('<div class="spread"><h2>Line items</h2>'+badge(i.state)+'</div>'+
+      rows(["Item","Qty","Unit price"],i.lines.map(([name,qty,price])=>[escape(name),qty,ghs(price)])))+
+      card('<h2>Invoice total</h2><p class="amount">'+ghs(i.total)+'</p><div class="actions">'+
+      (i.state==="Draft"&&role!=="Accountant"?action("publish","Publish example",i.id):
+        i.state==="Open"?link("pay/"+i.id,"Preview checkout"):i.state.includes("Paid")?link("receipt/"+i.id,"View demo receipt"):"")+
+      '</div>',true)+'</div>';
+  },
+  pay:()=>{
+    const i=invoice();
+    return title("Accra Threads","Example checkout · Invoice #"+i.id)+'<div class="grid">'+
+      card('<h2>Invoice summary</h2><p class="amount">'+ghs(i.total)+'</p>'+rows(["Item","Quantity"],i.lines.map(([name,qty])=>[escape(name),qty])))+
+      card('<h2>Payment review</h2>'+note("This walkthrough cannot connect to a wallet or send funds.")+
+      '<p>Destination · Accra Threads example receiver</p><p>Invoice reference · <strong class="number">'+i.id+'</strong></p><div>'+
+      (i.state==="Open"?action("sample-pay","Review example payment",i.id):
+        i.state.includes("Paid")?link("receipt/"+i.id,"View example receipt"):badge("Invoice is still a draft","warn"))+'</div>',true)+'</div>';
+  },
+  receipt:()=>{
+    const i=invoice();
+    return '<div class="compact stack">'+title("Example receipt","Invoice #"+i.id+' · Accra Threads')+
+      card(i.state.includes("Paid")?badge("Demonstration only","ok")+'<p class="amount">'+ghs(i.total)+'</p><p class="muted">This example shows where the app displays the finalized transaction hash, ledger, amount and asset.</p>':note("This invoice has no example receipt."),true)+link("invoice/"+i.id,"Back to invoice",true)+'</div>';
+  },
+  payments:()=>title("Payments","Example matched payments. A live transfer requires ledger verification.")+
+    card(rows(["Invoice","Display amount","Evidence"],payments.map(p=>['<a href="#invoice/'+p.id+'">#'+p.id+'</a>',ghs(p.total),'<a href="#receipt/'+p.id+'">Example receipt</a>']))),
+  exceptions:()=>title("Exceptions","Review transfers with a missing or ambiguous invoice reference.")+
+    card(exception?'<h2>Unknown reference</h2><p class="muted">The example payment remains unallocated.</p><div>'+action("resolve","Dismiss example","",true)+'</div>':note("No open example exceptions.")),
+  refunds:()=>title("Refunds","Review the amount and destination before recording an example request.")+
+    card('<h2>Refund a matched payment</h2><form id="refund-form" class="stack"><label>Invoice<select name="invoice">'+payments.map(p=>'<option value="'+p.id+'">#'+p.id+' · '+ghs(p.total)+'</option>').join('')+'</select></label><label>Amount in GHS<input name="amount" inputmode="decimal" required></label><div><button class="btn" type="submit">Review refund</button></div></form>')+
+    card('<h2>Refund history</h2>'+(refunds.length?rows(["Invoice","Display amount","Status"],refunds.map(r=>["#"+r.id,ghs(r.total),badge("Recorded example","warn")])):note("No example refund requests."))),
+  pos:()=>title("Point of sale","Build a cart, then open a separate customer checkout.")+
+    '<div class="actions">'+action("shift",shift?"End demo shift":"Open demo shift","",true)+badge(shift?"Shift open":"Shift closed")+'</div><div class="grid">'+
+    card('<h2>Custom amount</h2><p class="amount" id="keypad-value">'+escape(keypad||"0.00")+' GHS</p><div class="keypad">'+
+    ["1","2","3","4","5","6","7","8","9","Clear","0","."].map(n=>action("key",n,n,true)).join('')+'</div><div>'+action("add-custom","Add amount")+'</div>')+
+    card('<h2>Cart</h2>'+(cart.length?rows(["Item","Price"],cart.map(p=>[escape(p.name),ghs(p.price)])):note("Your cart is empty."))+
+    '<p class="amount">'+ghs(cart.reduce((sum,p)=>sum+p.price,0))+'</p><div class="actions">'+action("pos-pay","Create checkout")+action("clear-cart","Clear cart","",true)+'</div>',true)+'</div>'+
+    card('<h2>Products</h2><div class="actions">'+products.map((p,i)=>p.active?action("add-product",p.name+" · "+ghs(p.price),i,true):"").join('')+'</div>'),
+  catalog:()=>title("Catalog","Manage the products shown on the point of sale screen.")+
+    '<div class="grid">'+card('<form id="product-form" class="stack"><h2>Add product</h2><label>Product name<input name="name" maxlength="80" required></label><label>Price in GHS<input name="price" inputmode="decimal" required></label><div><button class="btn" type="submit">Add product</button></div></form>')+
+    card('<h2>Products</h2>'+products.map((p,i)=>'<div class="spread"><p>'+escape(p.name)+' · '+ghs(p.price)+'</p>'+
+      (p.active?action("archive","Archive",i,true):badge("Archived"))+'</div>').join(''))+'</div>',
+  reports:()=>{
+    const gross=payments.reduce((sum,p)=>sum+p.total,0);
+    const returned=refunds.reduce((sum,p)=>sum+p.total,0);
+    return title("Daily report","Example display amounts in GHS · Accra time")+
+      '<div class="grid three">'+stat("Gross example sales",ghs(gross))+stat("Example refunds",ghs(returned))+stat("Net example sales",ghs(gross-returned))+'</div>'+
+      card('<div class="spread"><h2>Example activity</h2>'+action("csv","Download CSV","",true)+'</div>'+
+      rows(["Invoice","Display amount"],payments.map(p=>["#"+p.id,ghs(p.total)])));
+  },
+  settings:()=>title("Store settings","Accra Threads · Testnet configuration preview")+
+    card('<h2>Settlement configuration</h2><dl><dt>Display currency</dt><dd>GHS</dd><dt>Time zone</dt><dd>Africa/Accra</dd><dt>Routing contract</dt><dd>Configured in the live Testnet environment</dd></dl>'+note("Settlement changes require wallet ownership verification."),true),
+  developers:()=>title("Developer settings","Try the API key lifecycle with example credentials.")+
+    card('<form id="key-form" class="stack"><label>Key name<input name="name" maxlength="60" required></label><label>Permission<select name="scope"><option>Read invoices</option><option>Create invoices</option><option>Read payments</option><option>Read reports</option></select></label><div><button class="btn" type="submit">Create example key</button></div></form>'+
+    (secret?'<p class="notice mono">'+escape(secret)+'</p><div>'+action("hide-key","Done","",true)+'</div>':""))+
+    card('<h2>API keys</h2>'+(keys.length?keys.map((key,i)=>'<div class="spread"><p>'+escape(key.name)+' · '+escape(key.scope)+'</p>'+
+      (key.revoked?badge("Revoked"):action("revoke","Revoke",i,true))+'</div>').join(''):note("No example keys created.")))+
+    card('<h2>Webhook endpoints</h2><p class="muted">Endpoint delivery and signing require the connected environment.</p>'),
+};
+function appendLine(){
+  const line=document.createElement("div");
+  line.className="lines";
+  line.innerHTML='<label>Item<input name="item" maxlength="120" required></label><label>Qty<input name="qty" type="number" min="1" max="1000" value="1" required></label><label>Unit GHS<input name="price" inputmode="decimal" required></label>';
+  $("#invoice-lines").append(line);
+}
+function readLines(form){
+  const data=new FormData(form);
+  const quantities=data.getAll("qty"), prices=data.getAll("price");
+  return data.getAll("item").map((item,i)=>[item.trim(),Number(quantities[i]),minor(prices[i])]);
+}
+function draftTotal(){
+  const total=readLines($("#invoice-form")).reduce((sum,[,qty,price])=>sum+(price??0)*qty,0);
+  $("#draft-total").textContent=ghs(total);
+}
+function createInvoice(name,lines,state){
+  const id=nextId++;
+  invoices.unshift({id,name,lines,state,total:lines.reduce((sum,[,qty,price])=>sum+qty*price,0)});
+  return id;
+}
+function render(){
+  const parts=(location.hash.slice(1)||"home").split("/");
+  const name=Object.hasOwn(screens,parts[0])?parts[0]:"home";
+  const id=Number(parts[1]);
+  if(invoices.some(i=>i.id===id)) selected=id;
+  const guest=["home","login","pay","receipt"].includes(name);
+  $("#workspace").className=guest?"":"shell";
+  $("#sidebar").style.display=guest?"none":"";
+  $("#mobile").style.display=guest?"none":"";
+  $("#mobile").open=false;
+  const menu='<nav class="menu" aria-label="Merchant screens">'+pages.filter(([page])=>allowed(page)).map(([page,label])=>
+    '<a href="#'+page+'" '+(page===name?'aria-current="page"':'')+'>'+label+'</a>').join("")+'</nav>';
+  $("#sidebar").innerHTML=menu;
+  $("#mobile-links").innerHTML=menu;
+  const screen=$("#screen");
+  screen.className=guest?"public":"";
+  screen.innerHTML='<div class="screen">'+(allowed(name)?screens[name]():title("Access restricted","Switch to a role with permission to open this screen.")+link("login","Change role"))+'</div>';
+  if(name==="new"&&allowed(name)) appendLine();
+  screen.focus({preventScroll:true});
+  window.scrollTo(0,0);
+}
+const handlers={
+  role:(id)=>{role=id;go("dashboard");},
+  "add-line":()=>{if($("#invoice-lines").children.length<12) appendLine();else toast("This demo supports 12 line items.");},
+  publish:()=>{const i=invoice();confirm("Publish example invoice?","The customer view will open for "+ghs(i.total)+".",()=>{i.state="Open";render();toast("Example invoice published.");});},
+  "sample-pay":()=>{const i=invoice();confirm("Record an example payment?","Review "+ghs(i.total)+" for invoice #"+i.id+". This only changes the offline walkthrough.",()=>{
+    if(i.state!=="Open") return;
+    i.state="Paid example";payments.unshift({id:i.id,total:i.total});go("receipt/"+i.id);
+  });},
+  resolve:()=>confirm("Dismiss example exception?","This removes it from the open example list without assigning the payment.",()=>{exception=false;render();}),
+  shift:()=>{shift=!shift;render();toast(shift?"Demo shift opened.":"Demo shift ended.");},
+  key:(key)=>{
+    if(key==="Clear") keypad="";
+    else if(keypad.length<10&&(key!=="."||!keypad.includes("."))) keypad+=key==="."&&!keypad?"0.":key;
+    $("#keypad-value").textContent=(keypad||"0.00")+" GHS";
+  },
+  "add-custom":()=>{
+    const price=minor(keypad);
+    if(!price){toast("Enter a positive price with up to two decimal places.");return;}
+    cart.push({name:"Custom sale",price});keypad="";render();
+  },
+  "add-product":(id)=>{const item=products[Number(id)];if(item?.active){cart.push(item);render();}},
+  "clear-cart":()=>{cart=[];render();},
+  "pos-pay":()=>{
+    if(!shift||!cart.length){toast("Open a shift and add at least one item.");return;}
+    const id=createInvoice("Counter sale",cart.map(p=>[p.name,1,p.price]),"Open");
+    cart=[];go("pay/"+id);
+  },
+  archive:(id)=>{const item=products[Number(id)];confirm("Archive "+item.name+"?","The example product will be removed from the point of sale.",()=>{item.active=false;cart=cart.filter(p=>p!==item);render();});},
+  "hide-key":()=>{secret="";render();},
+  revoke:(id)=>confirm("Revoke example key?","This changes the key’s status within the walkthrough.",()=>{keys[Number(id)].revoked=true;render();}),
+  csv:()=>{
+    const content=["invoice,ghs_minor",...payments.map(p=>p.id+","+p.total)].join("\n");
+    const url=URL.createObjectURL(new Blob([content],{type:"text/csv"}));
+    const a=document.createElement("a");
+    a.href=url;a.download="sottolink-example-report.csv";a.click();
+    setTimeout(()=>URL.revokeObjectURL(url),0);
+    toast("Example CSV downloaded.");
+  },
+};
+$("#screen").addEventListener("click",(event)=>{
+  const button=event.target.closest("[data-action]");
+  if(button) handlers[button.dataset.action]?.(button.dataset.id);
+});
+$("#screen").addEventListener("input",(event)=>{
+  if(event.target.closest("#invoice-form")) draftTotal();
+});
+$("#screen").addEventListener("submit",(event)=>{
+  event.preventDefault();
+  const form=event.target;
+  const values=new FormData(form);
+  if(form.id==="invoice-form"){
+    const lines=readLines(form), name=values.get("customer").trim();
+    if(!name||lines.some(([item,qty,price])=>!item||!Number.isSafeInteger(qty)||qty<1||qty>1000||price===null)){
+      toast("Check the customer, line quantities and prices.");return;
+    }
+    if(!lines.some(([,qty,price])=>qty*price>0)){toast("The invoice total must be positive.");return;}
+    const id=createInvoice(name,lines,"Draft");
+    go("invoice/"+id);
+  }else if(form.id==="product-form"){
+    const name=values.get("name").trim(), price=minor(values.get("price"));
+    if(!name||price===null){toast("Enter a name and a valid GHS price.");return;}
+    products.push({name,price,active:true});render();toast("Product added.");
+  }else if(form.id==="refund-form"){
+    const id=Number(values.get("invoice")), total=minor(values.get("amount"));
+    const paid=payments.find(p=>p.id===id)?.total??0;
+    const existing=refunds.filter(r=>r.id===id).reduce((sum,r)=>sum+r.total,0);
+    if(!total||total>paid-existing){toast("Enter a positive amount within the refundable example balance.");return;}
+    confirm("Review example refund","Request "+ghs(total)+" to the original example payer for invoice #"+id+"?",()=>{
+      refunds.unshift({id,total});render();toast("Example refund recorded.");
+    });
+  }else if(form.id==="key-form"){
+    const name=values.get("name").trim();
+    if(!name){toast("Enter an API key name.");return;}
+    keys.unshift({name,scope:values.get("scope"),revoked:false});
+    secret="demo_only_"+keys.length+"_not_a_credential";
+    render();
+  }
+});
+window.addEventListener("hashchange",render);
+render();
+</script>
+</body>
+</html>
