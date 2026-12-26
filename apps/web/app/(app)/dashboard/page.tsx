@@ -40,7 +40,7 @@ export default async function DashboardPage() {
   return (
     <div>
       <PageHeader
-        title={`Good day, ${session.name.split(" ")[0]}`}
+        featured eyebrow="Your merchant workspace" title={`Good day, ${session.name.split(" ")[0]}`}
         subtitle="Your store at a glance. Settled amounts come from finalized Testnet ledger events."
         actions={
           <>
@@ -67,7 +67,7 @@ export default async function DashboardPage() {
 
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-4 xl:gap-4">
         {report ? <Stat
-          label="Settled sales · last 24h"
+          emphasis label="Settled sales · last 24h"
           value={
             <span className="flex flex-wrap items-baseline gap-1">
               {formatMoney(report.totals.settledAssetMinor, 7)}

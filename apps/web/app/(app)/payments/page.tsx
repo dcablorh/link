@@ -15,7 +15,7 @@ export default async function PaymentsPage() {
   return (
     <div>
       <PageHeader
-        title="Payments"
+        eyebrow="Settlement / Ledger" title="Payments"
         subtitle="Every finalized ledger event we observed, including duplicates and exceptions. The amount received and amount applied are displayed separately in Stellar asset units."
         actions={<RunIndexerButton />}
       />

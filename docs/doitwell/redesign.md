@@ -1,0 +1,42 @@
+# SottoLink / Signal & Settlement — full UI redesign
+
+## Product truth and direction
+SottoLink helps Ghanaian merchants issue GHS invoices, open checkout and match finalized Stellar Testnet payments. The owner, cashier and accountant have distinct permissions. It is not a live fiat remittance or mainnet product. Visual baseline: the 17-route screenshot pass at 360/768/1440px was functional but looked generic: plain letter-in-circle mark, undifferentiated panels, restrained hero, text-only navigation and repetitive empty states. The user requests custom icons/components, animated background, gradients/shadows and every page redesigned. Keep name, current white/cloud/charcoal palette and blue accent; upgrade the placeholder letter mark to an original linked-orbit icon. No changes to payments, auth, databases, policy or product commitments.
+
+## Research and adaptation (26 December 2026)
+- [Stripe Invoicing](https://stripe.com/invoicing): public overview emphasizes collection and reconciliation together; adopt a connected invoice-to-ledger story and clear primary action, not Stripe branding or unsupported payment methods.
+- [Square estimates](https://squareup.com/help/us/en/article/7215-create-an-estimate-online): permission-dependent actions and customer/lines/payment schedule grouping; adopt explicit stages and role-aware controls without inventing estimates or deposits.
+- [Shopify POS](https://www.shopify.com/pos/features): product/cart and staff workflows are distinct; favor fast product selection, shift state, and obvious review. No new hardware/inventory claims.
+- Existing [Bevel](https://www.bevel.health/) visual reference reviewed previously and 17 rendered SottoLink routes reviewed directly in the preceding pass. Keep editorial hero hierarchy but use original blue orbital ledger diagram and digital receipts as the focal motif. Reference docs are public product claims, not proof of our functionality; authenticated competitors not inspected.
+- Current DoItWell snapshot: `687e7e6`, 194 entries; newest Senly billing infrastructure reviewed as a reference only (no new billing integration or dependency). Native React/Tailwind first, [Emil Kowalski's motion principles](https://emilkowal.ski/ui) for quick, purposeful transitions, [Fitts's Law](https://lawsofux.com/fittss-law/) for tap targets. Do not install any runtime or borrow proprietary graphics. Original vector icon paths and CSS gradient artwork are generated in code.
+
+## Experience system
+Signal & Settlement: crisp pearl-blue workbench, deep midnight navigation, cobalt emphasis and champagne highlight on public hero. Layered surfaces use soft diffuse shadows sparingly. The intersecting-link mark illustrates invoice/transfer connection; one stroke family for navigation and semantic feedback. Keep system grotesk, weight 500/600/700 with tabular money figures; use 4px grid, 12/16/24px spacing, 16-24px panels. Contrast and role/action labels remain textual. Desktop navigation sticky, grouped by workflow; mobile icon and text dock preserves every permitted route. All interactive controls have visible focus, active, disabled, pending and error treatment. A 160-220ms opacity/translate entrance is limited to each page; 130ms press feedback, 180ms disclosure, finite ambient hero animation; reduced motion removes transforms/animation. Financial confirmation never waits for animation; loading announces state, skeletons do not assert values. Public status pages have separate loading/unavailable states.
+
+| Route | Composition and interaction goal |
+|---|---|
+| Landing | Connected invoice and ledger hero art, visible Testnet label, product CTA, steps and verifiable evidence |
+| Login | Branded split visual and clear selected demo role; pending/error validation |
+| Dashboard | Engaging overview with signal-focused metrics, recent work, direct actions |
+| Invoices | Status chips and mobile summaries, desktop accessible table, clear empty/filter states |
+| New invoice | Grouped form, line item cards, preview summary, exact percentage tax and saved-draft recovery |
+| Invoice detail | Summary, line-item breakdown, QR payment link, quote, ledger/receipt sections |
+| POS | Distinct shift, keypad, product/cart and checkout feedback |
+| Payments | Received vs applied, underlying asset and transaction details, ledger evidence |
+| Exceptions | Clear actionable queue and closed section; no faux success |
+| Refunds | Permission-aware workflow; explicit amount and approval status |
+| Catalog | Product management and real add/archive actions |
+| Reports | Clear daily summary and export, readable scrollable results |
+| Settings | Visible store, network, asset and pending configuration limitations |
+| Developers | Scoped keys, disclosure and revoke confirmation; no fabricated webhooks |
+| Checkout | Merchant identity, invoice summary, exact quote and wallet review, pending/paid/invalid states |
+| Receipt | Read-only settlement, exact asset and amount, transaction proof |
+
+## Shared-state gate
+Buttons, links, fields/labels, nav, pills, badges, cards, list and tables, details, feedback, loading and errors use one design language. Existing inline confirmation flows are preserved and explicitly distinguish pending from verified. Test scope at 360, 768, 1440px using local fixtures, including keyboard/touch, role boundaries, reduced motion, hydration and quote expiration. Real wallet signing or real payment is excluded.
+
+### Implementation status
+All 17 route states in the screenshot inventory are implemented on the review branch, with shared component and navigation treatment, original vectors, loading/route-error components, bounded motion and responsive grids. The second checkout screen is a paid-state sample. The app has no separate onboarding or profile route; no fictional feature was added to satisfy a checklist. Special cases still require test coverage: real wallet extension signing, payout execution, actual onchain verification during checkout, production deployment and physical phone QA. Images use a local synthetic ledger record, not a real payment.
+
+### Public-page expansion (after feedback)
+The first hero-and-three-cards version was rejected for being too short and underspecified. Replaced it with a complete product story: a reason-to-care hero with connected invoice/ledger illustration, problem and reconciliation states, four-step workflow, six capabilities, owner/cashier/accountant roles, verifiable Testnet evidence and limitations, six fact-based FAQs, final CTA and a substantial branded footer. Responsive navigation links directly to each section; the mobile disclosure closes after selection or Escape. The product name remains SottoLink: “Link” is meaningful for invoice-specific addresses; the less self-explanatory “Sotto” is supported by the headline and descriptive positioning rather than a consequential rename. No trademark or availability claim is made.

@@ -16,7 +16,7 @@ export default async function RefundsPage() {
   } catch (err) {
     return (
       <div>
-        <PageHeader title="Refunds" />
+        <PageHeader eyebrow="Settlement / Refunds" title="Refunds" />
         <Card className="p-6 text-sm text-muted">
           {err instanceof DomainError ? err.message : "You do not have access to refunds."}
         </Card>
@@ -42,7 +42,7 @@ export default async function RefundsPage() {
   return (
     <div>
       <PageHeader
-        title="Refunds"
+        eyebrow="Settlement / Refunds" title="Refunds"
         subtitle="Refunds are issued only against verified receipts, capped at the amount received and approved by the owner."
       />
       <RefundsClient

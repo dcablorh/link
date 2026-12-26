@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { BrandMark, BrandIcon } from "@/components/BrandIcon";
 import { Badge, inputClass } from "@sottolink/ui";
 
 const DEMO_USERS = [
@@ -45,17 +46,18 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center px-4 py-10">
-      <div className="w-full max-w-md">
-        <header className="mb-5 rounded-[32px] bg-[image:var(--hero-sky)] px-6 py-7 sm:px-8">
+    <main className="hero-field flex min-h-screen flex-col items-center justify-center px-4 py-10">
+      <div className="sl-page w-full max-w-md">
+        <header className="mb-5 rounded-[28px] border border-white bg-surface/75 px-6 py-7 shadow-[var(--shadow-preview)] backdrop-blur-sm sm:px-8">
           <a href="/" className="mb-5 inline-flex min-h-11 items-center gap-2 font-semibold">
-            <span aria-hidden="true" className="grid h-8 w-8 place-items-center rounded-full bg-charcoal text-cloud">S</span>
+            <BrandMark className="h-11 w-11"/>
             SottoLink
           </a>
           <div><Badge tone="accent">Stellar Testnet</Badge></div>
           <h1 className="mt-3 text-[34px] font-semibold leading-none tracking-[-0.03em] sm:text-[40px]">Merchant sign in</h1>
+          <p className="mt-3 text-sm leading-6 text-muted">Start with your demo role. Your workspace keeps invoices, payments, and records together.</p>
         </header>
-        <form method="post" onSubmit={submit} className="rounded-card border border-line bg-surface p-6" aria-label="Sign in">
+        <form method="post" onSubmit={submit} className="sl-card rounded-card border border-line bg-surface p-6" aria-label="Sign in">
           <div className="mb-4">
             <label htmlFor="email" className="mb-1 block text-[13px] font-medium">
               Email
@@ -92,13 +94,13 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={!ready || pending}
-            className="flex min-h-[44px] w-full items-center justify-center rounded-full bg-charcoal px-4 text-sm font-medium text-cloud hover:bg-charcoal/90 disabled:opacity-60"
+            className="sl-control sl-primary flex min-h-[46px] w-full items-center justify-center gap-2 rounded-[14px] bg-charcoal px-4 text-sm font-medium text-white hover:bg-charcoal/90 disabled:opacity-60"
           >
-            {pending ? "Signing in…" : "Sign in"}
+            {pending ? "Signing in…" : "Sign in"}{!pending && <BrandIcon name="arrow" className="h-4 w-4"/>}
           </button>
         </form>
 
-        <div className="mt-5 rounded-card border border-line bg-surface p-4">
+        <div className="sl-card mt-5 rounded-card border border-line bg-surface p-4">
           <p className="mb-2 text-[13px] font-medium text-muted">Explore a demo role</p>
           <div className="space-y-2">
             {DEMO_USERS.map((u) => (

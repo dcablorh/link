@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Badge, Button, Card, Money, Notice, StatusBadge, inputClass } from "@sottolink/ui";
+import { Badge, Button, Card, Money, Notice, StatusBadge, inputClass, formatMoney } from "@sottolink/ui";
 import { ApiError, apiSend, parseAmountToMinor } from "@/lib/client";
 import { CopyButton } from "./CopyButton";
 
@@ -51,6 +51,7 @@ export function RefundsClient({
   const [reason, setReason] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
+  const [review, setReview] = useState<{id: string; action: "approve" | "reject" | "payout"} | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
   const selected = payments.find((p) => p.id === paymentId);
@@ -95,6 +96,7 @@ export function RefundsClient({
       if (action === "payout" && result.txHash) {
         setNotice(`Payout submitted on testnet: ${result.txHash}`);
       }
+      setReview(null);
       router.refresh();
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Action failed.");
@@ -123,7 +125,7 @@ export function RefundsClient({
                 <select id="refund-payment" className={inputClass} value={paymentId} onChange={(e) => setPaymentId(e.target.value)}>
                   {payments.map((p) => (
                     <option key={p.id} value={p.id}>
-                      {p.invoiceLabel} · {(Number(p.appliedMinor) / 10 ** assetDecimals).toFixed(2)} {p.assetCode} · {p.txHash.slice(0, 10)}…
+                      {p.invoiceLabel} · {formatMoney(p.appliedMinor, assetDecimals)} {p.assetCode} · {p.txHash.slice(0, 10)}…
                     </option>
                   ))}
                 </select>
@@ -169,7 +171,7 @@ export function RefundsClient({
                   {r.txHash ? (
                     <div className="mt-1 flex flex-wrap items-center gap-2">
                       <span className="break-all font-mono text-[12px] text-muted">{r.txHash}</span>
-                      <CopyButton value={r.txHash} label="Copy hash" className="min-h-[28px] rounded-ctl border border-line px-2 text-[12px]" />
+                      <CopyButton value={r.txHash} label="Copy hash" className="sl-control min-h-11 rounded-ctl border border-line px-2 text-[12px]" />
                     </div>
                   ) : null}
                   <p className="mt-1 text-[12px] text-muted">Requested {new Date(r.createdAt).toLocaleString()}</p>
@@ -177,17 +179,17 @@ export function RefundsClient({
                 <div className="flex flex-wrap gap-2">
                   {role === "owner" && r.status === "pending_approval" ? (
                     <>
-                      <Button size="sm" onClick={() => act(r.id, "approve")} disabled={busy !== null}>
+                      <Button size="sm" onClick={() => setReview({id:r.id,action:"approve"})} disabled={busy !== null}>
                         {busy === `approve:${r.id}` ? "Approving…" : "Approve"}
                       </Button>
-                      <Button size="sm" variant="danger" onClick={() => act(r.id, "reject")} disabled={busy !== null}>
+                      <Button size="sm" variant="danger" onClick={() => setReview({id:r.id,action:"reject"})} disabled={busy !== null}>
                         Reject
                       </Button>
                     </>
                   ) : null}
                   {role === "owner" && r.status === "approved" ? (
                     payoutEnabled ? (
-                      <Button size="sm" variant="secondary" onClick={() => act(r.id, "payout")} disabled={busy !== null}>
+                      <Button size="sm" variant="secondary" onClick={() => setReview({id:r.id,action:"payout"})} disabled={busy !== null}>
                         {busy === `payout:${r.id}` ? "Submitting…" : "Submit testnet payout"}
                       </Button>
                     ) : (
@@ -196,6 +198,7 @@ export function RefundsClient({
                   ) : null}
                 </div>
               </div>
+              {review?.id === r.id ? <div className="sl-feedback mt-4 rounded-[16px] border border-accent/25 bg-cloud p-4"><h3 className="font-semibold">Review {review.action === "payout" ? "Testnet payout" : `refund ${review.action === "approve" ? "approval" : "rejection"}`}</h3><dl className="mt-3 grid gap-2 text-sm"><div><dt className="text-muted">Amount and asset</dt><dd className="font-semibold"><Money amount={r.amountMinor} decimals={assetDecimals} code={r.assetCode}/></dd></div><div><dt className="text-muted">Destination</dt><dd className="break-all font-mono text-xs">{r.destination}</dd></div><div><dt className="text-muted">Reason</dt><dd>{r.reason}</dd></div></dl><div className="mt-4 flex flex-wrap gap-2"><Button variant={review.action === "reject" ? "danger" : "primary"} disabled={busy !== null} onClick={() => act(r.id, review.action)}>Confirm {review.action === "payout" ? "Testnet payout" : review.action === "approve" ? "approval" : "rejection"}</Button><Button variant="secondary" disabled={busy !== null} onClick={() => setReview(null)}>Go back</Button></div></div> : null}
             </Card>
           ))}
         </div>

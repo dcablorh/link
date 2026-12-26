@@ -17,7 +17,7 @@ export default async function ExceptionsPage() {
   return (
     <div>
       <PageHeader
-        title="Exceptions"
+        eyebrow="Settlement / Review" title="Exceptions"
         subtitle="Payments that could not be matched cleanly. Held amounts are never credited to another invoice."
       />
       {exceptions.length === 0 ? (

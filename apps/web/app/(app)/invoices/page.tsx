@@ -25,7 +25,7 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
   return (
     <div>
       <PageHeader
-        title="Invoices"
+        eyebrow="Sales / Invoices" title="Invoices"
         subtitle="GHS-priced invoices with a unique Stellar payment reference each."
         actions={canCreate ? <LinkButton href="/invoices/new">New invoice</LinkButton> : undefined}
       />

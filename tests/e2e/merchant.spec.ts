@@ -12,12 +12,12 @@ for (const width of [360, 768, 1440]) {
   test(`landing and merchant navigation at ${width}px`, async ({ page }, info) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/");
-    await expect(page.getByRole("heading", { name: "Keep sales and payments in sync." })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Every sale deserves a clear trail." })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     if (process.env.SOTTOLINK_E2E_SCREENSHOTS) {
       await page.screenshot({ path: info.outputPath("landing.png"), fullPage: true });
     }
-    await page.getByRole("link", { name: "Open merchant demo" }).click();
+    await page.getByRole("link", { name: "Open merchant demo" }).first().click();
     await expect(page.getByRole("heading", { name: "Merchant sign in" })).toBeVisible();
     await page.getByRole("button", { name: "Sign in", exact: true }).click();
     await expect(page.getByRole("heading", { name: /^Good day/ })).toBeVisible();
@@ -140,4 +140,39 @@ test("accountant sees invoice history without create controls", async ({ page })
   await expect(page.getByRole("link", { name: "New invoice" })).toHaveCount(0);
   await page.goto("/invoices/new");
   await expect(page.getByRole("heading", { name: "Invoice creation access required" })).toBeVisible();
+});
+
+test("redesigned controls honor reduced motion and mobile menu can close from keyboard", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 900 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "Every sale deserves a clear trail." })).toBeVisible();
+  expect(await page.locator(".hero-field").evaluate(el => getComputedStyle(el, "::before").animationName)).toBe("none");
+  await signIn(page);
+  const nav = page.getByRole("navigation", { name: "Primary mobile" });
+  const more = nav.getByText("More", { exact: true });
+  await more.click();
+  const reports = nav.getByRole("link", { name: "Reports" });
+  await expect(reports).toBeVisible();
+  await reports.focus();
+  await reports.press("Escape");
+  await expect(reports).not.toBeVisible();
+  await expect(more).toBeFocused();
+  expect(await page.locator(".sl-page").evaluate(el => getComputedStyle(el).animationName)).toBe("none");
+});
+
+test("invoice cancellation is reviewed and can be dismissed without a mutation", async ({ page }) => {
+  await signIn(page);
+  await page.goto("/invoices/new");
+  await page.getByLabel("Description", { exact: true }).fill("Cancel review fixture");
+  await page.getByLabel("Unit price (GHS)").fill("11");
+  await page.getByRole("button", { name: "Save as draft" }).click();
+  await expect(page).toHaveURL(/\/invoices\/[^/]+$/);
+  let cancelRequests = 0;
+  page.on("request", request => { if (request.method() === "POST" && new URL(request.url()).pathname.endsWith("/cancel")) cancelRequests++; });
+  await page.getByRole("button", { name: "Cancel draft", exact: true }).click();
+  await expect(page.getByText("Cancel this draft?", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Keep invoice", exact: true }).click();
+  await expect(page.getByText("Cancel this draft?", { exact: true })).not.toBeVisible();
+  expect(cancelRequests).toBe(0);
 });

@@ -64,7 +64,7 @@ export default async function InvoiceDetailPage({ params }: { params: Promise<{ 
   return (
     <div>
       <PageHeader
-        title={`Invoice ${invoice.publicToken.slice(5, 13)}`}
+        eyebrow="Sales / Invoice detail" title={`Invoice ${invoice.publicToken.slice(5, 13)}`}
         subtitle={`Reference #${invoice.invoiceSeq.toString()} · Created ${new Date(invoice.createdAt).toLocaleString()}`}
         actions={
           <>

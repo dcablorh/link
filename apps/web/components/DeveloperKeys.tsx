@@ -65,9 +65,9 @@ export function DeveloperKeys({ initialKeys }: { initialKeys: ApiKeyRecord[] }) 
     <Card className="space-y-4 p-5">
       <h2 className="font-semibold">API keys</h2>
       <p className="text-sm text-muted">Send the key as an Authorization Bearer token from your server.</p>
-      {error ? <div role="alert"><Notice tone="danger">{error}</Notice></div> : null}
+      {error ? <Notice tone="danger">{error}</Notice> : null}
       {secret ? (
-        <div role="status" className="space-y-2 rounded-ctl border border-line p-3">
+        <div role="status" className="sl-feedback space-y-2 rounded-[16px] border border-accent/25 bg-cloud p-4">
           <p className="text-sm font-medium">Copy this key before leaving. It is shown once.</p>
           <p className="break-all font-mono text-sm">{secret}</p>
           <div className="flex flex-wrap gap-2">
@@ -78,9 +78,9 @@ export function DeveloperKeys({ initialKeys }: { initialKeys: ApiKeyRecord[] }) 
       ) : (
         <form className="space-y-3" onSubmit={create}>
           <label className="block max-w-sm text-sm font-medium">Key name<input className={inputClass} name="name" required maxLength={80} /></label>
-          <fieldset>
+          <fieldset className="rounded-[16px] border border-line bg-cloud/40 px-4 pb-3">
             <legend className="text-sm font-medium">Permissions</legend>
-            <div className="flex flex-wrap gap-x-4">
+            <div className="grid gap-x-4 sm:grid-cols-2">
               {scopes.map(([scope, label]) => (
                 <label key={scope} className="flex min-h-11 items-center gap-2 text-sm">
                   <input type="checkbox" name="scopes" value={scope} />{label}
@@ -88,7 +88,7 @@ export function DeveloperKeys({ initialKeys }: { initialKeys: ApiKeyRecord[] }) 
               ))}
             </div>
           </fieldset>
-          <Button type="submit" disabled={busy}>Create API key</Button>
+          <Button type="submit" disabled={busy}>{busy ? "Working…" : "Create API key"}</Button>
         </form>
       )}
       {keys.length ? (

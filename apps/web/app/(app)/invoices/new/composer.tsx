@@ -165,7 +165,7 @@ export function InvoiceComposer({ storeId, currency }: { storeId: string; curren
   return (
     <div>
       <PageHeader
-        title="New invoice"
+        eyebrow="Sales / Compose" title="New invoice"
         subtitle="Prices are in GHS. Totals are calculated in exact integer minor units."
         actions={
           <Link href="/invoices" className="text-[13px] font-medium text-accent underline underline-offset-2">

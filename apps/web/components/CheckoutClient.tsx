@@ -6,6 +6,7 @@ import { Badge, Button, Card, Money, Notice, formatMoney } from "@sottolink/ui";
 import { ApiError } from "@/lib/client";
 import type { InvoiceView, QuoteView } from "@/lib/view";
 import { CopyButton } from "./CopyButton";
+import { BrandMark, BrandIcon } from "./BrandIcon";
 import { WalletPayment } from "./WalletPayment";
 
 interface ReceiptLite {
@@ -116,10 +117,8 @@ export function CheckoutClient({
   const outstanding = invoice.outstandingAssetMinor ? BigInt(invoice.outstandingAssetMinor) : 0n;
   return (
     <div className="mx-auto w-full max-w-4xl">
-      <header className="mb-4 rounded-[28px] bg-[image:var(--hero-sky)] px-4 py-6 text-center">
-        <div className="mx-auto mb-2 flex h-11 w-11 items-center justify-center rounded-full bg-charcoal text-lg font-semibold text-cloud">
-          {storeName.slice(0, 1)}
-        </div>
+      <header className="hero-field mb-5 rounded-[28px] border border-white px-4 py-7 text-center shadow-[var(--shadow-preview)]">
+        <BrandMark className="mx-auto mb-3 h-14 w-14"/>
         <h1 className="break-words text-[32px] font-semibold leading-tight tracking-[-0.03em]">{storeName}</h1>
         <p className="mt-2 flex flex-wrap items-center justify-center gap-2 text-[13px] text-muted">
           Invoice {invoice.publicToken.slice(5, 13)} · Ref #{invoice.invoiceSeq}
@@ -128,7 +127,7 @@ export function CheckoutClient({
       </header>
 
       {paid ? (
-        <Card className="border-ok/30 bg-ok/5 p-5">
+        <Card className="sl-feedback border-ok/30 bg-gradient-to-br from-white to-[#e5f5ed] p-6"><div className="mb-4 grid h-14 w-14 place-items-center rounded-[18px] bg-[#d9f2e3] text-ok"><BrandIcon name="check" className="h-8 w-8"/></div>
           <h2 role="status" className="text-lg font-semibold text-ok">Payment confirmed</h2>
           <p className="mt-1 text-sm text-muted">
             Verified on the Stellar testnet ledger. Your receipt is ready.
@@ -189,7 +188,7 @@ export function CheckoutClient({
           </Card>
 
           <Card tone="cloud" className="space-y-5 p-5 sm:p-6">
-            <h2 className="text-xl font-semibold tracking-[-0.03em]">Pay on Stellar Testnet</h2>
+            <h2 className="flex items-center gap-2 text-xl font-semibold tracking-[-0.04em]"><BrandIcon name="payments" className="h-6 w-6 text-accent"/> Pay on Stellar Testnet</h2>
             {quote ? (
               <div className="rounded-[18px] bg-surface p-4">
                 <p className="text-[13px] text-muted">Quoted payment</p>

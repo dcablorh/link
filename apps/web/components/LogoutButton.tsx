@@ -35,7 +35,7 @@ export function LogoutButton() {
       type="button"
       onClick={logout}
       disabled={busy}
-      className="min-h-11 shrink-0 whitespace-nowrap rounded-full border border-line bg-surface px-3 text-[13px] text-muted hover:bg-cloud disabled:opacity-50"
+      className="sl-control min-h-11 shrink-0 whitespace-nowrap rounded-[14px] border border-line bg-surface px-3 text-[13px] text-muted hover:bg-cloud disabled:opacity-50"
     >
       {busy ? "Signing out…" : failed ? "Retry sign out" : "Sign out"}
     </button>

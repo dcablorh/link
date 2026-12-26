@@ -12,7 +12,7 @@ export default async function CatalogPage() {
   const products = await listProducts(await getDb(), actor, true);
   return (
     <div>
-      <PageHeader title="Catalog" subtitle="Manage the products available at the point of sale." />
+      <PageHeader eyebrow="Sales / Products" title="Catalog" subtitle="Manage the products available at the point of sale." />
       <CatalogClient storeId={actor.storeId} products={products.map((p) => ({ ...p, priceMinor: p.priceMinor.toString() }))} />
     </div>
   );

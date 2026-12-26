@@ -52,7 +52,7 @@ export function Card({
   as?: "section" | "div" | "article";
   tone?: "surface" | "cloud";
 }) {
-  return <Tag className={cx("min-w-0 rounded-card", tone === "cloud" ? "bg-cloud" : "border border-line bg-surface", className)}>{children}</Tag>;
+  return <Tag className={cx("sl-card min-w-0 rounded-card", tone === "cloud" ? "border border-white/70 bg-gradient-to-br from-surface to-cloud" : "border border-line bg-surface", className)}>{children}</Tag>;
 }
 
 export function Button({
@@ -66,11 +66,11 @@ export function Button({
   size?: "sm" | "md";
 }) {
   const base =
-    "inline-flex items-center justify-center gap-2 rounded-full font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50";
+    "sl-control inline-flex items-center justify-center gap-2 rounded-[14px] font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50";
   const sizes = { sm: "min-h-[44px] px-3 text-[13px]", md: "min-h-[44px] px-4 text-sm" };
   const variants = {
-    primary: "bg-charcoal text-cloud hover:bg-charcoal/90",
-    secondary: "border border-line bg-surface text-ink hover:bg-cloud",
+    primary: "sl-primary bg-charcoal text-white hover:bg-charcoal/90",
+    secondary: "border border-line bg-surface text-ink hover:border-accent/40 hover:bg-cloud",
     ghost: "text-ink hover:bg-cloud",
     danger: "border border-danger/30 bg-surface text-danger hover:bg-danger/5",
   };
@@ -91,11 +91,11 @@ export function LinkButton({
   children: ReactNode;
 }) {
   const base =
-    "inline-flex items-center justify-center gap-2 rounded-full font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2";
+    "sl-control inline-flex items-center justify-center gap-2 rounded-[14px] font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2";
   const sizes = { sm: "min-h-[44px] px-3 text-[13px]", md: "min-h-[44px] px-4 text-sm" };
   const variants = {
-    primary: "bg-charcoal text-cloud hover:bg-charcoal/90",
-    secondary: "border border-line bg-surface text-ink hover:bg-cloud",
+    primary: "sl-primary bg-charcoal text-white hover:bg-charcoal/90",
+    secondary: "border border-line bg-surface text-ink hover:border-accent/40 hover:bg-cloud",
     ghost: "text-ink hover:bg-cloud",
     danger: "border border-danger/30 bg-surface text-danger hover:bg-danger/5",
   };
@@ -126,11 +126,12 @@ export function Badge({
   return (
     <span
       className={cx(
-        "inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-medium uppercase tracking-wide",
+        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[.045em]",
         TONES[tone],
         className,
       )}
     >
+      <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-current opacity-75"/>
       {children}
     </span>
   );
@@ -164,15 +165,20 @@ export function PageHeader({
   title,
   subtitle,
   actions,
+  eyebrow,
+  featured = false,
 }: {
   title: string;
   subtitle?: string;
   actions?: ReactNode;
+  eyebrow?: string;
+  featured?: boolean;
 }) {
   return (
-    <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <div className={cx("mb-7 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between", featured ? "hero-field rounded-card border border-white p-5 shadow-[var(--shadow-preview)] sm:p-8" : "border-b border-line/85 pb-5")}>
       <div className="min-w-0">
-        <h1 className="break-words text-[32px] font-semibold leading-[40px] tracking-[-0.03em] text-ink">{title}</h1>
+        {eyebrow && <p className="mb-2 text-[10px] font-semibold uppercase tracking-[.18em] text-accent">{eyebrow}</p>}
+        <h1 className="break-words text-[32px] font-semibold leading-[40px] tracking-[-0.04em] text-ink">{title}</h1>
         {subtitle ? <p className="mt-1 text-sm text-muted">{subtitle}</p> : null}
       </div>
       {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
@@ -190,8 +196,9 @@ export function EmptyState({
   action?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-card border border-dashed border-line bg-cloud/60 px-6 py-12 text-center">
-      <h3 className="text-base font-semibold text-ink">{title}</h3>
+    <div className="sl-card flex flex-col items-center justify-center rounded-card border border-line bg-gradient-to-b from-surface to-cloud/65 px-6 py-12 text-center">
+      <span aria-hidden="true" className="mb-4 grid h-14 w-14 place-items-center rounded-[18px] border border-white bg-cloud text-accent shadow-[var(--shadow-card)]"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M5 7h14l2 11H3L5 7Z"/><path d="M9 7V5a3 3 0 016 0v2M8 14h8"/></svg></span>
+      <h3 className="text-lg font-semibold text-ink">{title}</h3>
       <p className="mt-1 max-w-md text-sm text-muted">{body}</p>
       {action ? <div className="mt-4">{action}</div> : null}
     </div>
@@ -199,7 +206,7 @@ export function EmptyState({
 }
 
 export const inputClass =
-  "min-h-[44px] w-full rounded-ctl border border-line bg-surface px-3 text-sm text-ink placeholder:text-muted/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent";
+  "sl-control min-h-[44px] w-full rounded-ctl border border-line bg-surface px-3 text-sm text-ink placeholder:text-muted/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent";
 
 export const labelClass = "mb-1 block text-[13px] font-medium text-ink";
 
@@ -246,20 +253,22 @@ export function Notice({
     danger: "border-danger/25 bg-danger/5 text-danger",
     accent: "border-accent/25 bg-accent/5 text-accent",
   };
-  return <div role={tone === "danger" ? "alert" : undefined} className={cx("rounded-ctl border px-3 py-2 text-sm", tones[tone])}>{children}</div>;
+  return <div role={tone === "danger" ? "alert" : tone === "success" ? "status" : undefined} className={cx("sl-feedback rounded-ctl border px-4 py-3 text-sm", tones[tone])}>{children}</div>;
 }
 
 export function Stat({
   label,
   value,
   hint,
+  emphasis = false,
 }: {
   label: string;
   value: ReactNode;
   hint?: string;
+  emphasis?: boolean;
 }) {
   return (
-    <Card tone="cloud" className="p-4 sm:p-5">
+    <Card tone="cloud" className={cx("p-4 sm:p-5", emphasis && "!border-accent/20 !bg-[image:var(--hero-sky)]")}>
       <p className="text-[13px] font-medium text-muted">{label}</p>
       <p className="mt-1 break-words text-xl font-semibold tabular-nums text-ink [overflow-wrap:anywhere] sm:text-2xl">{value}</p>
       {hint ? <p className="mt-1 text-[13px] text-muted">{hint}</p> : null}

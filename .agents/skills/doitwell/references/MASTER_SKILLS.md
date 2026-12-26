@@ -1892,4 +1892,21 @@ These are primarily static SVG icon families and resources, distinct from the an
 
 **DoItWell selection guide:** Archify and Diagram Design for greenfield planning and technical documentation; Frontend Slides for launch and pitch deliverables; Jakub Krehel's collection for audit, redesign and feature polish; Scroll World and Stitch for original visual exploration and implementation; authorized website migration only for the cloner template. The source post's star ranking was not independently confirmed. The abbreviated URLs were resolved to matching repositories and are recorded without claiming the original post's exact links were independently inspected.
 
-**Current directory total:** 193 numbered resources and one unresolved earlier source link (https://t.co/DoLOPOKPtl). Seven new entries and three existing cross-references. Repositories and public documentation inspected on 2026-12-25; no new skills installed or executed.
+**Previous update (2026-12-25):** 193 numbered resources, seven new entries and three existing cross-references. Repositories and public documentation inspected; no new skills installed or executed.
+
+## Billing & Monetization Infrastructure
+
+### 194 — Senly
+- **Website:** https://senly.dev
+- **Repository:** https://github.com/selemondev/senly
+- **Documentation:** https://senly.dev/docs
+- **UI / Studio / CLI:** https://senly.dev/ui · https://senly.dev/studio · https://senly.dev/cli
+- **Category:** Open-source programmable TypeScript billing infrastructure and billing UI; not an agent skill.
+- **License:** MIT (repository README and npm package metadata).
+- **Description:** Framework-agnostic, self-hostable billing primitives for subscriptions, usage-based billing, extensible payment providers and application-owned billing data. The project advertises mobile-money, stablecoin and x402 integrations, customizable UI, and developer tooling.
+- **Use cases:** SaaS and AI monetization, subscription products, fintech pricing and billing settings, usage meters, invoices, entitlements, payment flows and billing dashboards. Also useful as a reference for billing UI architecture and developer experience.
+- **On-demand access:** Read the official docs and examples first. The npm registry lists `@senlys/core`, `@senlys/react` and `@senlys/vue`; the exact package installation depends on the project's stack and chosen features. Verify current versions, beta maturity and integration instructions before installing anything. Prefer the package manager over cloning the full repository. Keep payment credentials server-side; test only with safe sandbox data.
+- **Limitations:** The beta package listing and provider claims are not evidence of production readiness, Ghana mobile-money compatibility, compliance or automatic tax/invoicing support. Verify country, currencies, provider permissions, security, webhooks, failure/reconciliation paths and applicable requirements for the intended product.
+- **Verification (2026-12-26):** Official GitHub README retrieved; npm metadata found for core, React and Vue packages. Website could not be retrieved by web search at the time. No package installation, provider integration or payment execution tested.
+
+**Current directory total:** 194 numbered resources and one unresolved earlier source link (https://t.co/DoLOPOKPtl). Senly added on 2026-12-26; no implementation or installation performed.

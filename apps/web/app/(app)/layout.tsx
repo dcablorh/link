@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { requireSession } from "@/lib/auth";
 import { SidebarNav, MobileNav, type NavItem } from "@/components/Nav";
+import { BrandMark } from "@/components/BrandIcon";
 import { LogoutButton } from "@/components/LogoutButton";
 
 const NAV_BY_ROLE: Record<string, NavItem[]> = {
@@ -38,15 +39,13 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   const session = await requireSession();
   const items = NAV_BY_ROLE[session.role] ?? NAV_BY_ROLE.owner!;
   return (
-    <div className="flex min-h-screen">
+    <div className="workspace-shell flex min-h-screen">
       <a href="#workspace-content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-50 focus:rounded-ctl focus:bg-charcoal focus:px-4 focus:py-3 focus:text-white">Skip to workspace content</a>
       <SidebarNav items={items} />
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-line bg-canvas/95 px-4 backdrop-blur lg:px-8">
+        <header className="sticky top-0 z-30 flex h-[72px] items-center justify-between gap-3 border-b border-line/75 bg-surface/85 px-4 backdrop-blur-lg lg:px-8">
           <div className="flex min-w-0 items-center gap-2">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-charcoal text-sm font-semibold text-cloud lg:hidden">
-              S
-            </span>
+            <BrandMark className="h-9 w-9 shrink-0 lg:hidden"/>
             <div className="min-w-0">
               <p className="truncate text-sm font-semibold">{session.storeName}</p>
               <p className="truncate text-[12px] text-muted">

@@ -13,7 +13,7 @@ export default async function SettingsPage() {
   const store = storeView(await getStore(await getDb(), actor.storeId, actor.merchantId));
   return (
     <div>
-      <PageHeader title="Store settings" subtitle={store.name} />
+      <PageHeader eyebrow="Workspace / Store" title="Store settings" subtitle={store.name} />
       <Card className="space-y-4 p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="font-semibold">Settlement configuration</h2>

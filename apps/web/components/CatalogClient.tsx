@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { Badge, Button, Card, Money, Notice, inputClass } from "@sottolink/ui";
+import { BrandIcon } from "./BrandIcon";
 import { apiSend, parseAmountToMinor } from "@/lib/client";
 
 interface Product {
@@ -61,13 +62,13 @@ export function CatalogClient({ storeId, products: initialProducts }: { storeId:
 
   return (
     <div className="space-y-4">
-      {error ? <div role="alert"><Notice tone="danger">{error}</Notice></div> : null}
-      <Card className="p-4">
+      {error ? <Notice tone="danger">{error}</Notice> : null}
+      <Card className="p-5"><div className="mb-4 flex items-center gap-3"><span className="grid h-10 w-10 place-items-center rounded-ctl bg-cloud text-accent"><BrandIcon name="catalog"/></span><div><h2 className="font-semibold">Add a product</h2><p className="text-xs text-muted">Make a new item available to cashiers.</p></div></div>
         <form onSubmit={create} className="grid items-end gap-3 lg:grid-cols-[2fr_1fr_1fr_auto]">
           <label className="text-sm font-medium">Product name<input className={inputClass} required maxLength={120} value={name} onChange={(e) => setName(e.target.value)} /></label>
           <label className="text-sm font-medium">Price (GHS)<input className={inputClass} required inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)} /></label>
           <label className="text-sm font-medium">SKU (optional)<input className={inputClass} maxLength={64} value={sku} onChange={(e) => setSku(e.target.value)} /></label>
-          <Button type="submit" disabled={busy}>Add product</Button>
+          <Button type="submit" disabled={busy}>{busy ? "Working…" : "Add product"}</Button>
         </form>
       </Card>
       <Card className="overflow-hidden">
@@ -75,12 +76,12 @@ export function CatalogClient({ storeId, products: initialProducts }: { storeId:
           <ul className="divide-y divide-line">
             {products.map((product) => (
               <li key={product.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
-                <div>
-                  <p className="font-medium">{product.name}</p>
+                <div className="flex min-w-0 items-center gap-3"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-[12px] bg-cloud text-accent"><BrandIcon name="catalog"/></span><div className="min-w-0">
+                  <p className="break-words font-medium">{product.name}</p>
                   <p className="text-sm text-muted"><Money amount={product.priceMinor} decimals={2} code="GHS" />{product.sku ? ` · ${product.sku}` : ""}</p>
-                </div>
+                </div></div>
                 {!product.active ? <Badge tone="neutral">Archived</Badge> : archiveId === product.id ? (
-                  <div className="flex flex-wrap items-center gap-2">
+                  <div className="sl-feedback flex flex-wrap items-center gap-2 rounded-ctl border border-warn/25 bg-warn/5 p-3">
                     <p className="text-sm">Remove from future POS sales?</p>
                     <Button size="sm" variant="secondary" disabled={busy} onClick={() => archive(product.id)}>Confirm archive</Button>
                     <Button size="sm" variant="secondary" disabled={busy} onClick={() => setArchiveId(null)}>Cancel</Button>

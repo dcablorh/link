@@ -1,5 +1,9 @@
 # SottoLink design
 
+**Current direction: Signal & Settlement.** The updated foundations, component rules and motion specification below are authoritative; the original Bevel-reference notes are retained for provenance.
+
+## Previous baseline
+
 The visual direction adapts the supplied Bevel style reference to merchant payments. SottoLink uses a white canvas, charcoal primary actions, cloud-blue panels, large system typography and one sky-to-warm gradient for public entry points. The public preview depicts an illustrative invoice and is labeled as an example.
 
 ## Tokens and layout
@@ -29,3 +33,30 @@ The live Bevel home page was opened and visually reviewed at desktop width. Its 
 - Public entry: direct link to the previously recorded Testnet transaction. No new claims about mainnet, live FX, wallets or payment support.
 
 All visual captures use a fictional local database including synthetic ledger events; they are not evidence of real payment or a deployed release. No third-party design runtime, remote assets or new dependency was introduced.
+
+## Signal & Settlement visual system
+See [the route blueprint](docs/doitwell/redesign.md) for the full redesign plan and research. The same SottoLink name and cloud-blue/charcoal identity now uses an original linked-orbit mark, a cohesive vector icon family, deep midnight workspace navigation, a pearl-blue workbench, and finely layered surfaces. Public hero artwork is an original CSS/SVG illustration of invoice matching. Motion is bounded and functional: quick page and control transitions, a finite hero reveal, explicit status feedback and reduced-motion handling. No decorative animation delays any financial action. No third-party UI runtime or stock art is introduced.
+
+### Current foundations (supersedes earlier token details)
+
+| Role | Value / rule |
+|---|---|
+| Canvas | `#F7F9FD`, pearl-blue workspace; public gradients are task introductions only |
+| Surface | `#FFFFFF`; cloud `#EAF0FD` for metrics and inset summaries |
+| Ink / midnight | `#1C273F` body; `#17264A` primary controls, linked-orbit mark and navigation |
+| Accent | `#304ECC` for links, active controls, focus rings; never color-only state |
+| Muted / borders | `#53627C` secondary text; `#DBE3F2` separators |
+| Semantics | success `#2F6B4F`, warning `#8A5A14`, danger `#9B2C2C`, explicit labels |
+| Gradient | layered periwinkle/blue-to-champagne on public and featured workspace heroes; midnight navigation and primary action gradient |
+| Elevation | subtle shared card shadow `--shadow-card`; hero/foreground floating panels use `--shadow-preview`; no heavy blur on form text |
+| Typography | system grotesque, 43-86px responsive public display, 32px workspace title, 16-20px headings, 13-16px body, 10-12px metadata; tabular numerals |
+| Rhythm | 4px base; 12/16/24px component spacing, 28-48px major intervals; panels 24px, controls 12-14px, badge pills |
+| Layout | 360/768 phone/tablet dock, >=1024 sidebar; max workspace width 1440px; desktop data tables and mobile record summaries; safe-area aware footer |
+
+**Identity:** original two-link monogram in `apps/web/components/BrandIcon.tsx`, drawn directly in SVG (no outside image license). Clear space at least 8px, min display 32px, never squash. Pair with SottoLink wordmark; no name migration. Icons share 24px view box and 1.7px stroke, 19px mobile navigation, 20px desktop, larger at illustrative points. Keep icon labels for actionable controls and use `aria-hidden` for decorative glyphs. Original public hero trace uses SVG and CSS, not a claim about an actual transfer.
+
+**Components:** `packages/ui/src/index.tsx` owns cards, buttons, links, status badges, money, headers, inputs, fields, notices, stats and empty states. `apps/web/components` owns route-specific controls; native form inputs, menu disclosure, keyboard focus and native browser behavior remain. Buttons have 44px minimum target, clear filled primary vs bordered secondary vs danger, pressed/hover/focus-visible/disabled states. Field errors and success notices are announced; exact transaction evidence stays visible. Confirmations for cancellation and refund actions show what will happen before executing; pending actions are disabled. Destructive actions never animate before execution. Empty states show guidance, not fabricated sample metrics. No new tooltips are needed for labeled controls; icon-only decorative glyphs are hidden.
+
+**Motion:** `sl-control` 130ms press and 150ms visual transition, `sl-page` 210ms entrance, `sl-feedback` 180ms reveal, open disclosure 160ms, finite 2.4s ambient hero and 1.6s connector trace. `sl-skeleton` is a shimmer only while loading; accessible status text accompanies it. `prefers-reduced-motion` removes transforms and animations, leaves the information and active controls intact. Pending balances and transactions are never represented as settled until the app's actual confirmed state changes.
+
+**Copy:** plain language, Ghana cedis shown explicitly, displayed/received/applied distinguished, quote source and Testnet network explicit, no claims of live FX, automatic real-money settlement, payouts or mainnet. The public proof link is existing verified testnet evidence; local QA screenshots contain fictional ledger fixtures and must never be reused as live proof.

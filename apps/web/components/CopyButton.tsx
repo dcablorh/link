@@ -27,7 +27,7 @@ export function CopyButton({
       onClick={copy}
       className={
         className ??
-        "min-h-11 rounded-full border border-line bg-surface px-3 text-[13px] font-medium text-ink hover:bg-cloud focus-visible:ring-2 focus-visible:ring-accent"
+        "sl-control min-h-11 rounded-[14px] border border-line bg-surface px-3 text-[13px] font-medium text-ink hover:border-accent/40 hover:bg-cloud focus-visible:ring-2 focus-visible:ring-accent"
       }
       aria-live="polite"
     >

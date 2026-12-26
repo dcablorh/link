@@ -13,7 +13,7 @@ export default async function DevelopersPage() {
   const [keys, endpoints] = await Promise.all([listApiKeys(db, actor), listWebhookEndpoints(db, actor)]);
   return (
     <div className="space-y-4">
-      <PageHeader title="Developer settings" subtitle="Manage access to the SottoLink Testnet API." />
+      <PageHeader eyebrow="Workspace / Integrations" title="Developer settings" subtitle="Manage access to the SottoLink Testnet API." />
       <DeveloperKeys initialKeys={keys} />
       <Card className="p-5">
         <h2 className="font-semibold">Webhook endpoints</h2>

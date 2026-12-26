@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { BrandMark, BrandIcon } from "@/components/BrandIcon";
 import { Badge, Card } from "@sottolink/ui";
 import { getDb, getReceiptByPublicId } from "@sottolink/db";
 import { DomainError } from "@sottolink/domain";
@@ -24,15 +25,15 @@ export default async function ReceiptPage({ params }: { params: Promise<{ token:
     return (
       <main className="flex min-h-screen items-start justify-center px-4 py-10">
         <div className="w-full max-w-lg">
-          <div className="mb-4 text-center">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-ok/25 bg-ok/10 px-3 py-1 text-[12px] font-medium text-ok">
-              Verified on-chain settlement
+          <div className="hero-field mb-5 rounded-[28px] border border-white p-6 text-center shadow-[var(--shadow-preview)]">
+            <BrandMark className="mx-auto mb-3 h-12 w-12"/><span className="inline-flex items-center gap-1.5 rounded-full border border-ok/25 bg-ok/10 px-3 py-1 text-[12px] font-medium text-ok">
+              <BrandIcon name="check" className="h-4 w-4"/> Verified on-chain settlement
             </span>
             <h1 className="mt-3 text-2xl font-semibold">{receipt.merchantName}</h1>
             <p className="text-sm text-muted">{receipt.storeName}</p>
           </div>
           <Card className="p-6">
-            <div className="text-center">
+            <div className="rounded-[20px] bg-gradient-to-br from-cloud to-surface p-5 text-center">
               <p className="text-[13px] text-muted">Amount received</p>
               <p className="text-3xl font-semibold tabular-nums">
                 {amountLabel} <span className="text-base font-medium text-muted">{receipt.assetLabel.split(":")[0]}</span>

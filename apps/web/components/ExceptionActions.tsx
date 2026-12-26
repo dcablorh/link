@@ -41,7 +41,7 @@ export function ExceptionActions({ exceptionId, canResolve }: { exceptionId: str
     );
   }
   return (
-    <div className="mt-2 space-y-2">
+    <div className="sl-feedback mt-2 space-y-2 rounded-[16px] border border-line bg-cloud/45 p-4">
       <label htmlFor={`note-${exceptionId}`} className="block text-[13px] font-medium">
         Resolution note
       </label>
@@ -54,7 +54,7 @@ export function ExceptionActions({ exceptionId, canResolve }: { exceptionId: str
         placeholder="e.g. Contacted customer; excess to be refunded separately"
       />
       {error ? <Notice tone="danger">{error}</Notice> : null}
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
         <Button size="sm" onClick={() => submit("resolve")} disabled={busy !== null}>
           {busy === "resolve" ? "Saving…" : "Mark resolved"}
         </Button>
