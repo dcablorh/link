@@ -99,3 +99,36 @@ details[open] > ul { animation: sl-menu-in 160ms ease-out both; transform-origin
 .hero-stage { position:relative; isolation:isolate; background-image:var(--gradient-stage); }
 .hero-stage::before { content:none; }
 @media (prefers-reduced-motion: reduce) { .sl-page,.sl-feedback,.sl-skeleton::after,.hero-field::before,.hero-wire,details[open]>ul{ animation:none!important; transform:none!important; } .sl-control,.nav-item{ transition:none!important; transform:none!important; } }
+
+/* Adaptive workspace navigation: a stable rail; the untethered panel overlays
+   content rather than shifting it during mouse/keyboard exploration. */
+.workspace-rail { width: 72px; z-index: 45; transition: width 200ms cubic-bezier(.2,.8,.2,1); }
+.workspace-rail[data-pinned="true"] { width: 248px; }
+.workspace-rail > .workspace-sidebar { width: 72px; transition: width 200ms cubic-bezier(.2,.8,.2,1), box-shadow 180ms ease; }
+.workspace-rail[data-pinned="true"] > .workspace-sidebar,
+.workspace-rail:focus-within > .workspace-sidebar { width: 248px; }
+@media (hover: hover) and (pointer: fine) {
+  .workspace-rail:hover > .workspace-sidebar { width: 248px; }
+  .workspace-rail:not([data-pinned="true"]):hover > .workspace-sidebar { box-shadow: 12px 0 34px -12px rgb(21 34 46 / .38); }
+}
+.workspace-rail:not([data-pinned="true"]):focus-within > .workspace-sidebar { box-shadow: 12px 0 34px -12px rgb(21 34 46 / .38); }
+.rail-brand { padding-inline: 16px; }
+.rail-caption { white-space: nowrap; opacity: 0; transition: opacity 140ms ease; }
+.rail-copy { opacity: 0; transition: opacity 100ms ease; }
+.rail-list { scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / .25) transparent; overflow-x: hidden; }
+.rail-link { overflow: hidden; }
+.workspace-rail[data-pinned="true"] .rail-copy,
+.workspace-rail[data-pinned="true"] .rail-caption,
+.workspace-rail:focus-within .rail-copy,
+.workspace-rail:focus-within .rail-caption { opacity: 1; }
+@media (hover: hover) and (pointer: fine) {
+  .workspace-rail:hover .rail-copy, .workspace-rail:hover .rail-caption { opacity: 1; }
+}
+.mobile-dock { transition: transform 200ms cubic-bezier(.2,.8,.2,1), opacity 160ms ease; }
+.mobile-dock[data-hidden="true"] { transform: translateY(calc(100% + 16px + env(safe-area-inset-bottom, 0px))); opacity: 0; pointer-events: none; }
+.mobile-dock-reveal { animation: sl-reveal-opacity 180ms ease-out both; }
+@keyframes sl-reveal-opacity { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .workspace-rail, .workspace-rail > .workspace-sidebar, .rail-copy, .rail-caption, .mobile-dock { transition: none !important; }
+  .mobile-dock-reveal { animation: none !important; }
+}
