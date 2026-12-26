@@ -19,3 +19,5 @@ Cargo.lock
 artifacts/
 .vscode/
 *.tsbuildinfo
+!contracts/sottolink/Cargo.lock
+contracts/sottolink/test_snapshots/

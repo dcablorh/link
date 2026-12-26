@@ -236,10 +236,6 @@ impl SottoLinkRouter {
             .get(&DataKey::Asset)
             .ok_or(RouterError::NotInitialized)?;
         let token_client = token::Client::new(&env, &asset);
-        let bal = token_client.balance(&env.current_contract_address());
-        if bal < amount {
-            return Err(RouterError::InsufficientBalance);
-        }
 
         let key = DataKey::Invoice(invoice_id);
         let mut state: InvoiceState = env
@@ -258,6 +254,10 @@ impl SottoLinkRouter {
             .ok_or(RouterError::InvalidAmount)?;
         if state.received_amount > 0 && next_refunded > state.received_amount {
             return Err(RouterError::RefundExceedsReceived);
+        }
+        let bal = token_client.balance(&env.current_contract_address());
+        if bal < amount {
+            return Err(RouterError::InsufficientBalance);
         }
         state.refunded_amount = next_refunded;
         env.storage().persistent().set(&key, &state);
