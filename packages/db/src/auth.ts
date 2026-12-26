@@ -1,4 +1,5 @@
-import { createHash, randomBytes, scryptSync, timingSafeEqual, randomUUID } from "node:crypto";
+import { createHash, createHmac, randomBytes, scryptSync, timingSafeEqual, randomUUID } from "node:crypto";
+import { getAppSecret } from "./config.js";
 import type { Db } from "./client.js";
 
 const SCRYPT_KEYLEN = 64;
