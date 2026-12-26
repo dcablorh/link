@@ -1,17 +1,19 @@
 import Link from "next/link";
+import { can } from "@sottolink/domain";
 import { Badge, Card, EmptyState, LinkButton, Money, PageHeader, Stat, StatusBadge, formatMoney } from "@sottolink/ui";
 import { requireSession, sessionActor } from "@/lib/auth";
 import {
   getDailyReport,
   getDb,
   getOpenShift,
+  getStore,
   listExceptions,
   listInvoices,
   listPayments,
   listRefunds,
 } from "@sottolink/db";
 import { formatUsdc } from "@/lib/client";
-import { paymentView } from "@/lib/view";
+import { assetCode as formatAssetCode, paymentView } from "@/lib/view";
 
 export const dynamic = "force-dynamic";
 
@@ -20,7 +22,7 @@ export default async function DashboardPage() {
   const actor = sessionActor(session);
   const db = await getDb();
   const now = Date.now();
-  const report = await getDailyReport(db, actor, { fromMs: now - 86_400_000, toMs: now + 60_000 });
+  const report = can(actor, "report:read") ? await getDailyReport(db, actor, { fromMs: now - 86_400_000, toMs: now + 60_000 }) : null;
   const invoices = await listInvoices(db, actor, { limit: 8 });
   const payments = (await listPayments(db, actor, 5)).map(paymentView);
   const openExceptions = (await listExceptions(db, actor)).filter((e) => e.status === "open");
@@ -30,7 +32,10 @@ export default async function DashboardPage() {
   const outstanding = openInvoices.filter((i) => ["open", "partially_paid", "expired"].includes(i.status));
   const outstandingLocal = outstanding.reduce((sum, i) => sum + (i.totalMinor - (i.expectedAssetMinor ? (i.totalMinor * i.receivedMinor) / (i.expectedAssetMinor || 1n) : 0n)), 0n);
   const shift = session.role === "cashier" ? await getOpenShift(db, actor) : null;
-  const assetCode = report.assetCode;
+
+
+  const store = actor.storeId ? await getStore(db, actor.storeId, actor.merchantId) : null;
+  const assetCode = store ? formatAssetCode(store.asset) : undefined;
 
   return (
     <div>
@@ -39,12 +44,12 @@ export default async function DashboardPage() {
         subtitle="Today at a glance — settled amounts come from finalized testnet ledger events."
         actions={
           <>
-            <LinkButton href="/invoices/new" variant="primary">
+            {can(actor, "invoice:create") ? <LinkButton href="/invoices/new" variant="primary">
               New invoice
-            </LinkButton>
-            <LinkButton href="/pos" variant="secondary">
+            </LinkButton> : null}
+            {can(actor, "pos:operate") ? <LinkButton href="/pos" variant="secondary">
               Open POS
-            </LinkButton>
+            </LinkButton> : null}
           </>
         }
       />
@@ -61,16 +66,16 @@ export default async function DashboardPage() {
       ) : null}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat
+        {report ? <Stat
           label="Today's settled sales"
           value={
             <span className="flex items-baseline gap-1">
               {formatMoney(report.totals.settledAssetMinor, 7)}
-              <span className="text-sm font-medium text-muted">{assetCode}</span>
+              <span className="text-sm font-medium text-muted">{report.assetCode}</span>
             </span>
           }
           hint={`${report.totals.paymentsCount} verified payment${report.totals.paymentsCount === 1 ? "" : "s"} · last 24h`}
-        />
+        /> : null}
         <Stat
           label="Outstanding invoices"
           value={String(outstanding.length)}
@@ -100,7 +105,7 @@ export default async function DashboardPage() {
             <div className="p-5">
               <EmptyState
                 title="No invoices yet"
-                body="Create your first GHS-priced invoice. Customers pay in USDC on Stellar testnet and we match the payment automatically."
+                body="Create your first GHS-priced invoice. Customers pay with the configured Stellar Testnet asset."
                 action={<LinkButton href="/invoices/new">Create an invoice</LinkButton>}
               />
             </div>

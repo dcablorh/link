@@ -65,6 +65,7 @@ export function PosClient({
   const [notice, setNotice] = useState<string | null>(null);
   const [checkout, setCheckout] = useState<CheckoutResult | null>(null);
   const [online, setOnline] = useState(true);
+  const [checkoutPaid, setCheckoutPaid] = useState(false);
   const [paidReceipts, setPaidReceipts] = useState<Array<{
     publicToken: string;
     amountMinor: string;
@@ -95,6 +96,7 @@ export function PosClient({
         if (!active) return;
         const receipts = data.receipts ?? [];
         setPaidReceipts(receipts);
+        setCheckoutPaid(data.invoice?.status === "paid");
         if (data.invoice?.status === "paid") {
           setNotice("Payment confirmed on the ledger.");
         }
@@ -191,13 +193,14 @@ export function PosClient({
     }
     setBusy("checkout");
     setPaidReceipts([]);
+    setCheckoutPaid(false);
     try {
       const result = await apiSend<CheckoutResult>("/api/pos/checkout", "POST", {
         items: cart.map((i) => ({ name: i.name, priceMinor: i.priceMinor, quantity: i.quantity })),
         discountMinor: "0",
         taxRateBps: 0,
       });
-      setCheckout(result);
+      setCheckout({ ...result, invoice: { ...result.invoice, publicUrl: new URL(result.payPath, window.location.origin).href } });
       setCart([]);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Could not create the checkout.");
@@ -299,7 +302,7 @@ export function PosClient({
               </p>
               <div className="mt-3 max-w-md rounded-ctl bg-canvas p-3">
                 <p className="break-all font-mono text-[12px]">{checkout.invoice.publicUrl}</p>
-                <div className="mt-2 h-8 w-8 animate-spin rounded-full border-2 border-accent border-t-transparent" aria-hidden />
+
               </div>
             </div>
             <div className="text-center">
@@ -313,7 +316,7 @@ export function PosClient({
           </div>
           {paidReceipts.length > 0 ? (
             <div className="mt-4 space-y-2">
-              <Notice tone="success">Payment confirmed on the ledger.</Notice>
+              <Notice tone={checkoutPaid ? "success" : "warning"}>{checkoutPaid ? "Payment confirmed on the ledger." : "A partial payment was confirmed. The invoice still has a balance."}</Notice>
               {paidReceipts.map((r) => (
                 <Link key={r.publicToken} href={`/receipt/${r.publicToken}`} className="block text-sm font-medium text-accent underline underline-offset-2">
                   View receipt (<Money amount={r.amountMinor} decimals={checkout.quote.assetDecimals} code={checkout.quote.assetCode} />)
@@ -384,7 +387,7 @@ export function PosClient({
                     <button
                       type="button"
                       aria-label={`Decrease ${item.name}`}
-                      className="h-8 w-8 rounded-ctl border border-line text-ink"
+                      className="h-11 w-11 rounded-ctl border border-line text-ink"
                       onClick={() =>
                         setCart((prev) =>
                           prev.map((i) => (i.key === item.key ? { ...i, quantity: Math.max(0, i.quantity - 1) } : i)).filter((i) => i.quantity > 0),
@@ -396,7 +399,7 @@ export function PosClient({
                     <button
                       type="button"
                       aria-label={`Increase ${item.name}`}
-                      className="h-8 w-8 rounded-ctl border border-line text-ink"
+                      className="h-11 w-11 rounded-ctl border border-line text-ink"
                       onClick={() => setCart((prev) => prev.map((i) => (i.key === item.key ? { ...i, quantity: i.quantity + 1 } : i)))}
                     >
                       +
@@ -411,7 +414,7 @@ export function PosClient({
               <span>Total</span>
               <span className="tabular-nums">{formatGhs(cartTotal.toString())} GHS</span>
             </div>
-            <Button className="mt-3 w-full" onClick={takePayment} disabled={busy !== null || cart.length === 0}>
+            <Button className="mt-3 w-full" onClick={takePayment} disabled={!online || !contractConfigured || busy !== null || cart.length === 0}>
               {busy === "checkout" ? "Creating checkout…" : "Take payment"}
             </Button>
             {cart.length > 0 ? (

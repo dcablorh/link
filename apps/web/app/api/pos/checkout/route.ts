@@ -4,6 +4,7 @@ import {
   createInvoiceDraft,
   createQuoteForInvoice,
   getDb,
+  getStore,
   publishInvoice,
 } from "@sottolink/db";
 import { assertApiScope, authenticateRequest, errorResponse, handleError, json, readJson } from "@/lib/api";
@@ -51,6 +52,10 @@ export async function POST(req: Request) {
     });
 
     const db = await getDb();
+    const store = await getStore(db, ctx.actor.storeId, ctx.actor.merchantId);
+    if (!store.contractId) {
+      return errorResponse("ROUTING_UNAVAILABLE", "Configure a routing contract before taking payment.", 409);
+    }
     const draft = await createInvoiceDraft(db, ctx.actor, {
       storeId: ctx.actor.storeId,
       localCurrency: "GHS",
