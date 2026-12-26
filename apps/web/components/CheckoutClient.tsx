@@ -6,6 +6,7 @@ import { Badge, Button, Card, Money, Notice, formatMoney } from "@sottolink/ui";
 import { ApiError } from "@/lib/client";
 import type { InvoiceView, QuoteView } from "@/lib/view";
 import { CopyButton } from "./CopyButton";
+import { WalletPayment } from "./WalletPayment";
 
 interface ReceiptLite {
   publicToken: string;
@@ -52,13 +53,13 @@ export function CheckoutClient({
     return () => clearInterval(timer);
   }, []);
 
-  const payable = ["open", "partially_paid", "expired"].includes(invoice.status);
+  const payable = ["open", "partially_paid"].includes(invoice.status);
   const paid = invoice.status === "paid";
 
   const refreshStatus = useCallback(async () => {
     try {
       const res = await fetch(`/api/pay/${token}/status`, { cache: "no-store" });
-      if (!res.ok) return;
+      if (!res.ok) throw new Error("Could not check payment status.");
       const data = (await res.json()) as StatusResponse;
       setInvoice(data.invoice);
       if (data.quote) setQuote(data.quote);
@@ -249,16 +250,22 @@ export function CheckoutClient({
                     Payment routing is not configured for this invoice. Contact the merchant.
                   </Notice>
                 )}
-                {wAddress ? (
-                  <Notice tone="warning">
-                    Wallet signing is unavailable on this page. This routing address requires a Stellar Asset Contract transfer on testnet.
-                  </Notice>
-                ) : null}
                 <Button variant="secondary" className="w-full" onClick={checkNow} disabled={checking}>
                   {checking ? "Checking the ledger…" : "Check ledger status"}
                 </Button>
               </div>
             )}
+            {wAddress && quote ? (
+              <div className="mt-3">
+                <WalletPayment
+                  token={token}
+                  quote={quote}
+                  destination={wAddress}
+                  receiptHashes={receipts.map((receipt) => receipt.txHash)}
+                  refreshStatus={refreshStatus}
+                />
+              </div>
+            ) : null}
             {error ? (
               <div className="mt-3">
                 <Notice tone="danger">{error}</Notice>

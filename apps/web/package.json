@@ -16,6 +16,7 @@
     "@sottolink/stellar": "workspace:*",
     "@sottolink/ui": "workspace:*",
     "@stellar/stellar-sdk": "17.5.0",
+    "@stellar/varial-sdk": "7.0.0",
     "next": "15.5.31",
     "pg": "8.23.1",
     "qrcode": "1.5.4",

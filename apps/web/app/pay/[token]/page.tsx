@@ -21,7 +21,7 @@ export default async function PayPage({ params }: { params: Promise<{ token: str
   try {
     let invoice = await getInvoiceByPublicToken(db, token);
     let quote = await listLatestQuote(db, invoice.id);
-    const payable = ["open", "partially_paid", "expired"].includes(invoice.status);
+    const payable = ["open", "partially_paid"].includes(invoice.status);
     if (!quote && payable) {
       try {
         quote = (await createQuoteForInvoice(db, { publicToken: token })).quote;
