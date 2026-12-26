@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { Badge, Button, Card, Money, Notice, formatMoney } from "@sottolink/ui";
 import { ApiError } from "@/lib/client";
@@ -113,20 +113,14 @@ export function CheckoutClient({
   }
 
   const outstanding = invoice.outstandingAssetMinor ? BigInt(invoice.outstandingAssetMinor) : 0n;
-  const payableAmount = useMemo(() => {
-    if (!quote) return "0";
-    if (invoice.expectedAssetMinor === null) return quote.assetAmountMinor;
-    return quote.assetAmountMinor;
-  }, [quote, invoice.expectedAssetMinor]);
-
   return (
-    <div className="mx-auto w-full max-w-lg">
-      <header className="mb-4 text-center">
-        <div className="mx-auto mb-2 flex h-11 w-11 items-center justify-center rounded-card bg-accent text-lg font-bold text-white">
+    <div className="mx-auto w-full max-w-4xl">
+      <header className="mb-4 rounded-[28px] bg-[image:var(--hero-sky)] px-4 py-6 text-center">
+        <div className="mx-auto mb-2 flex h-11 w-11 items-center justify-center rounded-full bg-charcoal text-lg font-semibold text-cloud">
           {storeName.slice(0, 1)}
         </div>
-        <h1 className="text-xl font-semibold">{storeName}</h1>
-        <p className="mt-1 flex items-center justify-center gap-2 text-[13px] text-muted">
+        <h1 className="break-words text-[32px] font-semibold leading-tight tracking-[-0.03em]">{storeName}</h1>
+        <p className="mt-2 flex flex-wrap items-center justify-center gap-2 text-[13px] text-muted">
           Invoice {invoice.publicToken.slice(5, 13)} · Ref #{invoice.invoiceSeq}
           <Badge tone="warning">Stellar Testnet</Badge>
         </p>
@@ -146,7 +140,7 @@ export function CheckoutClient({
               <Link
                 key={r.publicToken}
                 href={`/receipt/${r.publicToken}`}
-                className="flex min-h-[44px] items-center justify-between rounded-ctl border border-line bg-surface px-3 text-sm font-medium text-accent hover:bg-canvas"
+                className="flex min-h-[44px] items-center justify-between rounded-ctl border border-line bg-surface px-3 text-sm font-medium text-accent hover:bg-cloud"
               >
                 <span>View receipt</span>
                 <span className="font-mono text-[12px] text-muted">{r.txHash.slice(0, 12)}…</span>
@@ -162,11 +156,11 @@ export function CheckoutClient({
           </p>
         </Card>
       ) : (
-        <>
-          <Card className="p-5">
+        <div className="grid items-start gap-4 md:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] md:gap-6">
+          <Card className="space-y-4 p-5 sm:p-6">
             <div className="flex items-baseline justify-between gap-3">
               <div>
-                <p className="text-[13px] text-muted">Amount due</p>
+                <p className="text-[13px] text-muted">Invoice total</p>
                 <p className="text-3xl font-semibold tabular-nums">
                   {formatMoney(invoice.totalMinor, invoice.localDecimals)}
                   <span className="ml-1 text-base font-medium text-muted">{invoice.localCurrency}</span>
@@ -176,7 +170,7 @@ export function CheckoutClient({
             </div>
             {invoice.status === "partially_paid" && outstanding > 0n ? (
               <Notice tone="warning">
-                Part received: {formatMoney(invoice.receivedMinor, invoice.assetDecimals)} {invoice.assetCode}. The quote below covers the remaining balance.
+                Received {formatMoney(invoice.receivedMinor, invoice.assetDecimals)} {invoice.assetCode}. Remaining balance is {formatMoney(outstanding, invoice.assetDecimals)} {invoice.assetCode}.
               </Notice>
             ) : null}
 
@@ -191,81 +185,70 @@ export function CheckoutClient({
               ))}
             </ul>
 
-            <div className="mt-4">
-              {quote ? (
-                <div>
-                  <p className="text-[13px] text-muted">Send exactly</p>
-                  <p className="text-3xl font-semibold tabular-nums">
-                    {formatMoney(payableAmount, quote.assetDecimals)}
-                    <span className="ml-1 text-base font-medium text-muted">{quote.assetCode}</span>
-                  </p>
-                  <dl className="mt-3 space-y-1 text-[13px]">
-                    <div className="flex justify-between gap-2">
-                      <dt className="text-muted">Rate</dt>
-                      <dd className="tabular-nums">{quote.rateLabel}</dd>
-                    </div>
-                    <div className="flex justify-between gap-2">
-                      <dt className="text-muted">Rate source</dt>
-                      <dd className="max-w-[65%] text-right">{quote.source}</dd>
-                    </div>
-                    <div className="flex justify-between gap-2">
-                      <dt className="text-muted">Quote</dt>
-                      <dd className={expired ? "font-medium text-danger" : "font-medium text-ok"}>
-                        {expired ? "Expired — refresh needed" : `Locked for ${secondsLeft}s`}
-                      </dd>
-                    </div>
-                    <div className="flex justify-between gap-2">
-                      <dt className="text-muted">Network / asset</dt>
-                      <dd className="max-w-[65%] text-right break-all">{assetLabel}</dd>
-                    </div>
-                  </dl>
-                </div>
-              ) : (
-                <p className="text-sm text-muted">Preparing your quote…</p>
-              )}
-            </div>
+          </Card>
 
-            {expired ? (
-              <div className="mt-4 space-y-2">
-                <Notice tone="warning">The exchange-rate quote expired. Refresh it to lock the current rate before paying.</Notice>
-                <Button className="w-full" onClick={refreshQuote} disabled={refreshing}>
-                  {refreshing ? "Refreshing…" : "Refresh rate and continue"}
-                </Button>
+          <Card tone="cloud" className="space-y-5 p-5 sm:p-6">
+            <h2 className="text-xl font-semibold tracking-[-0.03em]">Pay on Stellar Testnet</h2>
+            {quote ? (
+              <div className="rounded-[18px] bg-surface p-4">
+                <p className="text-[13px] text-muted">Quoted payment</p>
+                <Money amount={quote.assetAmountMinor} decimals={quote.assetDecimals} code={quote.assetCode} className="text-2xl font-semibold" />
+                <dl className="mt-3 space-y-2 text-[13px]">
+                  <div className="flex justify-between gap-3">
+                    <dt className="text-muted">Rate</dt>
+                    <dd className="text-right tabular-nums">{quote.rateLabel}</dd>
+                  </div>
+                  <div className="flex justify-between gap-3">
+                    <dt className="text-muted">Rate source</dt>
+                    <dd className="max-w-[65%] text-right">{quote.source}</dd>
+                  </div>
+                  <div className="flex justify-between gap-3">
+                    <dt className="text-muted">Quote expires</dt>
+                    <dd className={expired ? "font-medium text-danger" : "font-medium text-ok"}>
+                      {expired ? "Expired" : `In ${secondsLeft}s`}
+                    </dd>
+                  </div>
+                </dl>
               </div>
             ) : (
-              <div className="mt-4 space-y-3">
-                {wAddress ? (
-                  <div>
-                    <p className="mb-1 text-[13px] font-medium">Invoice routing address (CAP-84 W address)</p>
-                    <p className="break-all rounded-ctl bg-canvas p-2 font-mono text-[12px]">{wAddress}</p>
-                    <div className="mt-2 flex flex-wrap gap-2">
-                      <CopyButton value={wAddress} label="Copy address" />
-                      {quote ? (
-                        <CopyButton value={formatMoney(payableAmount, quote.assetDecimals)} label="Copy amount" />
-                      ) : null}
-                    </div>
-                  </div>
-                ) : (
-                  <Notice tone="danger">
-                    Payment routing is not configured for this invoice. Contact the merchant.
-                  </Notice>
-                )}
-                <Button variant="secondary" className="w-full" onClick={checkNow} disabled={checking}>
-                  {checking ? "Checking the ledger…" : "Check ledger status"}
-                </Button>
-              </div>
+              <Notice tone="warning">A rate is needed to prepare payment.</Notice>
             )}
-            {wAddress && quote ? (
-              <div className="mt-3">
-                <WalletPayment
-                  token={token}
-                  quote={quote}
-                  destination={wAddress}
-                  receiptHashes={receipts.map((receipt) => receipt.txHash)}
-                  refreshStatus={refreshStatus}
-                />
-              </div>
+
+            {expired || !quote ? (
+              <Button className="w-full" onClick={refreshQuote} disabled={refreshing || !wAddress}>
+                {refreshing ? "Refreshing…" : "Get a current quote"}
+              </Button>
             ) : null}
+
+            {wAddress && quote ? (
+              <WalletPayment
+                token={token}
+                quote={quote}
+                destination={wAddress}
+                receiptHashes={receipts.map((receipt) => receipt.txHash)}
+                refreshStatus={refreshStatus}
+              />
+            ) : null}
+
+            {wAddress ? (
+              <details className="rounded-ctl bg-surface px-3">
+                <summary className="flex min-h-11 cursor-pointer items-center text-sm font-medium">Asset and routing details</summary>
+                <p className="break-all text-sm text-muted">{assetLabel}</p>
+                <p className="mt-2 break-all font-mono text-xs" aria-label="Invoice routing address">{wAddress}</p>
+                <div className="flex flex-wrap gap-2 pb-3 pt-2">
+                  <CopyButton value={wAddress} label="Copy routing address" />
+                  {quote && !expired ? (
+                    <CopyButton value={formatMoney(quote.assetAmountMinor, quote.assetDecimals)} label="Copy quote amount" />
+                  ) : null}
+                </div>
+              </details>
+            ) : (
+              <Notice tone="danger">Payment routing is unavailable. Contact the merchant.</Notice>
+            )}
+
+            <Button variant="secondary" className="w-full" onClick={checkNow} disabled={checking}>
+              {checking ? "Checking the ledger…" : "Check ledger status"}
+            </Button>
             {error ? (
               <div className="mt-3">
                 <Notice tone="danger">{error}</Notice>
@@ -273,11 +256,11 @@ export function CheckoutClient({
             ) : null}
           </Card>
           {networkError ? (
-            <div className="mt-3">
+            <div className="md:col-span-2">
               <Notice tone="warning">Connection problem while checking status. We will retry automatically.</Notice>
             </div>
           ) : null}
-        </>
+        </div>
       )}
 
       <p className="mt-5 text-center text-[12px] text-muted">

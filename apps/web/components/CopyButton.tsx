@@ -11,14 +11,14 @@ export function CopyButton({
   label: string;
   className?: string;
 }) {
-  const [copied, setCopied] = useState(false);
+  const [feedback, setFeedback] = useState<"copied" | "failed" | null>(null);
   async function copy() {
     try {
       await navigator.clipboard.writeText(value);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1800);
+      setFeedback("copied");
+      setTimeout(() => setFeedback(null), 1800);
     } catch {
-      setCopied(false);
+      setFeedback("failed");
     }
   }
   return (
@@ -27,11 +27,11 @@ export function CopyButton({
       onClick={copy}
       className={
         className ??
-        "min-h-[36px] rounded-ctl border border-line bg-surface px-3 text-[13px] font-medium text-ink hover:bg-canvas focus-visible:ring-2 focus-visible:ring-accent"
+        "min-h-11 rounded-full border border-line bg-surface px-3 text-[13px] font-medium text-ink hover:bg-cloud focus-visible:ring-2 focus-visible:ring-accent"
       }
       aria-live="polite"
     >
-      {copied ? "Copied" : label}
+      {feedback === "copied" ? "Copied" : feedback === "failed" ? "Copy failed · retry" : label}
     </button>
   );
 }
