@@ -283,3 +283,38 @@ test("mobile navigation hides on downward scroll, remains discoverable and respe
   await page.emulateMedia({ reducedMotion: "reduce" });
   expect(await dock.evaluate(element => getComputedStyle(element).transitionDuration)).toBe("0s");
 });
+
+test("editorial landing uses local type, animated artwork, interactive trace and compact navigation", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "Every sale deserves a clear trail." })).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  const fonts = await page.evaluate(() => [...document.fonts].filter(font => font.status === "loaded").map(font => font.family));
+  expect(fonts).toContain("Sotto Grotesk");
+  expect(fonts).toContain("Sotto Editorial");
+  const trace = page.locator(".sl-trace");
+  const group = page.getByRole("group", { name: "Explore payment stages" });
+  await expect(trace).toHaveAttribute("data-scene", "invoice");
+  await group.getByRole("button", { name: /Checkout/ }).click();
+  await expect(trace).toHaveAttribute("data-scene", "checkout");
+  await expect(group.getByRole("button", { name: /Checkout/ })).toHaveAttribute("aria-pressed", "true");
+  await expect(trace.getByText("Awaiting ledger evidence")).toBeVisible();
+  await group.getByRole("button", { name: /Ledger/ }).focus();
+  await page.keyboard.press("Enter");
+  await expect(trace).toHaveAttribute("data-scene", "ledger");
+  await expect(trace.getByText("Reference matched")).toBeVisible();
+  await expect(trace.getByText(/Demo only; no real funds/)).toBeVisible();
+  await page.evaluate(() => window.scrollTo(0, 360));
+  await expect(page.locator(".sl-public-nav")).toHaveAttribute("data-compact", "true");
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect(page.locator(".sl-public-nav")).toHaveAttribute("data-compact", "false");
+  const artwork = page.locator(".sl-orbit-pulse").first();
+  expect(await artwork.evaluate(element => getComputedStyle(element).animationName)).not.toBe("none");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  expect(await artwork.evaluate(element => getComputedStyle(element).animationName)).toBe("none");
+  await page.setViewportSize({ width: 360, height: 900 });
+  await expect(group.getByRole("button", { name: /Invoice/ })).toBeVisible();
+  await group.getByRole("button", { name: /Invoice/ }).click();
+  await expect(trace).toHaveAttribute("data-scene", "invoice");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+});

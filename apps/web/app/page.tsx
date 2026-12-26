@@ -1,8 +1,12 @@
 import { redirect } from "next/navigation";
-import { Badge, Card, LinkButton } from "@sottolink/ui";
+import { LinkButton } from "@sottolink/ui";
 import { BrandMark, BrandIcon } from "@/components/BrandIcon";
 import { PublicNav } from "@/components/PublicNav";
 import { getSession } from "@/lib/auth";
+import { LandingTrace } from "@/components/LandingTrace";
+import { LandingOrbits } from "@/components/LandingOrbits";
+import "./landing-fonts.css";
+import "./landing.css";
 
 const TESTNET_TX = "eedb727dedc0971b04190df1f5e9ca3e1b9705649d20b1e9e33183a6fb58e91f";
 const features = [
@@ -33,76 +37,108 @@ const faq=[
  ["Is this ready for real-money payments?","This is a Stellar Testnet demonstration. Mainnet payouts, production exchange-rate integration, payment-provider coverage and real-money deployment are not enabled or verified in this version."],
 ];
 
+
 export default async function HomePage() {
  if (await getSession()) redirect("/dashboard");
- return <div className="mx-auto max-w-[1440px] px-4 sm:px-8 lg:px-12">
+ return <div className="sl-landing">
   <PublicNav/>
-  <main className="space-y-16 pb-14 sm:space-y-24 sm:pb-24">
-   <section className="hero-field marketing-hero relative grid items-center gap-10 rounded-[30px] border border-line px-6 py-12 shadow-[var(--shadow-preview)] sm:px-10 sm:py-20 lg:min-h-[660px] lg:grid-cols-[.96fr_1.04fr] lg:gap-10 lg:px-14 xl:px-20">
-    <div className="sl-page">
-      <p className="mt-6 text-[11px] font-bold uppercase tracking-[.23em] text-accent">Invoices · checkout · reconciliation</p>
-      <h1 className="mt-3 max-w-[12ch] text-[46px] font-semibold leading-[.97] tracking-[-.065em] sm:text-[72px] xl:text-[90px]">Every sale deserves a <span className="text-[#1c639e]">clear trail.</span></h1>
-      <p className="mt-6 max-w-[35rem] text-[18px] leading-[1.55] text-muted sm:text-[21px]">Send an invoice. Let your customer pay on Stellar. Know which payment belongs to which sale, without chasing a reference number.</p>
-      <div className="mt-7 flex flex-wrap gap-3"><LinkButton href="/login" className="min-h-12 px-5 text-base">Open merchant demo <BrandIcon name="arrow"/></LinkButton><a href="#merchant-workflow" className="sl-control inline-flex min-h-12 items-center gap-2 rounded-[14px] border border-line bg-white px-4 text-sm font-semibold text-ink hover:bg-white">See how it works</a></div>
-      <div className="mt-8 flex flex-wrap gap-x-3 gap-y-2 border-t border-line pt-5 text-xs font-medium text-muted"><span className="flex items-center gap-1.5"><BrandIcon name="check" className="h-4 w-4 text-accent"/> GHS invoice pricing</span><span className="flex items-center gap-1.5"><BrandIcon name="check" className="h-4 w-4 text-accent"/> Unique payment references</span><span className="flex items-center gap-1.5"><BrandIcon name="check" className="h-4 w-4 text-accent"/> Ledger-backed receipts</span></div>
-    </div>
-    <figure aria-label="Illustrative checkout linked to the merchant ledger" className="hero-stage min-w-0 rounded-[28px] border border-white bg-[#dce7e9] p-4 shadow-[var(--shadow-preview)] backdrop-blur-sm sm:p-7">
-      <svg aria-hidden="true" viewBox="0 0 400 390" className="pointer-events-none absolute inset-0 -z-10 h-full w-full text-accent/20" fill="none"><ellipse cx="200" cy="196" rx="185" ry="169" stroke="currentColor"/><ellipse cx="200" cy="196" rx="142" ry="124" stroke="currentColor"/><path d="M15 196h370M200 30v330" stroke="currentColor" strokeDasharray="3 8"/><circle cx="200" cy="28" r="4" fill="#fff" stroke="#6c9cac"/><circle cx="383" cy="196" r="4" fill="#fff" stroke="#6c9cac"/></svg>
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-2 text-xs"><span className="flex items-center gap-2 font-semibold text-ink"><BrandIcon name="link" className="h-5 w-5 text-accent"/> From sale to ledger</span><span className="rounded-full border border-white bg-white/60 px-2.5 py-1 text-muted">Illustrative example</span></div>
-      <div className="relative sm:mx-3">
-       <article className="relative mr-5 rounded-[25px] border border-white bg-white p-4 shadow-[var(--shadow-preview)] sm:mr-12 sm:p-6">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3"><div className="flex items-center gap-2"><span className="grid h-9 w-9 place-items-center rounded-[11px] bg-cloud text-accent"><BrandIcon name="invoices"/></span><div><p className="text-sm font-semibold">Accra Threads</p><p className="text-xs text-muted">Invoice #42</p></div></div><Badge tone="accent">Checkout</Badge></div>
-        <div className="mt-4 rounded-[18px] bg-cloud p-4"><p className="text-xs font-medium uppercase tracking-wider text-muted">Market tote order</p><p className="mt-2 text-[36px] font-semibold leading-none tracking-tight tabular-nums sm:text-[42px]">120.00 <span className="text-base text-muted">GHS</span></p><div className="mt-4 flex items-center justify-between text-xs text-muted"><span>Payment reference</span><span className="rounded-full bg-white px-2 py-1 font-mono font-semibold text-accent">#42</span></div></div>
-        <div className="mt-4 flex items-center justify-between gap-2 text-xs"><span>One invoice-specific address</span><BrandIcon name="link" className="h-5 w-5 text-accent"/></div>
-       </article>
-       <div aria-hidden="true" className="relative mx-auto flex h-12 items-center justify-center"><svg viewBox="0 0 180 48" className="h-12 w-44" fill="none"><path className="hero-wire" d="M22 0v12a12 12 0 0012 12h112a12 12 0 0112 12v12" stroke="#1c639e" strokeWidth="2" strokeLinecap="round"/><circle cx="90" cy="24" r="11" fill="#fff" stroke="#6c9cac" strokeWidth="2"/><path d="m85 24 4 4 7-8" stroke="#1c639e" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg></div>
-       <article className="ml-5 sl-dark rounded-[23px] border border-white/80 bg-charcoal p-4 text-white shadow-[var(--shadow-preview)] sm:ml-12 sm:p-6"><p className="flex items-center gap-2 text-xs text-slate-200"><BrandIcon name="reports" className="h-5 w-5"/> Merchant ledger</p><div className="mt-3 flex flex-wrap items-center justify-between gap-2"><div><p className="text-lg font-semibold">Invoice #42</p><p className="text-xs text-slate-300">Same reference. Same sale.</p></div><span className="inline-flex items-center gap-1.5 rounded-full bg-[#def7e8] px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-wide text-[#286545]"><BrandIcon name="check" className="h-4 w-4"/> Matched example</span></div></article>
+  <main>
+   <section className="hero-field sl-hero">
+    <LandingOrbits className="sl-orbits"/>
+    <div className="sl-hero-grid sl-wrap">
+     <div className="sl-hero-copy">
+      <p className="sl-kicker sl-kicker-light"><span className="sl-kicker-line"/> Invoice / Checkout / Reconciliation</p>
+      <h1>Every sale<br className="sl-desktop-break"/> deserves a <em>clear trail.</em></h1>
+      <p className="sl-hero-lead">A payment shouldn’t become a puzzle. Send an invoice, accept a Stellar transfer, and follow the sale all the way to a verified ledger record.</p>
+      <div className="sl-hero-actions">
+       <LinkButton href="/login" className="sl-landing-button">Open merchant demo <BrandIcon name="arrow"/></LinkButton>
+       <a className="sl-secondary-link" href="#merchant-workflow">See how it works <span aria-hidden="true">↓</span></a>
       </div>
-      <figcaption className="mt-5 border-t border-white/85 pt-4 text-xs leading-5 text-muted">An invoice-specific reference connects the customer's checkout and merchant ledger. Example only; not a live transfer.</figcaption>
-    </figure>
+      <dl className="sl-hero-facts">
+       <div><dt>GHS</dt><dd>Invoice pricing</dd></div>
+       <div><dt>Stellar</dt><dd>Payment network</dd></div>
+       <div><dt>One reference</dt><dd>Invoice to receipt</dd></div>
+      </dl>
+     </div>
+     <LandingTrace/>
+    </div>
+    <div className="sl-hero-bottom sl-wrap"><span>FROM THE COUNTER TO THE LEDGER</span><span>01 — 04</span></div>
    </section>
 
-   <section className="grid items-center gap-7 lg:grid-cols-[.7fr_1.3fr]" id="product">
-    <div><p className="text-xs font-bold uppercase tracking-[.18em] text-accent">The problem we solve</p><h2 className="mt-3 text-[36px] font-semibold leading-[1.06] tracking-[-.05em] sm:text-[52px]">Getting paid shouldn’t mean guessing who paid.</h2><p className="mt-5 max-w-lg text-base leading-7 text-muted">When two customers send the same amount, a missing memo can leave a merchant sorting through wallet activity, chats and spreadsheets. SottoLink gives each invoice its own payment reference, so a transfer can be traced back to the sale.</p><p className="mt-4 text-base leading-7 text-muted">It keeps the exceptions visible too. You can distinguish a full payment from a partial one and review transfers that need attention.</p></div>
-    <div className="relative overflow-hidden rounded-[28px] bg-white p-5 shadow-[var(--shadow-preview)] sm:p-8"><div className="mb-5 flex flex-wrap items-center justify-between gap-2"><span className="font-semibold">Illustrative reconciliation queue</span><Badge tone="accent">One ledger view</Badge></div><div className="divide-y divide-line rounded-[18px] border border-line">{[["Invoice #42","Market tote","Matched","success"],["Invoice #43","Woven scarf","Partially paid","warning"],["Invoice #44","Shoe order","Needs review","danger"]].map(([id,item,status,tone],idx)=><div key={id} className="flex flex-wrap items-center justify-between gap-3 p-4"><div className="flex items-center gap-3"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-[12px] bg-cloud text-accent"><BrandIcon name={idx===0?"check":idx===1?"payments":"exceptions"}/></span><div><p className="font-semibold">{id}</p><p className="text-xs text-muted">{item}</p></div></div><Badge tone={tone}>{status}</Badge></div>)}</div><p className="mt-4 text-xs text-muted">Sample records show the different states. Actual invoice statuses depend on verified ledger evidence.</p></div>
+   <section className="sl-wrap sl-editorial-section sl-problem" id="product">
+     <div className="sl-section-label"><span>01 / The problem</span><span>Make the match.</span></div>
+     <div className="sl-problem-grid">
+       <div>
+        <h2>Getting paid shouldn’t mean <em>guessing who paid.</em></h2>
+        <p className="sl-large-copy">Two customers send the same amount. A missing memo leaves you sorting through wallet activity, chats and spreadsheets.</p>
+        <p className="sl-body-copy">SottoLink gives each invoice its own payment reference, so a transfer can be traced back to the sale. Full, partial and unmatched payments stay distinct, even when they arrive at the same time.</p>
+       </div>
+       <div className="sl-match-plate">
+        <div className="sl-plate-head"><span>RECONCILIATION VIEW</span><span>ILLUSTRATIVE</span></div>
+        <div className="sl-match-title">One record.<br/><em>Every outcome.</em></div>
+        <div className="sl-match-list">
+         {[["#42","Market tote","Matched","check"],["#43","Woven scarf","Partially paid","payments"],["#44","Shoe order","Needs review","exceptions"]].map(([id,item,status,icon])=><div key={id} className="sl-match-row"><span className="sl-match-icon"><BrandIcon name={icon!}/></span><span><small>INVOICE {id}</small><strong>{item}</strong></span><span className={"sl-match-status sl-match-"+icon}>{status}</span></div>)}
+        </div>
+        <p className="sl-plate-note">Sample records show three different outcomes. Actual statuses depend on verified ledger evidence.</p>
+       </div>
+     </div>
    </section>
 
-   <section id="merchant-workflow" aria-labelledby="flow-title" className="scroll-mt-24">
-    <p className="text-xs font-bold uppercase tracking-[.18em] text-accent">From invoice to receipt</p><h2 id="flow-title" className="mt-3 max-w-3xl text-[36px] font-semibold leading-[1.06] tracking-[-.05em] sm:text-[52px]">Four steps. One connected record.</h2><p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted">The checkout and merchant workspace share an invoice reference from the moment you issue a request.</p>
-    <div className="mt-7 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{workflow.map(step=><article key={step.n} className="sl-card sl-paper relative overflow-hidden rounded-[24px] border border-line bg-white p-6"><div className="flex items-center justify-between"><span className="grid h-12 w-12 place-items-center rounded-[15px] bg-charcoal text-white shadow-[var(--shadow-preview)]"><BrandIcon name={step.icon} className="h-6 w-6"/></span><span className="font-mono text-sm font-bold text-accent">{step.n}</span></div><h3 className="mt-8 text-xl font-semibold tracking-tight">{step.title}</h3><p className="mt-3 text-sm leading-6 text-muted">{step.body}</p></article>)}</div>
+   <section id="merchant-workflow" aria-labelledby="flow-title" className="sl-workflow">
+     <div className="sl-wrap sl-editorial-section">
+      <div className="sl-section-label"><span>02 / The workflow</span><span>Follow the reference.</span></div>
+      <div className="sl-section-intro"><h2 id="flow-title">Four steps.<br/><em>One connected record.</em></h2><p>The checkout and merchant workspace share an invoice reference from the moment you issue a request.</p></div>
+      <div className="sl-process-line">
+       {workflow.map(step=><article key={step.n} className="sl-process-step"><div className="sl-step-top"><span>{step.n}</span><BrandIcon name={step.icon}/></div><h3>{step.title}</h3><p>{step.body}</p></article>)}
+      </div>
+      <a href="/login" className="sl-inline-link">Try the merchant workspace <BrandIcon name="arrow"/></a>
+     </div>
    </section>
 
-   <section className="sl-dark rounded-[30px] bg-charcoal px-6 py-10 text-white shadow-[var(--shadow-preview)] sm:px-10 sm:py-14 lg:px-14">
-    <p className="text-xs font-bold uppercase tracking-[.18em] text-slate-300">The merchant workspace</p><h2 className="mt-3 max-w-3xl text-[36px] font-semibold leading-[1.06] tracking-[-.05em] sm:text-[52px]">Everything around the sale, in one workspace.</h2><p className="mt-4 max-w-2xl text-lg leading-relaxed text-slate-300">Start with an invoice or the POS. Then follow the money through the ledger, exceptions, refunds and your daily report.</p>
-    <div className="mt-8 grid gap-px overflow-hidden rounded-[24px] border border-white/10 bg-white/10 sm:grid-cols-2 xl:grid-cols-3">{features.map(f=><article key={f.title} className="bg-[#203542] p-6 sm:p-7"><span className="grid h-12 w-12 place-items-center rounded-[14px] bg-white/10 text-slate-300"><BrandIcon name={f.icon} className="h-6 w-6"/></span><h3 className="mt-6 text-xl font-semibold tracking-tight">{f.title}</h3><p className="mt-3 text-sm leading-6 text-slate-300">{f.description}</p></article>)}</div>
-    <div className="mt-7"><a href="/login" className="sl-control inline-flex min-h-12 items-center gap-3 rounded-[14px] bg-white px-5 font-semibold text-charcoal hover:bg-cloud">Explore the merchant workspace <BrandIcon name="arrow"/></a></div>
+   <section className="sl-capabilities">
+     <div className="sl-wrap sl-editorial-section">
+      <div className="sl-section-label"><span>03 / Merchant tools</span><span>Built around the sale.</span></div>
+      <div className="sl-section-intro"><h2>Everything around the sale,<br/><em>in one workspace.</em></h2><p>Start with an invoice or the POS. Then follow the money through the ledger, exceptions, refunds and your daily report.</p></div>
+      <div className="sl-capability-list">
+       {features.map((f,i)=><article key={f.title}><span className="sl-cap-index">0{i+1}</span><span className="sl-cap-icon"><BrandIcon name={f.icon}/></span><h3>{f.title}</h3><p>{f.description}</p></article>)}
+      </div>
+      <a href="/login" className="sl-inline-link">Explore the merchant workspace <BrandIcon name="arrow"/></a>
+     </div>
    </section>
 
-   <section id="teams" className="scroll-mt-24">
-    <div className="grid gap-4 lg:grid-cols-2 lg:items-end"><div><p className="text-xs font-bold uppercase tracking-[.18em] text-accent">Designed around your team</p><h2 className="mt-3 text-[36px] font-semibold leading-[1.06] tracking-[-.05em] sm:text-[52px]">The right tools for the right person.</h2></div><p className="max-w-lg text-lg leading-relaxed text-muted lg:justify-self-end">Owners, cashiers and accountants work from the same store records, with permissions suited to their responsibilities.</p></div>
-    <div className="mt-8 grid gap-4 md:grid-cols-3">{roles.map(role=><article key={role.role} className="sl-card sl-paper rounded-[24px] border border-line bg-white p-6"><span className="grid h-12 w-12 place-items-center rounded-[15px] bg-charcoal text-xl font-semibold text-white">{role.initial}</span><p className="mt-6 text-xs font-bold uppercase tracking-wider text-accent">{role.role}</p><h3 className="mt-2 text-2xl font-semibold tracking-tight">{role.label}</h3><p className="mt-3 text-sm leading-6 text-muted">{role.body}</p><ul className="mt-5 space-y-3 border-t border-line pt-5 text-sm">{role.tasks.map(t=><li key={t} className="flex items-start gap-2"><BrandIcon name="check" className="mt-0.5 h-4 w-4 shrink-0 text-accent"/>{t}</li>)}</ul></article>)}</div>
+   <section id="teams" className="sl-wrap sl-editorial-section sl-team">
+    <div className="sl-section-label"><span>04 / Your team</span><span>Different jobs, shared records.</span></div>
+    <div className="sl-section-intro"><h2>The right tools<br/><em>for the right person.</em></h2><p>Owners, cashiers and accountants work from the same store records, with permissions suited to their responsibilities.</p></div>
+    <div className="sl-team-list">{roles.map((role,i)=><article key={role.role} className="sl-role"><div className="sl-role-badge"><span>{role.initial}</span><small>0{i+1}</small></div><div><p className="sl-role-label">{role.role}</p><h3>{role.label}</h3><p>{role.body}</p></div><ul>{role.tasks.map(t=><li key={t}><BrandIcon name="check"/>{t}</li>)}</ul></article>)}</div>
    </section>
 
-   <section id="testnet-evidence" className="sl-wash scroll-mt-24 grid gap-6 rounded-[30px] border border-line bg-cloud p-6 shadow-[var(--shadow-card)] sm:p-10 lg:grid-cols-2 lg:gap-10">
-    <div><p className="text-xs font-semibold uppercase tracking-[.18em] text-accent">Ledger evidence</p><h2 className="mt-3 text-[36px] font-semibold leading-[1.06] tracking-[-.05em] sm:text-[50px]">You can trace the payment, not just trust a green tick.</h2><p className="mt-4 text-lg leading-relaxed text-muted">A SottoLink receipt points to the ledger: the network, asset, amount, reference and transaction hash. In the checkout demonstration, SottoLink matched a finalized XLM transfer and generated a receipt.</p><p className="mt-4 text-sm leading-6 text-muted">The quote source is disclosed, so merchants and customers can distinguish the local estimate from the settled asset.</p></div>
-    <div className="sl-dark self-center rounded-[24px] bg-charcoal p-5 text-white shadow-[var(--shadow-preview)] sm:p-7"><span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-xs text-slate-200"><BrandIcon name="check" className="h-5 w-5"/> Verified transaction example</span><dl className="mt-6 space-y-4 text-sm"><div className="flex flex-wrap justify-between gap-2"><dt className="text-slate-300">Network</dt><dd className="font-semibold">Stellar Testnet</dd></div><div className="flex flex-wrap justify-between gap-2"><dt className="text-slate-300">Ledger</dt><dd className="font-semibold tabular-nums">6,454,976</dd></div><div className="flex flex-wrap justify-between gap-2"><dt className="text-slate-300">Payment</dt><dd className="font-semibold tabular-nums">0.0000001 XLM</dd></div><div className="border-t border-white/15 pt-4"><dt className="mb-2 text-slate-300">Transaction hash</dt><dd className="break-all font-mono text-xs leading-6">{TESTNET_TX}</dd></div></dl><a href={`https://stellar.expert/explorer/testnet/tx/${TESTNET_TX}`} target="_blank" rel="noopener noreferrer" className="sl-control mt-6 inline-flex min-h-12 items-center gap-2 rounded-[14px] bg-white px-4 text-sm font-semibold text-charcoal">Verify on Stellar Expert <BrandIcon name="arrow"/></a></div>
+   <section id="testnet-evidence" className="sl-ledger-evidence">
+    <div className="sl-wrap sl-editorial-section sl-evidence-grid">
+     <div><div className="sl-section-label"><span>Ledger evidence</span><span>Check the source.</span></div><h2>You can trace the payment, <em>not just trust a green tick.</em></h2><p className="sl-large-copy">A SottoLink receipt points to the network, amount, asset, reference and transaction hash. In the checkout demonstration, SottoLink matched a finalized XLM transfer and generated a receipt.</p><p className="sl-body-copy">The quote source is disclosed, so merchants and customers can distinguish the local estimate from the settled asset.</p></div>
+     <article className="sl-evidence-receipt"><div className="sl-evidence-stamp"><BrandMark/><span>Verified transaction example</span></div><p className="sl-evidence-amount">0.0000001 <small>XLM</small></p><dl><div><dt>Network</dt><dd>Stellar Testnet</dd></div><div><dt>Ledger</dt><dd>6,454,976</dd></div><div className="sl-evidence-hash"><dt>Transaction hash</dt><dd>{TESTNET_TX}</dd></div></dl><a href={`https://stellar.expert/explorer/testnet/tx/${TESTNET_TX}`} target="_blank" rel="noopener noreferrer" className="sl-inline-link">Verify on Stellar Expert <BrandIcon name="arrow"/></a></article>
+    </div>
    </section>
 
-   <section id="faq" className="scroll-mt-24 grid gap-8 lg:grid-cols-[.75fr_1.25fr]">
-    <div><p className="text-xs font-bold uppercase tracking-[.18em] text-accent">Good to know</p><h2 className="mt-3 text-[36px] font-semibold leading-[1.06] tracking-[-.05em] sm:text-[52px]">Questions before your first sale?</h2><p className="mt-4 max-w-sm text-base leading-7 text-muted">Understand checkout, quoted amounts and receipt verification before exploring the workspace.</p></div>
-    <div className="sl-card divide-y divide-line overflow-hidden rounded-[24px] border border-line bg-white">{faq.map(([question,answer])=><details key={question} className="group p-4 sm:p-5"><summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 text-base font-semibold text-ink [&::-webkit-details-marker]:hidden"><span>{question}</span><span aria-hidden="true" className="grid h-8 w-8 shrink-0 place-items-center rounded-[10px] bg-cloud text-accent"><span className="transition-transform duration-150 group-open:rotate-45">+</span></span></summary><p className="mt-2 max-w-xl text-sm leading-7 text-muted">{answer}</p></details>)}</div>
+   <section id="faq" className="sl-wrap sl-editorial-section sl-faq">
+    <div><div className="sl-section-label"><span>Good to know</span></div><h2>Questions before <em>your first sale?</em></h2><p className="sl-body-copy">Understand checkout, quoted amounts and receipt verification before exploring the workspace.</p></div>
+    <div className="sl-faq-list">{faq.map(([question,answer],i)=><details key={question}><summary><span className="sl-faq-number">0{i+1}</span><span>{question}</span><span className="sl-faq-plus" aria-hidden="true">+</span></summary><p>{answer}</p></details>)}</div>
    </section>
 
-   <section className="hero-field marketing-cta rounded-[30px] border border-line px-6 py-12 text-center shadow-[var(--shadow-preview)] sm:px-10 sm:py-16"><BrandMark className="mx-auto h-16 w-16"/><p className="mt-5 text-xs font-bold uppercase tracking-[.18em] text-accent">See it in action</p><h2 className="mx-auto mt-3 max-w-3xl text-[40px] font-semibold leading-[1.03] tracking-[-.055em] sm:text-[60px]">Make your next invoice easier to follow.</h2><p className="mx-auto mt-4 max-w-lg text-lg leading-relaxed text-muted">Try the merchant experience using the owner, cashier or accountant demo. No real funds are needed.</p><div className="mt-7"><LinkButton href="/login" className="min-h-12 px-6 text-base">Open merchant demo <BrandIcon name="arrow"/></LinkButton></div></section>
+   <section className="hero-field marketing-cta sl-landing-cta">
+     <div className="sl-cta-orbits" aria-hidden="true"><i/><i/><i/></div>
+     <div className="sl-wrap sl-cta-inner"><BrandMark className="h-14 w-14"/><p className="sl-kicker"><span className="sl-kicker-line"/> See it in action</p><h2>Make your next invoice<br/><em>easier to follow.</em></h2><p>Try the merchant experience using the owner, cashier or accountant demo. No real funds are needed.</p><LinkButton href="/login" className="sl-landing-button">Open merchant demo <BrandIcon name="arrow"/></LinkButton></div>
+   </section>
   </main>
-  <footer className="overflow-hidden sl-dark rounded-t-[32px] bg-charcoal px-6 pt-10 text-slate-200 sm:px-10 lg:px-14">
-   <div className="grid gap-9 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr]">
-    <div><a href="/" className="flex min-h-11 items-center gap-3 text-2xl font-semibold tracking-tight text-white"><BrandMark className="h-12 w-12"/> SottoLink</a><p className="mt-4 max-w-sm text-sm leading-7 text-slate-300">The merchant invoice and payment workspace built to keep the sale, its transfer and its receipt together.</p></div>
-    <nav aria-label="Product footer navigation"><h3 className="mb-3 text-sm font-semibold text-white">Explore</h3><ul className="space-y-1 text-sm">{[["#product","What SottoLink solves"],["#merchant-workflow","How it works"],["#teams","For your team"],["#faq","Questions and answers"]].map(([href,label])=><li key={href}><a href={href} className="inline-flex min-h-11 items-center rounded-ctl hover:text-white hover:underline">{label}</a></li>)}</ul></nav>
-    <nav aria-label="Resources footer navigation"><h3 className="mb-3 text-sm font-semibold text-white">Resources</h3><ul className="space-y-1 text-sm"><li><a href="#testnet-evidence" className="inline-flex min-h-11 items-center hover:text-white hover:underline">Ledger evidence</a></li><li><a href="/login" className="inline-flex min-h-11 items-center hover:text-white hover:underline">Merchant demo</a></li><li><a href="https://github.com/dcablorh/link" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-1 hover:text-white hover:underline">Project repository <BrandIcon name="arrow" className="h-4 w-4"/></a></li></ul></nav>
+  <footer className="sl-dark sl-landing-footer">
+   <div className="sl-wrap">
+    <div className="sl-footer-links">
+     <div><a href="/" className="sl-footer-brand"><BrandMark className="h-12 w-12"/> SottoLink</a><p>The merchant invoice and payment workspace built to keep the sale, its transfer and its receipt together.</p></div>
+     <nav aria-label="Product footer navigation"><h3>Explore</h3><ul>{[["#product","What SottoLink solves"],["#merchant-workflow","How it works"],["#teams","For your team"],["#faq","Questions and answers"]].map(([href,label])=><li key={href}><a href={href}>{label}</a></li>)}</ul></nav>
+     <nav aria-label="Resources footer navigation"><h3>Resources</h3><ul><li><a href="#testnet-evidence">Ledger evidence</a></li><li><a href="/login">Merchant demo</a></li><li><a href="https://github.com/dcablorh/link" target="_blank" rel="noopener noreferrer">Project repository <BrandIcon name="arrow"/></a></li></ul></nav>
+    </div>
+    <div className="sl-footer-disclaim"><span>GHS is the display currency; settlement uses the configured Stellar asset.</span><span>Explore the demo without real funds.</span></div>
+    <div className="sl-footer-word" aria-hidden="true">Sotto<em>Link.</em></div>
    </div>
-   <div className="mt-9 border-t border-white/15 pt-5 text-xs text-slate-300">GHS is the display currency; settlement uses the configured Stellar asset. Explore the demo without real funds.</div>
-   <div aria-hidden="true" className="pointer-events-none mt-9 max-w-full overflow-hidden whitespace-nowrap text-[clamp(52px,15vw,200px)] font-semibold leading-[.8] tracking-[-.09em] text-white/10">SottoLink.</div>
   </footer>
  </div>;
 }

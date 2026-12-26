@@ -1,0 +1,4 @@
+/* Self-hosted Latin subsets of Space Grotesk and Fraunces (OFL-1.1). License texts in public/fonts. */
+@font-face { font-family:"Sotto Grotesk"; font-weight:400; font-style:normal; font-display:swap; src:url("/fonts/sotto-space-grotesk-regular.woff2") format("woff2"); }
+@font-face { font-family:"Sotto Grotesk"; font-weight:700; font-style:normal; font-display:swap; src:url("/fonts/sotto-space-grotesk-bold.woff2") format("woff2"); }
+@font-face { font-family:"Sotto Editorial"; font-weight:400; font-style:italic; font-display:swap; src:url("/fonts/sotto-fraunces-italic.woff2") format("woff2"); }
