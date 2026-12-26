@@ -45,12 +45,14 @@ export function Card({
   children,
   className,
   as: Tag = "section",
+  tone = "surface",
 }: {
   children: ReactNode;
   className?: string;
   as?: "section" | "div" | "article";
+  tone?: "surface" | "cloud";
 }) {
-  return <Tag className={cx("rounded-card border border-line bg-surface", className)}>{children}</Tag>;
+  return <Tag className={cx("min-w-0 rounded-card", tone === "cloud" ? "bg-cloud" : "border border-line bg-surface", className)}>{children}</Tag>;
 }
 
 export function Button({
@@ -64,12 +66,12 @@ export function Button({
   size?: "sm" | "md";
 }) {
   const base =
-    "inline-flex items-center justify-center gap-2 rounded-ctl font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50";
-  const sizes = { sm: "min-h-[36px] px-3 text-[13px]", md: "min-h-[44px] px-4 text-sm" };
+    "inline-flex items-center justify-center gap-2 rounded-full font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50";
+  const sizes = { sm: "min-h-[44px] px-3 text-[13px]", md: "min-h-[44px] px-4 text-sm" };
   const variants = {
-    primary: "bg-accent text-white hover:bg-[#8f4f20]",
-    secondary: "border border-line bg-surface text-ink hover:bg-canvas",
-    ghost: "text-ink hover:bg-canvas",
+    primary: "bg-charcoal text-cloud hover:bg-charcoal/90",
+    secondary: "border border-line bg-surface text-ink hover:bg-cloud",
+    ghost: "text-ink hover:bg-cloud",
     danger: "border border-danger/30 bg-surface text-danger hover:bg-danger/5",
   };
   return <button type={type} className={cx(base, sizes[size], variants[variant], className)} {...props} />;
@@ -89,12 +91,12 @@ export function LinkButton({
   children: ReactNode;
 }) {
   const base =
-    "inline-flex items-center justify-center gap-2 rounded-ctl font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2";
-  const sizes = { sm: "min-h-[36px] px-3 text-[13px]", md: "min-h-[44px] px-4 text-sm" };
+    "inline-flex items-center justify-center gap-2 rounded-full font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2";
+  const sizes = { sm: "min-h-[44px] px-3 text-[13px]", md: "min-h-[44px] px-4 text-sm" };
   const variants = {
-    primary: "bg-accent text-white hover:bg-[#8f4f20]",
-    secondary: "border border-line bg-surface text-ink hover:bg-canvas",
-    ghost: "text-ink hover:bg-canvas",
+    primary: "bg-charcoal text-cloud hover:bg-charcoal/90",
+    secondary: "border border-line bg-surface text-ink hover:bg-cloud",
+    ghost: "text-ink hover:bg-cloud",
     danger: "border border-danger/30 bg-surface text-danger hover:bg-danger/5",
   };
   return (
@@ -105,7 +107,7 @@ export function LinkButton({
 }
 
 const TONES: Record<string, string> = {
-  neutral: "bg-canvas text-muted border-line",
+  neutral: "bg-cloud text-muted border-line",
   success: "bg-ok/10 text-ok border-ok/20",
   warning: "bg-warn/10 text-warn border-warn/20",
   danger: "bg-danger/10 text-danger border-danger/20",
@@ -170,7 +172,7 @@ export function PageHeader({
   return (
     <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
       <div>
-        <h1 className="text-[32px] font-semibold leading-[40px] tracking-tight text-ink">{title}</h1>
+        <h1 className="text-[32px] font-semibold leading-[40px] tracking-[-0.03em] text-ink">{title}</h1>
         {subtitle ? <p className="mt-1 text-sm text-muted">{subtitle}</p> : null}
       </div>
       {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
@@ -188,7 +190,7 @@ export function EmptyState({
   action?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-card border border-dashed border-line bg-surface px-6 py-12 text-center">
+    <div className="flex flex-col items-center justify-center rounded-card border border-dashed border-line bg-cloud/60 px-6 py-12 text-center">
       <h3 className="text-base font-semibold text-ink">{title}</h3>
       <p className="mt-1 max-w-md text-sm text-muted">{body}</p>
       {action ? <div className="mt-4">{action}</div> : null}
@@ -257,7 +259,7 @@ export function Stat({
   hint?: string;
 }) {
   return (
-    <Card className="p-5">
+    <Card tone="cloud" className="p-5">
       <p className="text-[13px] font-medium text-muted">{label}</p>
       <p className="mt-1 text-2xl font-semibold tabular-nums text-ink">{value}</p>
       {hint ? <p className="mt-1 text-[13px] text-muted">{hint}</p> : null}

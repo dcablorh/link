@@ -10,7 +10,7 @@ export default function AppError({ error, reset }: { error: Error & { digest?: s
       <button
         type="button"
         onClick={reset}
-        className="mt-4 min-h-[44px] rounded-ctl bg-accent px-4 text-sm font-medium text-white hover:bg-[#8f4f20]"
+        className="mt-4 min-h-[44px] rounded-full bg-charcoal px-4 text-sm font-medium text-cloud hover:bg-charcoal/90"
       >
         Try again
       </button>
