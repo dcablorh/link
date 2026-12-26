@@ -33,7 +33,7 @@ export default async function ReceiptPage({ params }: { params: Promise<{ token:
             <p className="text-sm text-muted">{receipt.storeName}</p>
           </div>
           <Card className="p-6">
-            <div className="rounded-[20px] bg-cloud p-5 text-center">
+            <div className="sl-paper rounded-[20px] bg-cloud p-5 text-center">
               <p className="text-[13px] text-muted">Amount received</p>
               <p className="text-3xl font-semibold tabular-nums">
                 {amountLabel} <span className="text-base font-medium text-muted">{receipt.assetLabel.split(":")[0]}</span>

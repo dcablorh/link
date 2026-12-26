@@ -1,6 +1,6 @@
 # SottoLink design
 
-**Current direction: Signal & Settlement, editorial refinement.** The editorial refinement at the end supersedes the earlier gradient palette; other component and motion rules remain authoritative; the original Bevel-reference notes are retained for provenance.
+**Current direction: Signal & Settlement, editorial refinement.** The tonal gradient refinement at the end supersedes earlier gradient rules; other component and motion rules remain authoritative; the original Bevel-reference notes are retained for provenance.
 
 ## Previous baseline
 
@@ -61,5 +61,9 @@ See [the route blueprint](docs/doitwell/redesign.md) for the full redesign plan 
 
 **Copy:** plain language, Ghana cedis shown explicitly, displayed/received/applied distinguished, quote source and Testnet network explicit, no claims of live FX, automatic real-money settlement, payouts or mainnet. The public proof link is existing verified testnet evidence; local QA screenshots contain fictional ledger fixtures and must never be reused as live proof.
 
-### Editorial refinement after review
+### Editorial refinement after review (historical: gradient rule superseded below)
 User feedback rejected repetitive network badges and pervasive violet/blue gradients. Use warm-paper canvas `#F8F9F7`, white surfaces, ink `#17222B`, deep charcoal `#15222E`, restrained blue `#1C639E`, cool neutral inset `#F2F5F5` and border `#DEE4E4`. Limit tinted surfaces to intentional hierarchy (landing illustration and highlighted settled metric); eliminate chromatic gradients in headers, navigation, primary controls, cards and footer. Preserve subtle shadows, original linked mark, product diagram and bounded connector/interaction motion. The neutral loading shimmer is the only remaining gradient effect. Network name appears in the actual checkout, signing review, receipt, settings, and recorded ledger proof where it matters; it is plain factual copy, not decorative badges repeated in public, login, sidebar, header or dashboard. Existing true status badges (paid, pending, exceptions, etc.) remain.
+
+
+### Tonal gradient refinement (latest)
+Restore atmosphere without repeating the rejected purple treatment. Keep the editorial warm-paper, ink and blue identity; create dimensional light using mineral blue, sea-glass and warm paper. The landing hero, illustration, final CTA and dark footer receive distinct directional blends. Authentication and checkout/receipt headings share a calmer wash; the merchant workspace has a shallow background wash, navy-to-petrol navigation, subtly graduated featured headers and summary cards, and ink action buttons. Tables, editable inputs, dialogs, normal data cards and semantic badges remain on clear solid surfaces. Use the shared CSS gradient tokens, rather than unrelated one-off colors. All gradients are static and decorative: they communicate no status and require no animation, asset or network request. Keep the existing test network disclosure constraints and all working behavior.

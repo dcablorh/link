@@ -12,7 +12,15 @@
   --accent: 28 99 158;
   --muted: 83 96 103;
   --border: 222 228 228;
-  --hero-sky: #ffffff;
+  /* Tonal finishes: mineral blue, soft sea-glass and warm paper. No purple. */
+  --gradient-paper: linear-gradient(155deg, #ffffff 12%, #f3f8f8 100%);
+  --gradient-workspace: linear-gradient(180deg, #e5f1f7 0%, #f5f6f1 48%, #f8f9f7 100%);
+  --gradient-wash: linear-gradient(155deg, #e5f1f7 0%, #f8faf8 56%, #f3eee3 100%);
+  --gradient-hero: radial-gradient(ellipse at 98% 12%, #c8e3ec 0%, transparent 53%), linear-gradient(125deg, #f7f5ed 0%, #e9f2f6 48%, #d2e7eb 100%);
+  --gradient-stage: linear-gradient(146deg, #f5faf8 0%, #c5dfeb 58%, #c5e0e3 100%);
+  --gradient-dark: linear-gradient(145deg, #15222e 12%, #1c3745 72%, #20454c 100%);
+  --gradient-action: linear-gradient(135deg, #213a4c, #15222e 78%);
+  --gradient-metric: linear-gradient(120deg, #e1eff5, #f1f8f5 100%);
   --shadow-preview: 0 14px 38px -23px rgb(20 34 45 / .32), 0 2px 8px -5px rgb(20 34 45 / .12);
   --shadow-card: 0 4px 16px -13px rgb(20 34 45 / .22), 0 1px 2px rgb(20 34 45 / .035);
 }
@@ -58,17 +66,21 @@ html { scroll-padding-top: 5.5rem; }
   background: #dcecf5;
 }
 
-/* Restrained editorial design: solid paper and ink surfaces, blue for meaning. */
-.workspace-shell { background: #f8f9f7; }
-.workspace-sidebar { background: #15222e; }
-.mobile-dock { box-shadow: 0 14px 34px -16px #17264a90, 0 1px 5px #17264a12; }
+/* Editorial gradients are an atmospheric layer; data and inputs remain paper-white. */
+.workspace-shell { background: #f8f9f7; background-image: var(--gradient-workspace); background-size: 100% 740px; background-repeat: no-repeat; }
+.workspace-sidebar { background: #15222e; background-image: var(--gradient-dark); }
+.mobile-dock { background-image: var(--gradient-paper); box-shadow: 0 14px 34px -16px #17264a90, 0 1px 5px #17264a12; }
 .nav-item { transition: background-color 160ms ease, color 160ms ease, transform 140ms ease; }
 .nav-item:active { transform: translateX(2px); }
 .sl-card { box-shadow: var(--shadow-card); }
+.sl-card-cloud, .sl-featured, .sl-paper { background-image: var(--gradient-paper); }
+.sl-metric-emphasis { background-image: var(--gradient-metric); }
+.sl-dark { background-image: var(--gradient-dark); }
+.sl-wash { background-image: var(--gradient-wash); }
 .sl-control { transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease, box-shadow 150ms ease, transform 130ms ease; }
 .sl-control:active:not(:disabled) { transform: scale(.98); }
-.sl-primary { background-color: #15222e; box-shadow: 0 4px 8px -5px #15222e80; }
-.sl-primary:hover:not(:disabled) { background-color: #263d50; }
+.sl-primary { background-color: #15222e; background-image: var(--gradient-action); box-shadow: 0 4px 8px -5px #15222e80; }
+.sl-primary:hover:not(:disabled) { background-color: #263d50; background-image: linear-gradient(135deg, #2b4d60, #203343); }
 .sl-page { animation: sl-enter 210ms cubic-bezier(.2,.8,.2,1) both; }
 .sl-feedback { animation: sl-enter 180ms ease-out both; }
 .sl-skeleton { position:relative; overflow:hidden; background:#e7eceb; }
@@ -79,11 +91,11 @@ details[open] > ul { animation: sl-menu-in 160ms ease-out both; transform-origin
 @keyframes sl-shimmer { to { transform:translateX(100%); } }
 @keyframes sl-orbit { from { opacity:0; transform:translate(20px,-14px) scale(.92); } to { opacity:1; transform:translate(0,0) scale(1); } }
 @keyframes sl-flow { from { stroke-dashoffset:44; opacity:.35 } to { stroke-dashoffset:0; opacity:.9 } }
-.hero-field { position:relative; isolation:isolate; overflow:hidden; background:var(--hero-sky); }
+.hero-field { position:relative; isolation:isolate; overflow:hidden; background-color:#f2f7f7; background-image:var(--gradient-wash); }
 .hero-field::before { content:none; }
-.marketing-hero { background:#eeefea; }
-.marketing-cta { background:#e9efef; }
+.marketing-hero { background-color:#e9f2f6; background-image:var(--gradient-hero); }
+.marketing-cta { background-color:#e5f1f7; background-image:var(--gradient-hero); }
 .hero-wire { stroke-dasharray:7 5; animation:sl-flow 1.6s ease-out both; }
-.hero-stage { position:relative; isolation:isolate; }
+.hero-stage { position:relative; isolation:isolate; background-image:var(--gradient-stage); }
 .hero-stage::before { content:none; }
 @media (prefers-reduced-motion: reduce) { .sl-page,.sl-feedback,.sl-skeleton::after,.hero-field::before,.hero-wire,details[open]>ul{ animation:none!important; transform:none!important; } .sl-control,.nav-item{ transition:none!important; transform:none!important; } }

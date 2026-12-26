@@ -52,7 +52,7 @@ export function Card({
   as?: "section" | "div" | "article";
   tone?: "surface" | "cloud";
 }) {
-  return <Tag className={cx("sl-card min-w-0 rounded-card", tone === "cloud" ? "border border-line bg-surface" : "border border-line bg-surface", className)}>{children}</Tag>;
+  return <Tag className={cx("sl-card min-w-0 rounded-card", tone === "cloud" ? "sl-card-cloud border border-line bg-surface" : "border border-line bg-surface", className)}>{children}</Tag>;
 }
 
 export function Button({
@@ -175,7 +175,7 @@ export function PageHeader({
   featured?: boolean;
 }) {
   return (
-    <div className={cx("mb-7 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between", featured ? "rounded-card border border-line bg-surface p-5 shadow-[var(--shadow-card)] sm:p-8" : "border-b border-line/85 pb-5")}>
+    <div className={cx("mb-7 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between", featured ? "sl-featured rounded-card border border-line bg-surface p-5 shadow-[var(--shadow-card)] sm:p-8" : "border-b border-line/85 pb-5")}>
       <div className="min-w-0">
         {eyebrow && <p className="mb-2 text-[10px] font-semibold uppercase tracking-[.18em] text-accent">{eyebrow}</p>}
         <h1 className="break-words text-[32px] font-semibold leading-[40px] tracking-[-0.04em] text-ink">{title}</h1>
@@ -196,7 +196,7 @@ export function EmptyState({
   action?: ReactNode;
 }) {
   return (
-    <div className="sl-card flex flex-col items-center justify-center rounded-card border border-line bg-surface px-6 py-12 text-center">
+    <div className="sl-card sl-paper flex flex-col items-center justify-center rounded-card border border-line bg-surface px-6 py-12 text-center">
       <span aria-hidden="true" className="mb-4 grid h-14 w-14 place-items-center rounded-[18px] border border-white bg-cloud text-accent shadow-[var(--shadow-card)]"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M5 7h14l2 11H3L5 7Z"/><path d="M9 7V5a3 3 0 016 0v2M8 14h8"/></svg></span>
       <h3 className="text-lg font-semibold text-ink">{title}</h3>
       <p className="mt-1 max-w-md text-sm text-muted">{body}</p>
@@ -268,7 +268,7 @@ export function Stat({
   emphasis?: boolean;
 }) {
   return (
-    <Card tone="cloud" className={cx("p-4 sm:p-5", emphasis && "!border-accent/30 !bg-[#edf4f6]")}>
+    <Card tone="cloud" className={cx("p-4 sm:p-5", emphasis && "sl-metric-emphasis !border-accent/30 !bg-[#edf4f6]")}>
       <p className="text-[13px] font-medium text-muted">{label}</p>
       <p className="mt-1 break-words text-xl font-semibold tabular-nums text-ink [overflow-wrap:anywhere] sm:text-2xl">{value}</p>
       {hint ? <p className="mt-1 text-[13px] text-muted">{hint}</p> : null}

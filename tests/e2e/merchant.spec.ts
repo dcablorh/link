@@ -197,13 +197,19 @@ test("public landing navigation, full section story and FAQ work on mobile", asy
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });
 
-test("editorial styling avoids repeated network badges while configuration retains the network", async ({ page }) => {
+test("tonal gradients and editorial network disclosure remain consistent", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Every sale deserves a clear trail." })).toBeVisible();
   await expect(page.locator("main > section").first().getByText("Stellar Testnet", { exact: true })).toHaveCount(0);
   const hero = page.locator("main > section").first();
-  expect(await hero.evaluate(element => getComputedStyle(element).backgroundImage)).toBe("none");
+  expect(await hero.evaluate(element => getComputedStyle(element).backgroundImage)).toContain("gradient");
+  for (const selector of [".hero-stage", ".marketing-cta", "footer.sl-dark"]) {
+    expect(await page.locator(selector).evaluate(element => getComputedStyle(element).backgroundImage)).toContain("gradient");
+  }
   await signIn(page);
+  for (const selector of [".workspace-shell", ".workspace-sidebar", ".sl-metric-emphasis", ".sl-primary"]) {
+    expect(await page.locator(selector).first().evaluate(element => getComputedStyle(element).backgroundImage)).toContain("gradient");
+  }
   await expect(page.locator("header").getByText("Testnet", { exact: true })).toHaveCount(0);
   await expect(page.getByRole("navigation", { name: "Primary", exact: true }).getByText("Testnet", { exact: true })).toHaveCount(0);
   await page.goto("/settings");
