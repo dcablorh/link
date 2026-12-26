@@ -1,6 +1,6 @@
 # SottoLink design
 
-**Current direction: Signal & Settlement.** The updated foundations, component rules and motion specification below are authoritative; the original Bevel-reference notes are retained for provenance.
+**Current direction: Signal & Settlement, editorial refinement.** The editorial refinement at the end supersedes the earlier gradient palette; other component and motion rules remain authoritative; the original Bevel-reference notes are retained for provenance.
 
 ## Previous baseline
 
@@ -60,3 +60,6 @@ See [the route blueprint](docs/doitwell/redesign.md) for the full redesign plan 
 **Motion:** `sl-control` 130ms press and 150ms visual transition, `sl-page` 210ms entrance, `sl-feedback` 180ms reveal, open disclosure 160ms, finite 2.4s ambient hero and 1.6s connector trace. `sl-skeleton` is a shimmer only while loading; accessible status text accompanies it. `prefers-reduced-motion` removes transforms and animations, leaves the information and active controls intact. Pending balances and transactions are never represented as settled until the app's actual confirmed state changes.
 
 **Copy:** plain language, Ghana cedis shown explicitly, displayed/received/applied distinguished, quote source and Testnet network explicit, no claims of live FX, automatic real-money settlement, payouts or mainnet. The public proof link is existing verified testnet evidence; local QA screenshots contain fictional ledger fixtures and must never be reused as live proof.
+
+### Editorial refinement after review
+User feedback rejected repetitive network badges and pervasive violet/blue gradients. Use warm-paper canvas `#F8F9F7`, white surfaces, ink `#17222B`, deep charcoal `#15222E`, restrained blue `#1C639E`, cool neutral inset `#F2F5F5` and border `#DEE4E4`. Limit tinted surfaces to intentional hierarchy (landing illustration and highlighted settled metric); eliminate chromatic gradients in headers, navigation, primary controls, cards and footer. Preserve subtle shadows, original linked mark, product diagram and bounded connector/interaction motion. The neutral loading shimmer is the only remaining gradient effect. Network name appears in the actual checkout, signing review, receipt, settings, and recorded ledger proof where it matters; it is plain factual copy, not decorative badges repeated in public, login, sidebar, header or dashboard. Existing true status badges (paid, pending, exceptions, etc.) remain.

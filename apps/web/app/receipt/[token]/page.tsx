@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BrandMark, BrandIcon } from "@/components/BrandIcon";
-import { Badge, Card } from "@sottolink/ui";
+import { Card } from "@sottolink/ui";
 import { getDb, getReceiptByPublicId } from "@sottolink/db";
 import { DomainError } from "@sottolink/domain";
 
@@ -33,7 +33,7 @@ export default async function ReceiptPage({ params }: { params: Promise<{ token:
             <p className="text-sm text-muted">{receipt.storeName}</p>
           </div>
           <Card className="p-6">
-            <div className="rounded-[20px] bg-gradient-to-br from-cloud to-surface p-5 text-center">
+            <div className="rounded-[20px] bg-cloud p-5 text-center">
               <p className="text-[13px] text-muted">Amount received</p>
               <p className="text-3xl font-semibold tabular-nums">
                 {amountLabel} <span className="text-base font-medium text-muted">{receipt.assetLabel.split(":")[0]}</span>
@@ -47,7 +47,7 @@ export default async function ReceiptPage({ params }: { params: Promise<{ token:
               </div>
               <div className="flex justify-between gap-3 border-b border-line pb-2">
                 <dt className="text-muted">Network</dt>
-                <dd><Badge tone="warning">{networkLabel}</Badge></dd>
+                <dd className="font-medium">{networkLabel}</dd>
               </div>
               <div className="flex justify-between gap-3 border-b border-line pb-2">
                 <dt className="text-muted">Ledger</dt>
@@ -74,7 +74,7 @@ export default async function ReceiptPage({ params }: { params: Promise<{ token:
             </p>
           </Card>
           <p className="mt-4 text-center text-[13px] text-muted">
-            <Link href="/" className="underline underline-offset-2">SottoLink</Link> · testnet demonstration receipt
+            <Link href="/" className="underline underline-offset-2">SottoLink</Link> · Payment receipt
           </p>
         </div>
       </main>

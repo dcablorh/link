@@ -197,14 +197,15 @@ export function WalletPayment({ token, quote, destination, receiptHashes, refres
     <div className="space-y-3">
       {pending ? (
         <div role="status" className="sl-feedback space-y-2 rounded-[16px] border border-accent/20 bg-surface p-4">
-          <p className="text-sm font-medium">{finalized ? "Transfer finalized. Waiting for the invoice receipt." : "Waiting for the Testnet ledger"}</p>
+          <p className="text-sm font-medium">{finalized ? "Transfer finalized. Waiting for the invoice receipt." : "Waiting for ledger confirmation"}</p>
           <p className="break-all font-mono text-xs text-muted">{pending.hash}</p>
           <CopyButton value={pending.hash} label="Copy transaction hash" />
         </div>
       ) : current ? (
         <section aria-label="Review wallet payment" className="sl-feedback space-y-3 rounded-[16px] border border-line bg-surface p-4 shadow-[var(--shadow-card)]">
-          <h2 className="text-sm font-semibold">Review Testnet payment</h2>
+          <h2 className="text-sm font-semibold">Review payment</h2>
           <dl className="grid gap-2 text-sm">
+            <div><dt className="text-muted">Network</dt><dd className="font-medium">Stellar Testnet</dd></div>
             <div><dt className="text-muted">Send</dt><dd><Money amount={quote.assetAmountMinor} decimals={quote.assetDecimals} code={quote.assetCode} /></dd></div>
             <div><dt className="text-muted">Destination</dt><dd className="break-all font-mono text-xs">{destination}</dd></div>
             <div><dt className="text-muted">Maximum network fee</dt><dd><Money amount={current.feeStroops} decimals={7} code="XLM" /></dd></div>

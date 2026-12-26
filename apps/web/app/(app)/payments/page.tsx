@@ -22,7 +22,7 @@ export default async function PaymentsPage() {
       {payments.length === 0 ? (
         <EmptyState
           title="No ledger payments yet"
-          body="When a customer pays an invoice on testnet, the verified transfer appears here with its transaction hash."
+          body="When a customer pays an invoice, the verified transfer appears here with its transaction hash."
         />
       ) : (
         <Card className="overflow-hidden">

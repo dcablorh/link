@@ -54,10 +54,6 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
             </div>
           </div>
           <div className="flex shrink-0 items-center gap-2">
-            <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-cloud px-2 py-1 text-[10px] font-medium text-accent sm:text-xs">
-              <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden />
-              <span className="hidden sm:inline">Stellar Testnet</span><span className="sm:hidden" aria-label="Stellar Testnet">Testnet</span>
-            </span>
             <LogoutButton />
           </div>
         </header>

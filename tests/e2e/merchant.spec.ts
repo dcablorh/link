@@ -86,7 +86,7 @@ test("checkout separates invoice and wallet details on phone and desktop", async
     await page.goto(payPath);
     const wallet = page.getByRole("button", { name: "Pay with Varial wallet" });
     await expect(wallet).toBeEnabled();
-    await expect(page.getByRole("heading", { name: "Pay on Stellar Testnet" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Pay on Stellar" })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     if (process.env.SOTTOLINK_E2E_SCREENSHOTS) {
       await page.screenshot({ path: info.outputPath(`checkout-${width}.png`), fullPage: true });
@@ -193,4 +193,17 @@ test("public landing navigation, full section story and FAQ work on mobile", asy
   await expect(page.getByText("It helps a merchant create an invoice, share a Stellar checkout, and match finalized transfers to the correct invoice.", { exact: false })).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Resources footer navigation" }).getByRole("link", { name: "Merchant demo" })).toHaveAttribute("href", "/login");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+});
+
+test("editorial styling avoids repeated network badges while configuration retains the network", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "Every sale deserves a clear trail." })).toBeVisible();
+  await expect(page.locator("main > section").first().getByText("Stellar Testnet", { exact: true })).toHaveCount(0);
+  const hero = page.locator("main > section").first();
+  expect(await hero.evaluate(element => getComputedStyle(element).backgroundImage)).toBe("none");
+  await signIn(page);
+  await expect(page.locator("header").getByText("Testnet", { exact: true })).toHaveCount(0);
+  await expect(page.getByRole("navigation", { name: "Primary", exact: true }).getByText("Testnet", { exact: true })).toHaveCount(0);
+  await page.goto("/settings");
+  await expect(page.getByText("Stellar Testnet", { exact: true })).toBeVisible();
 });

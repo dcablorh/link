@@ -3,7 +3,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "SottoLink — Merchant checkout & reconciliation",
-  description: "GHS-priced invoices paid in USDC on Stellar testnet, reconciled automatically.",
+  description: "Create GHS-priced invoices, share checkout links and reconcile verified Stellar payments.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

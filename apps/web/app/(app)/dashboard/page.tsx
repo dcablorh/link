@@ -41,7 +41,7 @@ export default async function DashboardPage() {
     <div>
       <PageHeader
         featured eyebrow="Your merchant workspace" title={`Good day, ${session.name.split(" ")[0]}`}
-        subtitle="Your store at a glance. Settled amounts come from finalized Testnet ledger events."
+        subtitle="Your store at a glance. Settled amounts come from finalized ledger events."
         actions={
           <>
             {can(actor, "invoice:create") ? <LinkButton href="/invoices/new" variant="primary">
@@ -105,7 +105,7 @@ export default async function DashboardPage() {
             <div className="p-5">
               <EmptyState
                 title="No invoices yet"
-                body="Create your first GHS-priced invoice. Customers pay with the configured Stellar Testnet asset."
+                body="Create your first GHS-priced invoice. Customers pay with the configured Stellar asset."
                 action={can(actor, "invoice:create") ? <LinkButton href="/invoices/new">Create an invoice</LinkButton> : undefined}
               />
             </div>

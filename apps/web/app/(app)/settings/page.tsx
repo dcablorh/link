@@ -1,6 +1,6 @@
 import { can } from "@sottolink/domain";
 import { getDb, getStore } from "@sottolink/db";
-import { Badge, Card, EmptyState, PageHeader } from "@sottolink/ui";
+import { Card, EmptyState, PageHeader } from "@sottolink/ui";
 import { CopyButton } from "@/components/CopyButton";
 import { requireSession, sessionActor } from "@/lib/auth";
 import { storeView } from "@/lib/view";
@@ -17,16 +17,16 @@ export default async function SettingsPage() {
       <Card className="space-y-4 p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="font-semibold">Settlement configuration</h2>
-          <Badge tone="warning">Stellar Testnet</Badge>
         </div>
         <dl className="grid gap-4 text-sm sm:grid-cols-2">
           <div><dt className="text-muted">Display currency</dt><dd>{store.displayCurrency}</dd></div>
           <div><dt className="text-muted">Store time zone</dt><dd>{store.timezone}</dd></div>
+          <div><dt className="text-muted">Network</dt><dd>Stellar Testnet</dd></div>
           <div><dt className="text-muted">Settlement asset</dt><dd>{store.assetCode}</dd></div>
           <div><dt className="text-muted">Asset issuer</dt><dd className="break-all">{store.assetIssuer ?? "Native asset"}</dd></div>
           <div className="sm:col-span-2">
             <dt className="text-muted">CAP-84 routing contract</dt>
-            <dd className="break-all">{store.contractId ?? "Awaiting a Testnet routing contract"}</dd>
+            <dd className="break-all">{store.contractId ?? "Awaiting a routing contract"}</dd>
             {store.contractId ? <CopyButton value={store.contractId} label="Copy routing contract" /> : null}
           </div>
         </dl>

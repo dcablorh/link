@@ -3,10 +3,10 @@ import type { SVGProps } from "react";
 /** Original SottoLink monogram: two interlocking, offset paths. */
 export function BrandMark({ className = "", ...props }: SVGProps<SVGSVGElement>) {
   return <svg aria-hidden="true" viewBox="0 0 48 48" fill="none" className={className} {...props}>
-    <rect width="48" height="48" rx="15" fill="#17264A" />
-    <path d="M13 25.5l9.5-9.5a7 7 0 019.9 0l2.2 2.2a7 7 0 010 9.9l-2.4 2.4" stroke="#C8D9FF" strokeWidth="3.6" strokeLinecap="round"/>
-    <path d="M35 22.5l-9.5 9.5a7 7 0 01-9.9 0l-2.2-2.2a7 7 0 010-9.9l2.4-2.4" stroke="#82A5FF" strokeWidth="3.6" strokeLinecap="round"/>
-    <circle cx="24" cy="24" r="2" fill="#FFF4D3" />
+    <rect width="48" height="48" rx="15" fill="#15222E" />
+    <path d="M13 25.5l9.5-9.5a7 7 0 019.9 0l2.2 2.2a7 7 0 010 9.9l-2.4 2.4" stroke="#D9E9EB" strokeWidth="3.6" strokeLinecap="round"/>
+    <path d="M35 22.5l-9.5 9.5a7 7 0 01-9.9 0l-2.2-2.2a7 7 0 010-9.9l2.4-2.4" stroke="#6FB3D0" strokeWidth="3.6" strokeLinecap="round"/>
+    <circle cx="24" cy="24" r="2" fill="#FFFFFF" />
   </svg>;
 }
 

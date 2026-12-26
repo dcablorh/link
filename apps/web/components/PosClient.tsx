@@ -273,7 +273,7 @@ export function PosClient({
                 key={k}
                 type="button"
                 onClick={() => keypad(k)}
-                className="sl-control min-h-[48px] rounded-ctl border border-line bg-gradient-to-b from-white to-cloud/50 text-lg font-medium text-ink hover:bg-canvas active:bg-accent/10"
+                className="sl-control min-h-[48px] rounded-ctl border border-line bg-surface text-lg font-medium text-ink hover:bg-canvas active:bg-accent/10"
               >
                 {k}
               </button>
@@ -359,7 +359,7 @@ export function PosClient({
                   key={p.id}
                   type="button"
                   onClick={() => addProduct(p)}
-                  className="sl-control flex min-h-[64px] items-center justify-between gap-3 rounded-[16px] border border-line bg-gradient-to-br from-white to-cloud/45 px-3 text-left hover:border-accent/40 focus-visible:ring-2 focus-visible:ring-accent"
+                  className="sl-control flex min-h-[64px] items-center justify-between gap-3 rounded-[16px] border border-line bg-surface px-3 text-left hover:border-accent/40 focus-visible:ring-2 focus-visible:ring-accent"
                 >
                   <span className="flex min-w-0 items-center gap-2 text-sm font-medium"><span aria-hidden="true" className="grid h-8 w-8 shrink-0 place-items-center rounded-[10px] bg-cloud text-accent"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M4 8l8-4 8 4v8l-8 4-8-4V8Z M4 8l8 4 8-4M12 12v8"/></svg></span>{p.name}</span>
                   <Money amount={p.priceMinor} decimals={2} code="GHS" />

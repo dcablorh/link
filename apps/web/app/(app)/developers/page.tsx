@@ -7,13 +7,13 @@ import { requireSession, sessionActor } from "@/lib/auth";
 export default async function DevelopersPage() {
   const actor = sessionActor(await requireSession());
   if (!actor.storeId || !can(actor, "developer:manage")) {
-    return <EmptyState title="Developer access required" body="A store owner can manage Testnet API access." />;
+    return <EmptyState title="Developer access required" body="A store owner can manage API access." />;
   }
   const db = await getDb();
   const [keys, endpoints] = await Promise.all([listApiKeys(db, actor), listWebhookEndpoints(db, actor)]);
   return (
     <div className="space-y-4">
-      <PageHeader eyebrow="Workspace / Integrations" title="Developer settings" subtitle="Manage access to the SottoLink Testnet API." />
+      <PageHeader eyebrow="Workspace / Integrations" title="Developer settings" subtitle="Manage access to your store’s API." />
       <DeveloperKeys initialKeys={keys} />
       <Card className="p-5">
         <h2 className="font-semibold">Webhook endpoints</h2>

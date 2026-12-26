@@ -122,17 +122,17 @@ export function CheckoutClient({
         <h1 className="break-words text-[32px] font-semibold leading-tight tracking-[-0.03em]">{storeName}</h1>
         <p className="mt-2 flex flex-wrap items-center justify-center gap-2 text-[13px] text-muted">
           Invoice {invoice.publicToken.slice(5, 13)} · Ref #{invoice.invoiceSeq}
-          <Badge tone="warning">Stellar Testnet</Badge>
         </p>
       </header>
 
       {paid ? (
-        <Card className="sl-feedback border-ok/30 bg-gradient-to-br from-white to-[#e5f5ed] p-6"><div className="mb-4 grid h-14 w-14 place-items-center rounded-[18px] bg-[#d9f2e3] text-ok"><BrandIcon name="check" className="h-8 w-8"/></div>
+        <Card className="sl-feedback border-ok/30 bg-white p-6"><div className="mb-4 grid h-14 w-14 place-items-center rounded-[18px] bg-[#d9f2e3] text-ok"><BrandIcon name="check" className="h-8 w-8"/></div>
           <h2 role="status" className="text-lg font-semibold text-ok">Payment confirmed</h2>
           <p className="mt-1 text-sm text-muted">
-            Verified on the Stellar testnet ledger. Your receipt is ready.
+            Verified on the ledger. Your receipt is ready.
           </p>
-          <p className="mt-3 text-2xl font-semibold tabular-nums">
+          <p className="mt-3 text-xs text-muted">Network: Stellar Testnet</p>
+          <p className="mt-1 text-2xl font-semibold tabular-nums">
             <Money amount={invoice.receivedMinor} decimals={invoice.assetDecimals} code={invoice.assetCode} />
           </p>
           <div className="mt-4 space-y-2">
@@ -188,7 +188,8 @@ export function CheckoutClient({
           </Card>
 
           <Card tone="cloud" className="space-y-5 p-5 sm:p-6">
-            <h2 className="flex items-center gap-2 text-xl font-semibold tracking-[-0.04em]"><BrandIcon name="payments" className="h-6 w-6 text-accent"/> Pay on Stellar Testnet</h2>
+            <h2 className="flex items-center gap-2 text-xl font-semibold tracking-[-0.04em]"><BrandIcon name="payments" className="h-6 w-6 text-accent"/> Pay on Stellar</h2>
+            <p className="text-xs font-medium text-muted">Network: Stellar Testnet · No real funds</p>
             {quote ? (
               <div className="rounded-[18px] bg-surface p-4">
                 <p className="text-[13px] text-muted">Quoted payment</p>
@@ -264,7 +265,7 @@ export function CheckoutClient({
       )}
 
       <p className="mt-5 text-center text-[12px] text-muted">
-        Payments are settled in {invoice.assetCode} on Stellar testnet. The GHS price is a local estimate, not fiat settlement.
+        Payments settle in {invoice.assetCode}. The GHS price is a local estimate, not fiat settlement.
       </p>
     </div>
   );

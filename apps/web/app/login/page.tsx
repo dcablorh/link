@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { BrandMark, BrandIcon } from "@/components/BrandIcon";
-import { Badge, inputClass } from "@sottolink/ui";
+import { inputClass } from "@sottolink/ui";
 
 const DEMO_USERS = [
   { email: "owner@sottolink.test", label: "Ama · Owner", note: "Full access, refund approval, settings" },
@@ -53,7 +53,6 @@ export default function LoginPage() {
             <BrandMark className="h-11 w-11"/>
             SottoLink
           </a>
-          <div><Badge tone="accent">Stellar Testnet</Badge></div>
           <h1 className="mt-3 text-[34px] font-semibold leading-none tracking-[-0.03em] sm:text-[40px]">Merchant sign in</h1>
           <p className="mt-3 text-sm leading-6 text-muted">Start with your demo role. Your workspace keeps invoices, payments, and records together.</p>
         </header>
@@ -122,7 +121,7 @@ export default function LoginPage() {
           </div>
         </div>
         <p className="mt-4 text-center text-[13px] text-muted">
-          Testnet only. Demo accounts use a seeded local password; do not reuse real credentials.
+          Demo accounts use sample data and a seeded password. Do not reuse real credentials.
         </p>
       </div>
     </main>

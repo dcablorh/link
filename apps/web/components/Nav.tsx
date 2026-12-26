@@ -21,12 +21,10 @@ export function SidebarNav({ items }: { items: NavItem[] }) {
         <BrandMark className="h-12 w-12 shrink-0" />
         <div>
           <p className="text-lg font-semibold leading-tight tracking-tight text-white">SottoLink</p>
-          <span className="mt-1 inline-block rounded-full border border-white/15 bg-white/10 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-sky-100">
-            Testnet
-          </span>
+          <p className="mt-1 text-xs text-slate-300">Merchant workspace</p>
         </div>
       </div>
-      <p className="px-6 pb-2 pt-6 text-[10px] font-semibold uppercase tracking-[0.18em] text-blue-200/75">Workspace</p>
+      <p className="px-6 pb-2 pt-6 text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-300">Workspace</p>
       <ul className="flex-1 space-y-1 overflow-y-auto px-3 pb-4">
         {items.map((item) => (
           <li key={item.href}>
@@ -35,7 +33,7 @@ export function SidebarNav({ items }: { items: NavItem[] }) {
               aria-current={active(item.href) ? "page" : undefined}
               className={cx(
                 "nav-item flex min-h-[46px] items-center gap-3 rounded-[14px] px-3 text-sm transition-colors",
-                active(item.href) ? "bg-white font-semibold text-[#17264a] shadow-lg" : "text-blue-100/90 hover:bg-white/10 hover:text-white",
+                active(item.href) ? "bg-white font-semibold text-charcoal " : "text-slate-200 hover:bg-white/10 hover:text-white",
               )}
             >
               <BrandIcon name={item.href.slice(1)} />
@@ -44,7 +42,6 @@ export function SidebarNav({ items }: { items: NavItem[] }) {
           </li>
         ))}
       </ul>
-      <div className="m-4 rounded-[18px] border border-white/10 bg-white/5 p-3 text-xs text-blue-100/80"><span className="flex items-center gap-2 font-semibold text-white"><span className="h-2 w-2 rounded-full bg-[#9EC3FF]"/> Testnet workspace</span><p className="mt-2 leading-5">No mainnet transfers. Verify each payment against the Stellar ledger.</p></div>
     </nav>
   );
 }
