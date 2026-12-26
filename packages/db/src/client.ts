@@ -1,5 +1,5 @@
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { existsSync, readFileSync } from "node:fs";
+import { dirname, isAbsolute, resolve } from "node:path";
 import { INITIAL_SCHEMA_SQL } from "./schema.js";
 
 export interface QueryResult<T = Record<string, unknown>> {
@@ -138,10 +138,31 @@ export interface DbOptions {
   fresh?: boolean;
 }
 
+/** Nearest workspace root so a relative PGlite path is shared by every package. */
+function workspaceRoot(start: string): string {
+  let dir = resolve(start);
+  for (;;) {
+    if (existsSync(resolve(dir, "pnpm-workspace.yaml"))) return dir;
+    const parent = dirname(dir);
+    if (parent === dir) return resolve(start);
+    dir = parent;
+  }
+}
+
+function resolvePgliteDir(configured: string): string {
+  // PGlite also accepts URL-style targets such as memory:// or idb://.
+  if (configured.includes("://") || isAbsolute(configured)) return configured;
+  return resolve(workspaceRoot(process.cwd()), configured);
+}
+
 function resolveDbOptions(options: DbOptions = {}): { databaseUrl?: string; pgliteDir: string } {
   return {
     databaseUrl: options.databaseUrl ?? process.env.DATABASE_URL ?? undefined,
-    pgliteDir: options.pgliteDir ?? process.env.PGLITE_DIR ?? (process.env.VERCEL ? "/tmp/.pglite" : resolve(process.cwd(), ".pglite")),
+    pgliteDir: options.pgliteDir
+      ? resolvePgliteDir(options.pgliteDir)
+      : process.env.VERCEL
+        ? "/tmp/.pglite"
+        : resolvePgliteDir(process.env.PGLITE_DIR ?? ".pglite")
   };
 }
 
