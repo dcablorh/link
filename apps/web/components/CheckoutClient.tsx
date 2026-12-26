@@ -118,16 +118,6 @@ export function CheckoutClient({
     return quote.assetAmountMinor;
   }, [quote, invoice.expectedAssetMinor]);
 
-  const paymentUri = useMemo(() => {
-    if (!wAddress || !quote || expired) return null;
-    const params = new URLSearchParams({
-      destination: wAddress,
-      amount: formatMoney(quote.assetAmountMinor, quote.assetDecimals),
-      asset_code: quote.assetCode,
-    });
-    return `web+stellar:pay?${params.toString()}`;
-  }, [wAddress, quote, expired]);
-
   return (
     <div className="mx-auto w-full max-w-lg">
       <header className="mb-4 text-center">
@@ -252,14 +242,6 @@ export function CheckoutClient({
                       {quote ? (
                         <CopyButton value={formatMoney(payableAmount, quote.assetDecimals)} label="Copy amount" />
                       ) : null}
-                      {paymentUri ? (
-                        <a
-                          href={paymentUri}
-                          className="inline-flex min-h-[36px] items-center rounded-ctl border border-line bg-surface px-3 text-[13px] font-medium text-ink hover:bg-canvas"
-                        >
-                          Open wallet link
-                        </a>
-                      ) : null}
                     </div>
                   </div>
                 ) : (
@@ -267,13 +249,13 @@ export function CheckoutClient({
                     Payment routing is not configured for this invoice. Contact the merchant.
                   </Notice>
                 )}
-                <ol className="list-decimal space-y-1 pl-5 text-[13px] text-muted">
-                  <li>Open your Stellar wallet on testnet and send the exact {quote?.assetCode ?? ""} amount to the W address above.</li>
-                  <li>Do not edit the address — it contains your invoice reference.</li>
-                  <li>Keep this page open. Confirmation appears only after the ledger finalizes the payment.</li>
-                </ol>
+                {wAddress ? (
+                  <Notice tone="warning">
+                    Wallet signing is unavailable on this page. This routing address requires a Stellar Asset Contract transfer on testnet.
+                  </Notice>
+                ) : null}
                 <Button variant="secondary" className="w-full" onClick={checkNow} disabled={checking}>
-                  {checking ? "Checking the ledger…" : "I've sent it — check status"}
+                  {checking ? "Checking the ledger…" : "Check ledger status"}
                 </Button>
               </div>
             )}
