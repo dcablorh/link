@@ -66,13 +66,17 @@ export async function runIndexerOnce(db: Db, options: IndexerOptions = {}): Prom
   let startLedger = options.startLedger ?? (state.lastLedger !== null ? state.lastLedger + 1 : undefined);
   if (!cursor && startLedger === undefined) {
     const health = await createRpcServer(config.network).getHealth();
-    startLedger = Math.max(1, health.latestLedger - 100);
+    const configuredStart = Number(process.env.INDEXER_START_LEDGER);
+    startLedger = Number.isSafeInteger(configuredStart) && configuredStart > 0
+      ? configuredStart
+      : Math.max(health.oldestLedger, health.latestLedger - 100);
   }
 
   const page = await fetchTransferEvents(
     {
       asset: config.asset,
       assetContractId: config.assetContractId,
+      destinationContractId: config.contractId,
       cursor,
       startLedger,
       limit: options.limit ?? 100,
@@ -90,6 +94,7 @@ export async function runIndexerOnce(db: Db, options: IndexerOptions = {}): Prom
   };
 
   for (const rawEvent of page.events) {
+    if (rawEvent.inSuccessfulContractCall === false) continue;
     const verified = parseRpcEvent(
       {
         txHash: rawEvent.txHash,

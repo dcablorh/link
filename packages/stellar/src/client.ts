@@ -1,4 +1,5 @@
 import {
+  Address,
   Asset,
   BASE_FEE,
   Horizon,
@@ -49,6 +50,7 @@ export interface FetchEventsOptions {
   asset: AssetId;
   /** The contract whose transfer events we index. For a credit asset this is its SAC id. */
   assetContractId: string;
+  destinationContractId?: string;
   startLedger?: number;
   cursor?: string;
   limit?: number;
@@ -70,11 +72,15 @@ export async function fetchTransferEvents(
 ): Promise<FetchedEvents> {
   const server = createRpcServer(config);
   const transferTopic = xdr.ScVal.scvSymbol("transfer");
+  const symbol = transferTopic.toXDR("base64");
+  const topics = options.destinationContractId
+    ? [symbol, "*", Address.fromString(options.destinationContractId).toScVal().toXDR("base64"), "**"]
+    : [symbol, "**"];
   const filters: rpc.Api.EventFilter[] = [
     {
       type: "contract",
       contractIds: [options.assetContractId],
-      topics: [[transferTopic.toXDR("base64")]],
+      topics: [topics],
     },
   ];
   const limit = options.limit ?? 100;
