@@ -87,6 +87,8 @@ test("checkout separates invoice and wallet details on phone and desktop", async
     const wallet = page.getByRole("button", { name: "Pay with Varial wallet" });
     await expect(wallet).toBeEnabled();
     await expect(page.getByRole("heading", { name: "Pay on Stellar" })).toBeVisible();
+    await expect(page.getByText("Network: Stellar Testnet · No real funds", { exact: true })).toBeVisible();
+    await expect(page.locator("header").getByText("Stellar Testnet", { exact: true })).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     if (process.env.SOTTOLINK_E2E_SCREENSHOTS) {
       await page.screenshot({ path: info.outputPath(`checkout-${width}.png`), fullPage: true });
