@@ -41,7 +41,7 @@ export default async function DashboardPage() {
     <div>
       <PageHeader
         title={`Good day, ${session.name.split(" ")[0]}`}
-        subtitle="Today at a glance — settled amounts come from finalized testnet ledger events."
+        subtitle="Your store at a glance. Settled amounts come from finalized Testnet ledger events."
         actions={
           <>
             {can(actor, "invoice:create") ? <LinkButton href="/invoices/new" variant="primary">
@@ -65,11 +65,11 @@ export default async function DashboardPage() {
         </div>
       ) : null}
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4 xl:gap-4">
         {report ? <Stat
-          label="Today's settled sales"
+          label="Settled sales · last 24h"
           value={
-            <span className="flex items-baseline gap-1">
+            <span className="flex flex-wrap items-baseline gap-1">
               {formatMoney(report.totals.settledAssetMinor, 7)}
               <span className="text-sm font-medium text-muted">{report.assetCode}</span>
             </span>
@@ -79,13 +79,13 @@ export default async function DashboardPage() {
         <Stat
           label="Outstanding invoices"
           value={String(outstanding.length)}
-          hint={`${formatMoney(outstandingLocal, 2)} GHS estimated value`}
+          hint={`${formatMoney(outstandingLocal, 2)} ${store?.displayCurrency ?? "GHS"} estimated value`}
         />
-        <Stat
+        {can(actor, "refund:read") ? <Stat
           label="Pending refunds"
           value={String(pendingRefunds.length)}
           hint={pendingRefunds.length === 0 ? "Nothing waiting for approval" : "Needs owner review"}
-        />
+        /> : null}
         <Stat
           label="Open exceptions"
           value={String(openExceptions.length)}
@@ -106,11 +106,20 @@ export default async function DashboardPage() {
               <EmptyState
                 title="No invoices yet"
                 body="Create your first GHS-priced invoice. Customers pay with the configured Stellar Testnet asset."
-                action={<LinkButton href="/invoices/new">Create an invoice</LinkButton>}
+                action={can(actor, "invoice:create") ? <LinkButton href="/invoices/new">Create an invoice</LinkButton> : undefined}
               />
             </div>
           ) : (
-            <div className="overflow-x-auto">
+            <>
+            <ul className="divide-y divide-line lg:hidden" aria-label="Recent invoices">
+              {invoices.map((inv) => <li key={inv.id} className="px-5 py-3">
+                <Link href={`/invoices/${inv.id}`} className="block min-h-11 rounded-ctl">
+                  <div className="flex flex-wrap justify-between gap-2"><span className="font-semibold text-accent">Invoice #{inv.invoiceSeq.toString()}</span><StatusBadge status={inv.status} /></div>
+                  <div className="mt-2 flex flex-wrap items-baseline justify-between gap-2 text-sm"><span className="min-w-0 break-words text-muted">{inv.customerName ?? "No customer name"}</span><Money amount={inv.totalMinor} decimals={inv.localDecimals} code={inv.localCurrency} className="font-semibold" /></div>
+                </Link>
+              </li>)}
+            </ul>
+            <div className="hidden overflow-x-auto lg:block" role="region" aria-label="Recent invoice table" tabIndex={0}>
               <table className="w-full text-left text-sm">
                 <thead className="text-[12px] uppercase tracking-wide text-muted">
                   <tr className="border-b border-line">
@@ -145,6 +154,7 @@ export default async function DashboardPage() {
                 </tbody>
               </table>
             </div>
+            </>
           )}
         </Card>
 
@@ -162,7 +172,7 @@ export default async function DashboardPage() {
               <ul className="divide-y divide-line">
                 {payments.map((p) => (
                   <li key={p.id} className="px-5 py-3">
-                    <div className="flex items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
                       <Money amount={p.appliedMinor} decimals={7} code={assetCode} />
                       <Badge tone={p.outcome === "allocated" ? "success" : p.outcome === "exception" ? "warning" : "danger"}>
                         {p.outcomeReason ?? p.outcome}

@@ -69,7 +69,7 @@ export default async function HomePage() {
             </figcaption>
           </figure>
         </section>
-        <section aria-labelledby="merchant-workflow">
+        <section aria-labelledby="merchant-workflow" className="scroll-mt-24">
           <h2 id="merchant-workflow" className="mb-5 text-[32px] font-semibold leading-tight tracking-[-0.03em] sm:mb-8 sm:text-[40px]">
             From invoice to receipt
           </h2>
@@ -97,6 +97,7 @@ export default async function HomePage() {
             <div className="min-w-0 border-t border-white/20 pt-3">
               <dt className="mb-1">Transaction hash</dt>
               <dd className="break-all font-mono text-xs leading-5 text-cloud/85">{testnetTransaction}</dd>
+              <a href={`https://stellar.expert/explorer/testnet/tx/${testnetTransaction}`} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex min-h-11 items-center rounded-full border border-white/30 px-4 font-medium text-cloud hover:bg-white/10">Verify transaction on Stellar Expert ↗</a>
             </div>
           </dl>
         </section>

@@ -111,9 +111,9 @@ export default function LoginPage() {
                   setEmail(u.email);
                   setPassword("sottolink-demo");
                 }}
-                className="min-h-12 w-full rounded-ctl border border-line px-3 py-2 text-left text-sm hover:bg-cloud focus-visible:ring-2 focus-visible:ring-accent"
+                className={`min-h-12 w-full rounded-ctl border px-3 py-2 text-left text-sm transition-colors focus-visible:ring-2 focus-visible:ring-accent ${email === u.email ? "border-accent bg-cloud" : "border-line hover:bg-cloud"}`}
               >
-                <span className="font-medium">{u.label}</span>
+                <span className="flex items-center justify-between gap-2 font-medium">{u.label}{email === u.email && <span aria-hidden="true" className="text-xs font-semibold text-accent">Selected</span>}</span>
                 <span className="block text-[13px] text-muted">{u.note}</span>
               </button>
             ))}

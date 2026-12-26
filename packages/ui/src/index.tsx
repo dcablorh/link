@@ -34,7 +34,7 @@ export function Money({
   className?: string;
 }) {
   return (
-    <span className={cx("tabular-nums whitespace-nowrap", className)}>
+    <span className={cx("tabular-nums break-words [overflow-wrap:anywhere]", className)}>
       {formatMoney(amount, decimals)}
       {code ? <span className="ml-1 text-[0.8em] font-medium text-muted">{code}</span> : null}
     </span>
@@ -171,8 +171,8 @@ export function PageHeader({
 }) {
   return (
     <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-      <div>
-        <h1 className="text-[32px] font-semibold leading-[40px] tracking-[-0.03em] text-ink">{title}</h1>
+      <div className="min-w-0">
+        <h1 className="break-words text-[32px] font-semibold leading-[40px] tracking-[-0.03em] text-ink">{title}</h1>
         {subtitle ? <p className="mt-1 text-sm text-muted">{subtitle}</p> : null}
       </div>
       {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
@@ -246,7 +246,7 @@ export function Notice({
     danger: "border-danger/25 bg-danger/5 text-danger",
     accent: "border-accent/25 bg-accent/5 text-accent",
   };
-  return <div className={cx("rounded-ctl border px-3 py-2 text-sm", tones[tone])}>{children}</div>;
+  return <div role={tone === "danger" ? "alert" : undefined} className={cx("rounded-ctl border px-3 py-2 text-sm", tones[tone])}>{children}</div>;
 }
 
 export function Stat({
@@ -259,9 +259,9 @@ export function Stat({
   hint?: string;
 }) {
   return (
-    <Card tone="cloud" className="p-5">
+    <Card tone="cloud" className="p-4 sm:p-5">
       <p className="text-[13px] font-medium text-muted">{label}</p>
-      <p className="mt-1 text-2xl font-semibold tabular-nums text-ink">{value}</p>
+      <p className="mt-1 break-words text-xl font-semibold tabular-nums text-ink [overflow-wrap:anywhere] sm:text-2xl">{value}</p>
       {hint ? <p className="mt-1 text-[13px] text-muted">{hint}</p> : null}
     </Card>
   );

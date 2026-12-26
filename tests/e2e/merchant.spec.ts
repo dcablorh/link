@@ -25,7 +25,7 @@ for (const width of [360, 768, 1440]) {
     if (process.env.SOTTOLINK_E2E_SCREENSHOTS) {
       await page.screenshot({ path: info.outputPath("dashboard.png"), fullPage: true });
     }
-    if (width < 768) await page.getByText("More", { exact: true }).click();
+    if (width < 1024) await page.getByText("More", { exact: true }).click();
     await page.getByRole("link", { name: "Reports", exact: true }).click();
     await expect(page.getByRole("heading", { name: "Daily report" })).toBeVisible();
     await expect(page.getByRole("link", { name: "Export CSV" })).toBeVisible();
@@ -94,4 +94,50 @@ test("checkout separates invoice and wallet details on phone and desktop", async
     await wallet.click();
     await expect(page.getByRole("main").getByRole("alert")).toContainText("Varial wallet extension");
   }
+});
+
+
+test("mobile invoice list exposes amount and status without horizontal scrolling", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 900 });
+  await signIn(page);
+  await page.goto("/invoices/new");
+  await page.getByLabel("Description", { exact: true }).fill("Responsive QA item");
+  await page.getByLabel("Unit price (GHS)").fill("12.50");
+  await page.getByLabel("Tax rate (%)").fill("12.5");
+  await expect(page.getByText("14.06 GHS", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Save as draft" }).click();
+  await expect(page).toHaveURL(/\/invoices\/[^/]+$/);
+  await page.goto("/invoices?status=draft");
+  const card = page.getByRole("list", { name: "Invoices", exact: true }).getByRole("listitem").first();
+  await expect(card).toContainText("Local total");
+  await expect(card).toContainText("Received");
+  await expect(card).toContainText("Draft");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+});
+
+test("publish failure retains the saved invoice instead of creating another draft", async ({ page }) => {
+  await signIn(page);
+  await page.goto("/invoices/new");
+  await page.getByLabel("Description", { exact: true }).fill("Failed publish fixture");
+  await page.getByLabel("Unit price (GHS)").fill("21.25");
+  let createCalls = 0;
+  page.on("request", request => {
+    if (request.method() === "POST" && new URL(request.url()).pathname === "/api/invoices") createCalls++;
+  });
+  await page.route("**/api/invoices/*/publish", route => route.fulfill({ status: 503, contentType: "application/json", body: JSON.stringify({ error: { message: "Fixture unavailable" } }) }));
+  await page.getByRole("button", { name: "Create & publish" }).click();
+  await expect(page.getByRole("main").getByRole("alert")).toContainText("The invoice was saved");
+  await expect(page.getByRole("button", { name: "Create & publish" })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Save as draft" })).toBeDisabled();
+  await page.getByRole("link", { name: /Open saved invoice/ }).click();
+  await expect(page).toHaveURL(/\/invoices\/[^/]+$/);
+  expect(createCalls).toBe(1);
+});
+
+test("accountant sees invoice history without create controls", async ({ page }) => {
+  await signIn(page, "Accountant");
+  await page.goto("/invoices");
+  await expect(page.getByRole("link", { name: "New invoice" })).toHaveCount(0);
+  await page.goto("/invoices/new");
+  await expect(page.getByRole("heading", { name: "Invoice creation access required" })).toBeVisible();
 });

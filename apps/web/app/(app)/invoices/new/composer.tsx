@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Button, Card, Field, Notice, PageHeader, inputClass } from "@sottolink/ui";
@@ -14,9 +14,8 @@ interface DraftLine {
   discount: string;
 }
 
-let nextKey = 1;
-function blankLine(): DraftLine {
-  return { key: nextKey++, description: "", quantity: "1", unitPrice: "", discount: "" };
+function blankLine(key: number): DraftLine {
+  return { key, description: "", quantity: "1", unitPrice: "", discount: "" };
 }
 
 interface PreviewLine {
@@ -73,9 +72,10 @@ function preview(lines: DraftLine[], invoiceDiscount: string, taxRate: string) {
   if (invDisc === null) {
     result.error = "Enter a valid invoice discount";
   }
-  const taxBps = Number(taxRate);
+  const taxMinor = parseAmountToMinor(taxRate);
+  const taxBps = taxMinor === null ? NaN : Number(taxMinor);
   if (!Number.isInteger(taxBps) || taxBps < 0 || taxBps > 10000) {
-    result.error = "Tax rate must be a whole number between 0 and 10000 basis points";
+    result.error = "Tax rate must be between 0 and 100%, with up to two decimal places";
   }
   result.subtotal = subtotal;
   result.discount = lineDiscounts;
@@ -102,8 +102,10 @@ export function InvoiceComposer({ storeId, currency }: { storeId: string; curren
   const [taxRate, setTaxRate] = useState("0");
   const [invoiceDiscount, setInvoiceDiscount] = useState("");
   const [notes, setNotes] = useState("");
-  const [lines, setLines] = useState<DraftLine[]>([blankLine()]);
+  const nextKey = useRef(2);
+  const [lines, setLines] = useState<DraftLine[]>([blankLine(1)]);
   const [error, setError] = useState<string | null>(null);
+  const [savedDraftId, setSavedDraftId] = useState<string | null>(null);
   const [pending, setPending] = useState<"draft" | "publish" | null>(null);
 
   const calc = useMemo(() => preview(lines, invoiceDiscount, taxRate), [lines, invoiceDiscount, taxRate]);
@@ -113,6 +115,7 @@ export function InvoiceComposer({ storeId, currency }: { storeId: string; curren
   }
 
   async function save(publish: boolean) {
+    if (savedDraftId || pending) return;
     setError(null);
     if (calc.error) {
       setError(calc.error);
@@ -136,13 +139,20 @@ export function InvoiceComposer({ storeId, currency }: { storeId: string; curren
           discountMinor: l.discount.trim() ? parseAmountToMinor(l.discount)! : "0",
         })),
         discountMinor: invoiceDiscount.trim() ? parseAmountToMinor(invoiceDiscount)! : "0",
-        taxRateBps: Number(taxRate),
+        taxRateBps: Number(parseAmountToMinor(taxRate)),
         dueAt: dueAt ? new Date(dueAt + "T23:59:00").toISOString() : undefined,
         notes: notes.trim() || undefined,
       };
       const created = await apiSend<{ invoice: { id: string } }>("/api/invoices", "POST", payload);
       if (publish) {
-        await apiSend(`/api/invoices/${created.invoice.id}/publish`, "POST");
+        setSavedDraftId(created.invoice.id);
+        try {
+          await apiSend(`/api/invoices/${created.invoice.id}/publish`, "POST");
+        } catch {
+          setError("The invoice was saved. Its publish status could not be confirmed. Open the saved invoice to check before retrying.");
+          setPending(null);
+          return;
+        }
       }
       router.push(`/invoices/${created.invoice.id}`);
       router.refresh();
@@ -164,7 +174,7 @@ export function InvoiceComposer({ storeId, currency }: { storeId: string; curren
         }
       />
       <div className="grid gap-6 lg:grid-cols-3">
-        <Card className="p-5 lg:col-span-2">
+        <Card className="p-4 sm:p-5 lg:col-span-2">
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Customer name (optional)" htmlFor="customerName">
               <input id="customerName" className={inputClass} value={customerName} onChange={(e) => setCustomerName(e.target.value)} placeholder="e.g. Akua Mensah" maxLength={120} />
@@ -175,26 +185,27 @@ export function InvoiceComposer({ storeId, currency }: { storeId: string; curren
           </div>
 
           <h2 className="mt-6 text-base font-semibold">Line items</h2>
+          <p className="mt-1 text-sm text-muted">Add the goods or services, quantity and price. The summary updates as you type.</p>
           <div className="mt-3 space-y-3">
             {lines.map((line, idx) => {
               const p = calc.lines[idx];
               return (
                 <fieldset key={line.key} className="rounded-card border border-line p-3">
                   <legend className="px-1 text-[12px] font-medium text-muted">Line {idx + 1}</legend>
-                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-12">
-                    <div className="col-span-2 sm:col-span-5">
+                  <div className="grid grid-cols-2 gap-3 xl:grid-cols-12">
+                    <div className="col-span-2 xl:col-span-5">
                       <label className="mb-1 block text-[13px] font-medium" htmlFor={`desc-${line.key}`}>Description</label>
                       <input id={`desc-${line.key}`} className={inputClass} value={line.description} onChange={(e) => updateLine(line.key, { description: e.target.value })} placeholder="Kente tote bag" maxLength={200} />
                     </div>
-                    <div className="sm:col-span-2">
+                    <div className="xl:col-span-2">
                       <label className="mb-1 block text-[13px] font-medium" htmlFor={`qty-${line.key}`}>Qty</label>
                       <input id={`qty-${line.key}`} className={inputClass} inputMode="numeric" value={line.quantity} onChange={(e) => updateLine(line.key, { quantity: e.target.value })} />
                     </div>
-                    <div className="sm:col-span-2">
+                    <div className="xl:col-span-2">
                       <label className="mb-1 block text-[13px] font-medium" htmlFor={`price-${line.key}`}>Unit price ({currency})</label>
                       <input id={`price-${line.key}`} className={inputClass} inputMode="decimal" value={line.unitPrice} onChange={(e) => updateLine(line.key, { unitPrice: e.target.value })} placeholder="180.00" />
                     </div>
-                    <div className="sm:col-span-3">
+                    <div className="xl:col-span-3">
                       <label className="mb-1 block text-[13px] font-medium" htmlFor={`disc-${line.key}`}>Discount ({currency})</label>
                       <input id={`disc-${line.key}`} className={inputClass} inputMode="decimal" value={line.discount} onChange={(e) => updateLine(line.key, { discount: e.target.value })} placeholder="0.00" />
                     </div>
@@ -207,7 +218,7 @@ export function InvoiceComposer({ storeId, currency }: { storeId: string; curren
                       <button
                         type="button"
                         onClick={() => setLines((prev) => prev.filter((l) => l.key !== line.key))}
-                        className="min-h-[36px] rounded-ctl px-2 text-danger hover:bg-danger/5"
+                        className="min-h-11 rounded-ctl px-2 text-danger hover:bg-danger/5"
                         aria-label={`Remove line ${idx + 1}`}
                       >
                         Remove
@@ -218,7 +229,7 @@ export function InvoiceComposer({ storeId, currency }: { storeId: string; curren
               );
             })}
           </div>
-          <Button variant="secondary" size="sm" className="mt-3" onClick={() => setLines((prev) => [...prev, blankLine()])}>
+          <Button variant="secondary" size="sm" className="mt-3" onClick={() => { const line = blankLine(nextKey.current++); setLines((prev) => [...prev, line]); }}>
             + Add line item
           </Button>
 
@@ -226,8 +237,8 @@ export function InvoiceComposer({ storeId, currency }: { storeId: string; curren
             <Field label={`Invoice discount (${currency})`} htmlFor="invoiceDiscount">
               <input id="invoiceDiscount" className={inputClass} inputMode="decimal" value={invoiceDiscount} onChange={(e) => setInvoiceDiscount(e.target.value)} placeholder="0.00" />
             </Field>
-            <Field label="Tax rate (basis points)" htmlFor="taxRate" hint="1250 bps = 12.5%. 0 for no tax.">
-              <input id="taxRate" className={inputClass} inputMode="numeric" value={taxRate} onChange={(e) => setTaxRate(e.target.value)} />
+            <Field label="Tax rate (%)" htmlFor="taxRate" hint="Enter a percentage, e.g. 12.5. Use 0 for no tax.">
+              <input id="taxRate" className={inputClass} inputMode="decimal" value={taxRate} onChange={(e) => setTaxRate(e.target.value)} />
             </Field>
             <Field label="Due date (optional)" htmlFor="dueAt">
               <input id="dueAt" type="date" className={inputClass} value={dueAt} onChange={(e) => setDueAt(e.target.value)} />
@@ -242,7 +253,7 @@ export function InvoiceComposer({ storeId, currency }: { storeId: string; curren
 
         <div>
           <Card className="sticky top-20 p-5">
-            <h2 className="text-base font-semibold">Summary</h2>
+            <h2 className="text-base font-semibold">Invoice summary</h2>
             <dl className="mt-4 space-y-2 text-sm">
               <div className="flex justify-between">
                 <dt className="text-muted">Subtotal</dt>
@@ -253,7 +264,7 @@ export function InvoiceComposer({ storeId, currency }: { storeId: string; curren
                 <dd className="tabular-nums">− {formatGhs(calc.discount.toString())} {currency}</dd>
               </div>
               <div className="flex justify-between">
-                <dt className="text-muted">Tax ({Number(taxRate) / 100 || 0}%)</dt>
+                <dt className="text-muted">Tax ({Number(taxRate) || 0}%)</dt>
                 <dd className="tabular-nums">{formatGhs(calc.tax.toString())} {currency}</dd>
               </div>
               <div className="flex justify-between border-t border-line pt-2 text-base font-semibold">
@@ -262,21 +273,23 @@ export function InvoiceComposer({ storeId, currency }: { storeId: string; curren
               </div>
             </dl>
             <p className="mt-2 text-[13px] text-muted">
-              The USDC amount is locked with a quote at checkout, using the disclosed reference rate.
+              The Stellar payment amount is locked with a quote at checkout, using the disclosed reference rate.
             </p>
-            {error || calc.error ? (
+            {error ? (
               <div className="mt-4">
-                <Notice tone="danger">{error ?? calc.error}</Notice>
+                <Notice tone="danger">{error}</Notice>
               </div>
             ) : null}
+            {!error && calc.error ? <p className="mt-3 rounded-ctl bg-cloud p-3 text-sm text-muted">Complete the invoice fields to calculate the final total.</p> : null}
             <div className="mt-5 space-y-2">
-              <Button className="w-full" disabled={pending !== null} onClick={() => save(true)}>
+              <Button className="w-full" disabled={pending !== null || savedDraftId !== null} onClick={() => save(true)}>
                 {pending === "publish" ? "Publishing…" : "Create & publish"}
               </Button>
-              <Button variant="secondary" className="w-full" disabled={pending !== null} onClick={() => save(false)}>
+              <Button variant="secondary" className="w-full" disabled={pending !== null || savedDraftId !== null} onClick={() => save(false)}>
                 {pending === "draft" ? "Saving…" : "Save as draft"}
               </Button>
             </div>
+            {savedDraftId && pending === null ? <Link href={`/invoices/${savedDraftId}`} className="mt-3 flex min-h-11 items-center justify-center rounded-full bg-cloud px-4 font-semibold text-accent">Open saved invoice →</Link> : null}
             <p className="mt-3 text-[12px] text-muted">
               Publishing requires the store routing contract. Published invoices are immutable; edits create adjustments.
             </p>

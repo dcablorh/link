@@ -47,6 +47,12 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+html { scroll-padding-top: 5.5rem; }
+
+@media (max-width: 1023px) {
+  html { scroll-padding-bottom: calc(5rem + env(safe-area-inset-bottom)); }
+}
+
 ::selection {
   background: #d2e5ff;
 }

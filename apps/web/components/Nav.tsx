@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { cx } from "@sottolink/ui";
 
@@ -15,7 +15,7 @@ export function SidebarNav({ items }: { items: NavItem[] }) {
   const pathname = usePathname();
   const active = (href: string) => pathname === href || (href !== "/dashboard" && pathname.startsWith(href + "/"));
   return (
-    <nav aria-label="Primary" className="hidden w-[232px] shrink-0 flex-col border-r border-line bg-cloud/55 md:flex">
+    <nav aria-label="Primary" className="hidden w-[232px] shrink-0 flex-col border-r border-line bg-cloud/55 lg:flex">
       <div className="flex h-16 items-center gap-2 border-b border-line px-5">
         <span className="flex h-8 w-8 items-center justify-center rounded-full bg-charcoal text-sm font-semibold text-cloud">
           S
@@ -55,6 +55,10 @@ export function MobileNav({ items }: { items: NavItem[] }) {
   const menu = useRef<HTMLDetailsElement>(null);
   const summary = useRef<HTMLElement>(null);
 
+  useEffect(() => {
+    if (menu.current) menu.current.open = false;
+  }, [pathname]);
+
   function closeMenu() {
     if (menu.current) menu.current.open = false;
   }
@@ -62,7 +66,7 @@ export function MobileNav({ items }: { items: NavItem[] }) {
   return (
     <nav
       aria-label="Primary mobile"
-      className="fixed inset-x-2 bottom-2 z-40 flex rounded-[28px] border border-line bg-surface/95 px-1 backdrop-blur-md md:hidden"
+      className="fixed inset-x-2 bottom-2 z-40 flex rounded-[28px] border border-line bg-surface/95 px-1 backdrop-blur-md lg:hidden"
       style={{ marginBottom: "env(safe-area-inset-bottom)" }}
     >
       {shown.map((item) => (
@@ -91,17 +95,17 @@ export function MobileNav({ items }: { items: NavItem[] }) {
         >
           <summary
             ref={summary}
-            className="flex min-h-[48px] cursor-pointer list-none items-center justify-center rounded-full text-[12px] text-muted [&::-webkit-details-marker]:hidden"
+            className={cx("flex min-h-[48px] cursor-pointer list-none items-center justify-center rounded-full text-[12px] [&::-webkit-details-marker]:hidden", additional.some((item) => active(item.href)) ? "bg-cloud font-semibold text-ink" : "text-muted")}
           >
             More
           </summary>
-          <ul className="absolute bottom-full right-0 mb-2 max-h-[50vh] min-w-44 overflow-auto rounded-card border border-line bg-surface p-2">
+          <ul className="absolute bottom-full right-0 mb-2 max-h-[50vh] min-w-48 overflow-auto rounded-card border border-line bg-surface p-2 shadow-[var(--shadow-preview)]">
             {additional.map((item) => (
               <li key={item.href}>
                 <Link
                   href={item.href}
                   aria-current={active(item.href) ? "page" : undefined}
-                  className="flex min-h-11 items-center rounded-full px-3 text-sm hover:bg-cloud"
+                  className={cx("flex min-h-11 items-center rounded-full px-3 text-sm hover:bg-cloud", active(item.href) && "bg-cloud font-semibold text-accent")}
                   onClick={closeMenu}
                 >
                   {item.label}

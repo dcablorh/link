@@ -24,7 +24,7 @@ export default async function ReportsPage() {
         subtitle={`Last 7 days · ${report.timezone} · Stellar Testnet`}
         actions={<LinkButton href={`/api/reports/daily?${download}`} variant="secondary">Export CSV</LinkButton>}
       />
-      <div className="mb-6 grid gap-4 sm:grid-cols-3">
+      <div className="mb-6 grid gap-4 lg:grid-cols-3">
         <Stat label="Settled" value={<Money amount={report.totals.settledAssetMinor} decimals={7} code={asset} />} />
         <Stat label="Refunded" value={<Money amount={report.totals.refundsAssetMinor} decimals={7} code={asset} />} />
         <Stat label="Net settled" value={<Money amount={report.totals.netAssetMinor} decimals={7} code={asset} />} />
@@ -32,7 +32,7 @@ export default async function ReportsPage() {
       {report.rows.length === 0 ? (
         <EmptyState title="No activity in this period" body="Daily totals appear as invoices are created and payments or refunds are confirmed." />
       ) : (
-        <Card className="overflow-x-auto">
+        <Card className="overflow-hidden"><div className="overflow-x-auto" role="region" aria-label="Daily report table" tabIndex={0}>
           <table className="w-full text-left text-sm">
             <caption className="sr-only">Daily Testnet settlement and invoice totals</caption>
             <thead className="border-b border-line text-muted">
@@ -54,7 +54,7 @@ export default async function ReportsPage() {
               ))}
             </tbody>
           </table>
-        </Card>
+        </div></Card>
       )}
     </div>
   );

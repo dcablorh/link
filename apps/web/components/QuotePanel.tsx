@@ -19,11 +19,12 @@ export function QuotePanel({
 }) {
   const router = useRouter();
   const [quote, setQuote] = useState<QuoteView | null>(initialQuote);
-  const [now, setNow] = useState(Date.now());
+  const [now, setNow] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    setNow(Date.now());
     const timer = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(timer);
   }, []);
@@ -49,13 +50,13 @@ export function QuotePanel({
   if (!payable) {
     return (
       <p className="text-sm text-muted">
-        {quote ? "Locked quote preview shown below." : "No payment quote yet."}
+        {quote ? "This invoice no longer accepts a new quote." : "No payment quote yet."}
       </p>
     );
   }
 
-  const remaining = quote ? Math.max(0, Math.ceil((quote.expiresAtMs - now) / 1000)) : 0;
-  const expired = quote ? now >= quote.expiresAtMs : false;
+  const remaining = quote && now !== null ? Math.max(0, Math.ceil((quote.expiresAtMs - now) / 1000)) : 0;
+  const expired = quote && now !== null ? now >= quote.expiresAtMs : false;
 
   return (
     <div className="space-y-3">
@@ -84,7 +85,7 @@ export function QuotePanel({
             <div className="flex justify-between gap-2">
               <dt className="text-muted">Quote status</dt>
               <dd className={expired ? "font-medium text-danger" : "font-medium text-ok"}>
-                {expired ? "Expired" : `Expires in ${remaining}s`}
+                {now === null ? "Checking expiry…" : expired ? "Expired" : `Expires in ${remaining}s`}
               </dd>
             </div>
           </dl>
@@ -93,7 +94,7 @@ export function QuotePanel({
         <p className="text-sm text-muted">No quote has been created for this invoice yet.</p>
       )}
       {canWrite ? (
-        <Button variant="secondary" size="sm" onClick={refresh} disabled={busy || !quote || !expired}>
+        <Button variant="secondary" size="sm" onClick={refresh} disabled={busy || now === null || !quote || !expired}>
           {busy ? "Refreshing…" : "Refresh quote (customer consent)"}
         </Button>
       ) : null}

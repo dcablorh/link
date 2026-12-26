@@ -68,6 +68,7 @@ export default async function InvoiceDetailPage({ params }: { params: Promise<{ 
         subtitle={`Reference #${invoice.invoiceSeq.toString()} · Created ${new Date(invoice.createdAt).toLocaleString()}`}
         actions={
           <>
+            <Link href="/invoices" className="inline-flex min-h-11 items-center rounded-full px-3 text-sm font-medium text-accent hover:bg-cloud">← Invoices</Link>
             <StatusBadge status={invoice.status} />
             {invoice.late ? <Badge tone="warning">Late payment</Badge> : null}
           </>
@@ -87,8 +88,8 @@ export default async function InvoiceDetailPage({ params }: { params: Promise<{ 
         </div>
       ) : null}
 
-      <div className="grid gap-6 lg:grid-cols-3">
-        <div className="space-y-6 lg:col-span-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <div className="min-w-0 space-y-6 lg:col-span-2">
           <Card className="p-5">
             <h2 className="text-base font-semibold">Invoice summary</h2>
             <dl className="mt-4 grid gap-4 sm:grid-cols-2">
@@ -114,7 +115,13 @@ export default async function InvoiceDetailPage({ params }: { params: Promise<{ 
               </div>
             </dl>
 
-            <div className="mt-5 overflow-x-auto">
+            <ul aria-label="Invoice line items" className="mt-5 divide-y divide-line border-y border-line lg:hidden">
+              {invoice.lines.map((line) => <li key={line.id} className="py-3">
+                <div className="flex flex-wrap items-baseline justify-between gap-2"><p className="min-w-0 break-words text-sm font-semibold">{line.description}</p><Money amount={line.netMinor} decimals={invoice.localDecimals} code={invoice.localCurrency} className="text-sm font-semibold" /></div>
+                <p className="mt-1 text-xs text-muted">{line.quantity} × <Money amount={line.unitPriceMinor} decimals={invoice.localDecimals} code={invoice.localCurrency} />{line.discountMinor > 0n ? <> · Discount <Money amount={line.discountMinor} decimals={invoice.localDecimals} code={invoice.localCurrency} /></> : null}</p>
+              </li>)}
+            </ul>
+            <div className="mt-5 hidden overflow-x-auto lg:block" role="region" aria-label="Invoice line items table" tabIndex={0}>
               <table className="w-full min-w-[480px] text-left text-sm">
                 <thead className="text-[12px] uppercase tracking-wide text-muted">
                   <tr className="border-b border-line">
@@ -205,7 +212,7 @@ export default async function InvoiceDetailPage({ params }: { params: Promise<{ 
           ) : null}
         </div>
 
-        <div className="space-y-6">
+        <div className="min-w-0 space-y-6">
           <Card className="p-5">
             <h2 className="text-base font-semibold">Payment link</h2>
             {invoice.status === "draft" ? (

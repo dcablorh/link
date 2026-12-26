@@ -42,13 +42,14 @@ export function CheckoutClient({
   const [invoice, setInvoice] = useState(initialInvoice);
   const [quote, setQuote] = useState(initialQuote);
   const [receipts, setReceipts] = useState(initialReceipts);
-  const [now, setNow] = useState(Date.now());
+  const [now, setNow] = useState<number | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [checking, setChecking] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [networkError, setNetworkError] = useState(false);
 
   useEffect(() => {
+    setNow(Date.now());
     const timer = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(timer);
   }, []);
@@ -65,7 +66,7 @@ export function CheckoutClient({
       if (data.quote) setQuote(data.quote);
       setReceipts(data.receipts);
       setNetworkError(false);
-      if (data.serverTimeMs) setNow((prev) => Math.max(prev, data.serverTimeMs));
+      if (data.serverTimeMs) setNow((prev) => Math.max(prev ?? 0, data.serverTimeMs));
     } catch {
       setNetworkError(true);
     }
@@ -79,8 +80,8 @@ export function CheckoutClient({
     return () => clearInterval(timer);
   }, [payable, refreshStatus]);
 
-  const expired = quote ? now >= quote.expiresAtMs : false;
-  const secondsLeft = quote ? Math.max(0, Math.ceil((quote.expiresAtMs - now) / 1000)) : 0;
+  const expired = quote && now !== null ? now >= quote.expiresAtMs : false;
+  const secondsLeft = quote && now !== null ? Math.max(0, Math.ceil((quote.expiresAtMs - now) / 1000)) : 0;
 
   async function refreshQuote() {
     setError(null);
@@ -128,7 +129,7 @@ export function CheckoutClient({
 
       {paid ? (
         <Card className="border-ok/30 bg-ok/5 p-5">
-          <h2 className="text-lg font-semibold text-ok">Payment confirmed</h2>
+          <h2 role="status" className="text-lg font-semibold text-ok">Payment confirmed</h2>
           <p className="mt-1 text-sm text-muted">
             Verified on the Stellar testnet ledger. Your receipt is ready.
           </p>
@@ -158,7 +159,7 @@ export function CheckoutClient({
       ) : (
         <div className="grid items-start gap-4 md:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] md:gap-6">
           <Card className="space-y-4 p-5 sm:p-6">
-            <div className="flex items-baseline justify-between gap-3">
+            <div className="flex flex-wrap items-baseline justify-between gap-3">
               <div>
                 <p className="text-[13px] text-muted">Invoice total</p>
                 <p className="text-3xl font-semibold tabular-nums">
@@ -176,8 +177,8 @@ export function CheckoutClient({
 
             <ul className="mt-4 divide-y divide-line border-y border-line text-sm">
               {invoice.lines.map((l) => (
-                <li key={l.id} className="flex justify-between gap-3 py-2">
-                  <span>
+                <li key={l.id} className="flex flex-wrap justify-between gap-3 py-2">
+                  <span className="min-w-0 break-words">
                     {l.description} <span className="text-muted">× {l.quantity}</span>
                   </span>
                   <Money amount={l.netMinor} decimals={invoice.localDecimals} code={invoice.localCurrency} />
@@ -205,7 +206,7 @@ export function CheckoutClient({
                   <div className="flex justify-between gap-3">
                     <dt className="text-muted">Quote expires</dt>
                     <dd className={expired ? "font-medium text-danger" : "font-medium text-ok"}>
-                      {expired ? "Expired" : `In ${secondsLeft}s`}
+                      {now === null ? "Checking expiry…" : expired ? "Expired" : `In ${secondsLeft}s`}
                     </dd>
                   </div>
                 </dl>
@@ -215,12 +216,12 @@ export function CheckoutClient({
             )}
 
             {expired || !quote ? (
-              <Button className="w-full" onClick={refreshQuote} disabled={refreshing || !wAddress}>
+              <Button className="w-full" onClick={refreshQuote} disabled={refreshing || !wAddress || now === null}>
                 {refreshing ? "Refreshing…" : "Get a current quote"}
               </Button>
             ) : null}
 
-            {wAddress && quote ? (
+            {wAddress && quote && now !== null ? (
               <WalletPayment
                 token={token}
                 quote={quote}
@@ -237,7 +238,7 @@ export function CheckoutClient({
                 <p className="mt-2 break-all font-mono text-xs" aria-label="Invoice routing address">{wAddress}</p>
                 <div className="flex flex-wrap gap-2 pb-3 pt-2">
                   <CopyButton value={wAddress} label="Copy routing address" />
-                  {quote && !expired ? (
+                  {quote && !expired && now !== null ? (
                     <CopyButton value={formatMoney(quote.assetAmountMinor, quote.assetDecimals)} label="Copy quote amount" />
                   ) : null}
                 </div>
