@@ -71,12 +71,16 @@ test("checkout separates invoice and wallet details on phone and desktop", async
   await signIn(page);
   const csrf = (await page.context().cookies()).find((cookie) => cookie.name === "sl_csrf")?.value;
   expect(csrf).toBeTruthy();
-  const checkout = await page.request.post("/api/pos/checkout", {
-    headers: { "x-csrf-token": csrf! },
-    data: { items: [{ name: "Browser checkout fixture", priceMinor: "1", quantity: 1 }] },
-  });
-  expect(checkout.status()).toBe(201);
-  const { payPath } = await checkout.json();
+  const checkout = await page.evaluate(async (csrfToken) => {
+    const response = await fetch("/api/pos/checkout", {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-csrf-token": csrfToken },
+      body: JSON.stringify({ items: [{ name: "Browser checkout fixture", priceMinor: "1", quantity: 1 }] }),
+    });
+    return { status: response.status, body: await response.json() };
+  }, csrf!);
+  expect(checkout.status).toBe(201);
+  const { payPath } = checkout.body;
   for (const width of [360, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto(payPath);
