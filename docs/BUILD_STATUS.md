@@ -1,21 +1,61 @@
-# SottoLink build ledger
+# SottoLink — what is built and how it was checked
 
-Status values: planned / written / parses / tested / deployed.
+Updated 26 December 2026. This page says exactly what works, what was tested, and what is still
+missing. Words used below:
 
-| ID | Requirement | Status | Evidence / notes |
+- **tested** — automated tests pass for this part.
+- **live on testnet** — it ran against the real Stellar test network (practice network, no real money).
+- **built** — the code and screens exist, but it has not been proven end to end.
+- **not started** — no code yet.
+
+## Feature status
+
+| ID | Feature | Status | What was actually checked |
 | --- | --- | --- | --- |
-| SO-01 | Merchant onboarding | tested | Seed creates merchant/store/members; owner-only settlement & CAP-84 contract update UI (`/settings`) + API verified. |
-| SO-02 | Invoice composer | tested | Integer totals/tax/discount tests, unique sequence id, draft->open immutability, composer UI built and verified. |
-| SO-03 | Payment links & QR | deployed | CAP-84 `W...` round-trip tests + live Testnet SAC payment to `W...` verified on ledger 6445242 (`5705ae6c...`); QR rendered server-side; `/pay/[token]` built. |
-| SO-04 | FX quote service | tested | Locked quote, expiry, consent-to-refresh tested; disclosed fixture rate (not live oracle). |
-| SO-05 | Customer checkout | tested | Mobile-first `/pay/[token]` with polling, quote refresh, clear status; passkey/sponsored wallet deferred and disclosed. |
-| SO-06 | Payment verification | deployed | Live Protocol 30 CAP-67/CAP-84 `to_muxed_id` SAC event decoding verified against ledger 6445242; unique ledger event constraint + duplicate replay tested. |
-| SO-07 | Reconciliation engine | tested | Exact, partial, overpay, wrong asset, unknown ref, late, duplicate cases tested in Vitest + `scripts/demo-e2e.ts`; exception queue + resolve built. |
-| SO-08 | Refunds & adjustments | deployed | Cumulative cap incl. pending, concurrent request test, cashier delegation limit/expiry/revocation, owner approval, and live Testnet `SottoLinkRouter::refund` verified (ledger 6445245). |
-| SO-09 | Receipts & notifications | tested | Receipt issued only for verified allocations; public `/receipt/[token]` built; outbox + HMAC-SHA256 webhook signing tested. |
-| SO-10 | Cashier POS | tested | `/pos` page, `PosClient`, `/api/pos/checkout`, and shift tracking built and tested. |
-| SO-11 | Catalog & recurring billing | partial | `/catalog` UI + add/archive API tested; recurring billing deferred and disclosed. |
-| SO-12 | Merchant analytics | tested | `/reports` page + daily report reconciled to ledger + confirmed refunds + CSV download route verified. |
-| SO-13 | Developer integrations | tested | `/developers` UI + scoped API keys create/auth/revoke + HMAC webhook signature & replay window tested. |
-| SO-14 | Local settlement expansion | deferred | Requires licensed local off-ramp partner; honestly disclosed as out of scope. |
-| SO-15 | Soroban CAP-84 router contract | deployed | `contracts/sottolink` (`SottoLinkRouter`, 6/6 Rust tests, 9.4 KB WASM) deployed on Stellar Testnet at `CDR7MEAVWFGIYK7RN2MTEA3624QUXLYJ6P7VYOEB7EPOL5JRQYREDV7U`. |
+| SO-01 | Shop setup, wallets and roles | tested | Demo data creates the shop, store and three users. Only the owner can change the payout wallet. Inviting people by email is not built. |
+| SO-02 | Creating invoices | tested | Line items, tax, discounts and totals in whole units are tested. A sent invoice cannot be edited in place. |
+| SO-03 | Payment links and QR codes | live on testnet | Each invoice gets a `W...` address with its own invoice number. A real test-net payment to one of these addresses was matched to the right invoice (ledger 6445242). The payment page shows the amount, a QR code and a copy button. |
+| SO-04 | Price quotes (GHS to USDC) | tested | Quotes lock for a short time, expire, and only refresh when the customer agrees. The exchange rate is a fixed sample value, not live market data. |
+| SO-05 | Customer payment page | tested | Works on phones and desktops. Shows the amount, expiry, wallet options and clear status. Paying with a passkey or having someone else pay the fee is not built. |
+| SO-06 | Checking payments on Stellar | live on testnet | The app reads confirmed Stellar payments, including the newer record format that carries the invoice number, and refuses to count the same payment twice. |
+| SO-07 | Matching payments to invoices | tested | Full payment, part payment, overpayment, late payment, wrong currency, unknown reference and repeat payments are all covered. Anything that does not match goes to a review list. |
+| SO-08 | Refunds | live on testnet | Only the owner can approve a refund, and refunds can never add up to more than was received. A cashier can be allowed a refund limit that expires. A live contract refund ran on testnet (ledger 6445245). |
+| SO-09 | Receipts and notifications | tested | A receipt is only made after the payment is confirmed on Stellar. Receipt pages hide private customer details. Notices to other apps are signed and checked for repeats. |
+| SO-10 | Cashier screen (POS) | tested | Fast amount entry, product search, cart, shift open/close and a payment screen. Offline, the screen never says a payment is confirmed. |
+| SO-11 | Catalog and repeat billing | partly built | Products can be added and archived. Repeat or subscription billing is not built. |
+| SO-12 | Daily reports | tested | The daily report matches the payments and refunds in the database, uses the shop's own day boundaries, and downloads as a CSV file. |
+| SO-13 | Developer tools | partly built | Owners can create and revoke limited API keys; each key is shown once. Webhook signing is tested. A public SDK and delivery logs are not built. |
+| SO-14 | Cash out to mobile money or bank | not started | Needs a licensed local partner. GHS prices shown in the app are display prices only and are **not** mobile-money settlement. |
+| SO-15 | Shared payment program on Stellar | live on testnet | The Rust program (`SottoLinkRouter`) is deployed at `CDR7MEAVWFGIYK7RN2MTEA3624QUXLYJ6P7VYOEB7EPOL5JRQYREDV7U` and ran a full run: set up, pay, register invoice, pay invoice, refund, move money to the shop (ledgers 6445241–6445246). Its 6 Rust tests pass. |
+
+## Latest checks (26 December 2026)
+
+- **Unit and database tests:** 58 passed — money rules 28, Stellar helpers 12, database 14,
+  web helpers 3, worker 1.
+- **Contract tests:** 6 of 6 Rust tests pass with `pnpm contract:test`.
+- **Type check:** no errors across all six parts of the project.
+- **Website build:** production build succeeds.
+- **Browser checks:** 7 of 8 passed in Edge against the production build. The one skipped check is
+  the checkout wallet test, which only runs when a contract address is configured.
+- **Testnet:** Stellar's test network reported Protocol 30. A one-stroop payment sent through the
+  app reached ledger 6454976 and produced a receipt. A separate full contract run is listed in
+  [STELLAR_2026.md](STELLAR_2026.md).
+
+## Notes and limits
+
+- **Refund error order:** the contract was changed so that asking for more than was received
+  reports "refund too large" instead of "not enough balance" when both are true. Unit tests cover
+  the fix; the deployed copy at the address above was built before that change and needs a fresh
+  deploy to match. No money behaviour changes.
+- **Wallet signing in the browser:** the payment page builds a Stellar transaction and asks the
+  wallet to sign it. Signing on testnet was checked with a temporary test key. Signing through a
+  browser wallet extension has not been checked yet.
+- **The exchange rate is a sample value** (`FX_RATE_SCALED`, default 0.085 USDC per GHS).
+- **The test dollar token is ours**, not Circle USDC.
+- **Background jobs need to be run:** the worker reads payments and sends notices; it is started
+  with `pnpm worker` and does not schedule itself.
+- **Refund payouts from the website are off by default** and go only to normal `G...` accounts when
+  switched on.
+
+See [HANDOFF.md](HANDOFF.md) for setup notes, [STELLAR_2026.md](STELLAR_2026.md) for Stellar
+evidence and [COMPATIBILITY.md](COMPATIBILITY.md) for versions and limits.
