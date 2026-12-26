@@ -65,7 +65,11 @@ export function PosClient({
   const [notice, setNotice] = useState<string | null>(null);
   const [checkout, setCheckout] = useState<CheckoutResult | null>(null);
   const [online, setOnline] = useState(true);
-  const [paidReceipts, setPaidReceipts] = useState<Array<{ publicToken: string;\n  amountMinor: string; txHash: string }>>([]);
+  const [paidReceipts, setPaidReceipts] = useState<Array<{
+    publicToken: string;
+    amountMinor: string;
+    txHash: string;
+  }>>([]);
   const [floatInput, setFloatInput] = useState("0");
   const [countedInput, setCountedInput] = useState("");
 
@@ -283,7 +287,7 @@ export function PosClient({
               <p className="mt-1 text-[13px] text-muted">
                 Ask the customer to send exactly{" "}
                 <span className="font-semibold text-ink">
-                  {formatGhs(checkout.quote.assetAmountMinor.slice(0, -7) || "0", checkout.quote.assetDecimals - 7)} {checkout.quote.assetCode}
+                  <Money amount={checkout.quote.assetAmountMinor} decimals={checkout.quote.assetDecimals} code={checkout.quote.assetCode} />
                 </span>{" "}
                 using the QR or link. Confirmation appears only after a finalized ledger event.
               </p>
@@ -312,7 +316,7 @@ export function PosClient({
               <Notice tone="success">Payment confirmed on the ledger.</Notice>
               {paidReceipts.map((r) => (
                 <Link key={r.publicToken} href={`/receipt/${r.publicToken}`} className="block text-sm font-medium text-accent underline underline-offset-2">
-                  View receipt ({formatGhs(r.amountMinor)} {checkout.quote.assetCode})
+                  View receipt (<Money amount={r.amountMinor} decimals={checkout.quote.assetDecimals} code={checkout.quote.assetCode} />)
                 </Link>
               ))}
               <Button
