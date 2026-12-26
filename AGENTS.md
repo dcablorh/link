@@ -1,6 +1,15 @@
 # SottoLink — Agent build specification
 Version 3.0 | Proposed requirements | Testnet-first
 
+## DoItWell — project-scoped design workflow
+
+For substantial changes to SottoLink's user-facing experience, use `$doitwell` (or read [.agents/skills/doitwell/SKILL.md](.agents/skills/doitwell/SKILL.md) directly if named skills are unavailable). Select greenfield, redesign, feature development, or audit and polish based on the task; read the appropriate playbook and design-execution guidance. The repository includes the full skill and its catalog snapshot from [DoItWell commit 22e9d8b](https://github.com/dcablorh/doitwell/tree/22e9d8b469eba407a22f0eab5169d77fd22707ff). Consult the latest authorized [canonical catalog](https://github.com/dcablorh/doitwell/blob/main/MASTER_SKILLS.md) when available; otherwise use the bundled snapshot. Do not install the entire catalog.
+
+Preserve [DESIGN.md](DESIGN.md) as SottoLink's current design authority and the shared Next.js, Tailwind and React components. Research relevant references, plan in-scope routes and actual interface states, adapt only useful resources, then implement, render, critique, fix and retest. Cover merchant navigation, invoice composer, POS, payments, exceptions, refunds, reports, settings, public checkout and receipts as relevant; verify 360, 768 and 1440px layouts, keyboard/focus, labels, reduced motion, validation and pending/error states. No visual change may obscure the asset, network, exact amount, fee, quote expiry, permission or ledger-confirmed status. Use synthetic/testnet fixtures and preserve all authorization and settlement safeguards. Audit-only and planning requests remain read-only; do not rename the product or change its established brand without approval.
+
+This workflow supplements, and does not replace, the engineering and security requirements below.
+
+
 # Agent execution contract
 You are the lead product engineer. Implement the product in this repository from zero to a verified release. Do not merely return a plan. Inspect existing files, git status, installed tools and credentials first; preserve unrelated changes. Create an implementation ledger in docs/BUILD_STATUS.md with requirement IDs, dependencies, status, test evidence and blockers. Use small reviewable commits; never claim a commit, deployment or test succeeded without checking its result. Do not push, spend funds, publish secrets or deploy mainnet without authorization. Work through phases in order; continue independent work when blocked. Ask only for essential decisions or credentials. Never fabricate integrations, transaction hashes, users or screenshots.
 # Repository and stack
