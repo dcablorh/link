@@ -20,3 +20,11 @@ Status values: planned / written / parses / tested / deployed.
 | SO-14 | Local settlement expansion | blocked | Requires verified partner; not started. |
 
 See `docs/HANDOFF.md` for the exact next steps and remaining work.
+
+## Latest verification
+
+- Web typecheck and production build passed after fixing the POS syntax and workspace import resolution. Next emitted webpack cache warnings.
+- All 53 existing domain, Stellar and database tests passed. The recursive test command still exits nonzero because web and worker have no Vitest suites.
+- Testnet RPC returned Protocol 30 and the expected testnet passphrase. See [compatibility](COMPATIBILITY.md) and [Stellar evidence](STELLAR_2026.md).
+- SO-03 and SO-05 depend on a Soroban wallet-signing flow and a finalized CAP-84 transfer. Classic payment URIs cannot send to a W address.
+- Local PGlite migration and demo seed passed. The production login API and authenticated dashboard returned HTTP 200. The loopback HTTP smoke request passed the issued session cookie explicitly because production cookies require a secure client connection.
