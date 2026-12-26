@@ -1,0 +1,98 @@
+"use client";
+
+import { useState, type FormEvent } from "react";
+import { Badge, Button, Card, Money, Notice, inputClass } from "@sottolink/ui";
+import { apiSend, parseAmountToMinor } from "@/lib/client";
+
+interface Product {
+  id: string;
+  name: string;
+  sku: string | null;
+  priceMinor: string;
+  active: boolean;
+}
+
+export function CatalogClient({ storeId, products: initialProducts }: { storeId: string; products: Product[] }) {
+  const [products, setProducts] = useState(initialProducts);
+  const [name, setName] = useState("");
+  const [price, setPrice] = useState("");
+  const [sku, setSku] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [archiveId, setArchiveId] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  async function create(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const priceMinor = parseAmountToMinor(price, 2);
+    if (priceMinor === null || !name.trim()) {
+      setError("Enter a product name and a price in GHS.");
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    try {
+      const { product } = await apiSend<{ product: Product }>("/api/catalog", "POST", {
+        storeId, name, priceMinor, sku: sku.trim() || undefined,
+      });
+      setProducts((items) => [...items, product].sort((a, b) => a.name.localeCompare(b.name)));
+      setName("");
+      setPrice("");
+      setSku("");
+    } catch (error) {
+      setError(error instanceof Error ? error.message : "Could not add this product.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function archive(id: string) {
+    setBusy(true);
+    setError(null);
+    try {
+      await apiSend(`/api/catalog/${id}`, "DELETE");
+      setProducts((items) => items.map((item) => item.id === id ? { ...item, active: false } : item));
+      setArchiveId(null);
+    } catch (error) {
+      setError(error instanceof Error ? error.message : "Could not archive this product.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="space-y-4">
+      {error ? <div role="alert"><Notice tone="danger">{error}</Notice></div> : null}
+      <Card className="p-4">
+        <form onSubmit={create} className="grid items-end gap-3 lg:grid-cols-[2fr_1fr_1fr_auto]">
+          <label className="text-sm font-medium">Product name<input className={inputClass} required maxLength={120} value={name} onChange={(e) => setName(e.target.value)} /></label>
+          <label className="text-sm font-medium">Price (GHS)<input className={inputClass} required inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)} /></label>
+          <label className="text-sm font-medium">SKU (optional)<input className={inputClass} maxLength={64} value={sku} onChange={(e) => setSku(e.target.value)} /></label>
+          <Button type="submit" disabled={busy}>Add product</Button>
+        </form>
+      </Card>
+      <Card className="overflow-hidden">
+        {products.length ? (
+          <ul className="divide-y divide-line">
+            {products.map((product) => (
+              <li key={product.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
+                <div>
+                  <p className="font-medium">{product.name}</p>
+                  <p className="text-sm text-muted"><Money amount={product.priceMinor} decimals={2} code="GHS" />{product.sku ? ` · ${product.sku}` : ""}</p>
+                </div>
+                {!product.active ? <Badge tone="neutral">Archived</Badge> : archiveId === product.id ? (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="text-sm">Remove from future POS sales?</p>
+                    <Button size="sm" variant="secondary" disabled={busy} onClick={() => archive(product.id)}>Confirm archive</Button>
+                    <Button size="sm" variant="secondary" disabled={busy} onClick={() => setArchiveId(null)}>Cancel</Button>
+                  </div>
+                ) : (
+                  <Button variant="secondary" disabled={busy} onClick={() => setArchiveId(product.id)}>Archive</Button>
+                )}
+              </li>
+            ))}
+          </ul>
+        ) : <p className="p-4 text-sm text-muted">Add a product to make it available at the point of sale.</p>}
+      </Card>
+    </div>
+  );
+}
