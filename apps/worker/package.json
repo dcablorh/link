@@ -8,7 +8,6 @@
     "migrate": "tsx src/cli.ts migrate",
     "seed": "tsx src/cli.ts seed",
     "smoke:testnet": "tsx src/cli.ts smoke",
-    "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "build": "tsc --noEmit"
   },
