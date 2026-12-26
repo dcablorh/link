@@ -147,7 +147,7 @@ test("redesigned controls honor reduced motion and mobile menu can close from ke
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Every sale deserves a clear trail." })).toBeVisible();
-  expect(await page.locator(".hero-field").evaluate(el => getComputedStyle(el, "::before").animationName)).toBe("none");
+  expect(await page.locator(".hero-field").evaluateAll(elements => elements.map(el => getComputedStyle(el, "::before").animationName))).toEqual(["none", "none"]);
   await signIn(page);
   const nav = page.getByRole("navigation", { name: "Primary mobile" });
   const more = nav.getByText("More", { exact: true });
@@ -175,4 +175,22 @@ test("invoice cancellation is reviewed and can be dismissed without a mutation",
   await page.getByRole("button", { name: "Keep invoice", exact: true }).click();
   await expect(page.getByText("Cancel this draft?", { exact: true })).not.toBeVisible();
   expect(cancelRequests).toBe(0);
+});
+
+test("public landing navigation, full section story and FAQ work on mobile", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 900 });
+  await page.goto("/");
+  const disclosure = page.locator("header details");
+  await disclosure.getByText("Menu", { exact: true }).click();
+  await disclosure.getByRole("link", { name: "For teams" }).click();
+  await expect(page).toHaveURL(/#teams$/);
+  await expect(disclosure.getByRole("link", { name: "For teams" })).not.toBeVisible();
+  await expect(page.getByRole("heading", { name: "The right tools for the right person." })).toBeVisible();
+  await disclosure.getByText("Menu", { exact: true }).click();
+  await disclosure.getByRole("link", { name: "FAQ" }).click();
+  await expect(page).toHaveURL(/#faq$/);
+  await page.getByText("What does SottoLink do?", { exact: true }).click();
+  await expect(page.getByText("It helps a merchant create an invoice, share a Stellar checkout, and match finalized transfers to the correct invoice.", { exact: false })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Resources footer navigation" }).getByRole("link", { name: "Merchant demo" })).toHaveAttribute("href", "/login");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });
