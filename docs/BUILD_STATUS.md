@@ -38,5 +38,5 @@ See `docs/HANDOFF.md` for the exact next steps and remaining work.
 ## Interface verification
 
 - The Bevel-inspired landing, login, merchant navigation and checkout use shared design tokens and separate task surfaces. DoItWell guided the work. The reference review and decisions are in [DESIGN.md](../DESIGN.md).
-- Eight Edge Playwright tests passed, including landing-to-report navigation at 360, 768 and 1440 pixels, catalog and scoped API key mutations, cashier restrictions, and checkout wallet feedback at phone and desktop sizes.
+- Eight Edge Playwright tests passed against the production build and standalone HTML, including landing-to-report navigation at 360, 768 and 1440 pixels, catalog and scoped API key mutations, cashier restrictions, and checkout wallet feedback at phone and desktop sizes.
 - The standalone HTML walkthrough opens all 16 screen states with networking disabled. Browser checks cover invoice creation, review, an illustrative payment, receipt and refund. The walkthrough has no wallet connection.
