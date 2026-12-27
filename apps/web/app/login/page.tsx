@@ -55,10 +55,10 @@ export default function LoginPage() {
             SottoLink
           </a>
           <h1 className="mt-3 text-[34px] font-semibold leading-none tracking-[-0.03em] sm:text-[40px]">Merchant sign in</h1>
-          <p className="mt-3 text-sm leading-6 text-muted">Choose your role to explore the Stellar Testnet demo.</p>
+          <p className="mt-3 text-sm leading-6 text-muted">Select your role to continue.</p>
         </header>
         <div className="sl-card mt-5 rounded-card border border-line bg-surface p-4">
-          <p className="mb-2 text-[13px] font-medium text-muted">Choose a workspace</p>
+          <p className="mb-2 text-[13px] font-medium text-muted">Role</p>
           <div className="space-y-2">
             {DEMO_USERS.map((u) => (
               <button
@@ -122,7 +122,7 @@ export default function LoginPage() {
         </form>
 
         <p className="mt-4 text-center text-[13px] text-muted">
-          Demo accounts use sample data and a seeded password. Do not reuse real credentials.
+          These accounts are shared. Use the provided credentials only.
         </p>
       </div>
     </main>

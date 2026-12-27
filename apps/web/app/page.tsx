@@ -31,10 +31,10 @@ const roles=[
 const faq=[
  ["What does SottoLink do?","It helps a merchant create an invoice, share a Stellar checkout, and match finalized transfers to the correct invoice. Payments that cannot be matched cleanly remain visible for review."],
  ["Do customers have to create a SottoLink account?","A customer can open a shared invoice checkout without signing into the merchant workspace. The wallet handles payment review and signing."],
- ["Can I price my invoices in Ghana cedis?","Yes. The demo prices invoices in GHS and displays a quoted Stellar asset amount. The current exchange rate is a disclosed reference fixture, not a live market feed, and GHS is not the settlement asset."],
+ ["Can I price my invoices in Ghana cedis?","Yes. Set your prices in GHS and your customer sees the equivalent amount in the settlement asset. The current exchange rate is a sample rate, not a live market feed, and GHS is not the settlement asset."],
  ["What if someone pays only part of an invoice, or pays the wrong amount?","The reconciliation engine tracks received and outstanding amounts. Exceptions and excess, late or incorrect-asset transfers are surfaced for review instead of being treated automatically as a fully paid invoice."],
  ["When is a receipt issued?","Only after a payment is verified against a finalized ledger record. Receipt pages include the invoice reference, asset, amount and transaction evidence."],
- ["Is this ready for real-money payments?","This is a Stellar Testnet demonstration. Mainnet payouts, production exchange-rate integration, payment-provider coverage and real-money deployment are not enabled or verified in this version."],
+ ["Is this ready for real-money payments?","No. Payments use test funds only. Do not send real money."],
 ];
 
 
@@ -46,11 +46,10 @@ export default async function HomePage() {
    <section className="hero-field sky">
     <div className="sky-art" aria-hidden="true"/>
     <div className="sl-wrap sky-copy">
-     <a className="network" href="#testnet-evidence"><i/> Stellar Testnet <span>•</span> Demo workspace <BrandIcon name="arrow"/></a>
      <h1>Every payment<br/> <em>finds its invoice.</em></h1>
      <p>Price a sale in Ghana cedis, share one checkout link and see which Stellar transfer paid the bill.</p>
      <div className="sky-actions">
-      <LinkButton href="/login" className="sl-landing-button">Open merchant demo <BrandIcon name="arrow"/></LinkButton>
+      <LinkButton href="/login" className="sl-landing-button">Open workspace <BrandIcon name="arrow"/></LinkButton>
       <a href="#merchant-workflow">How it works <span aria-hidden="true">↓</span></a>
      </div>
     </div>
@@ -98,10 +97,10 @@ export default async function HomePage() {
     <div className="sl-team-list">{roles.map((role,i)=><article key={role.role} className="sl-role"><div className="sl-role-badge"><span>{role.initial}</span><small>0{i+1}</small></div><div><p className="sl-role-label">{role.role}</p><h3>{role.label}</h3><p>{role.body}</p></div><ul>{role.tasks.map(t=><li key={t}><BrandIcon name="check"/>{t}</li>)}</ul></article>)}</div>
    </section>
 
-   <section id="testnet-evidence" className="sl-ledger-evidence">
+   <section id="ledger-evidence" className="sl-ledger-evidence">
     <div className="sl-wrap sl-editorial-section sl-evidence-grid">
-     <div><div className="sl-section-label"><span>Ledger evidence</span><span>Check the source.</span></div><h2>A receipt you can <em>verify.</em></h2><p className="sl-large-copy">A SottoLink receipt points to the network, amount, asset, reference and transaction hash. In the checkout demonstration, SottoLink matched a finalized XLM transfer and generated a receipt.</p><p className="sl-body-copy">The quote source is disclosed, so merchants and customers can distinguish the local estimate from the settled asset.</p></div>
-     <article className="sl-evidence-receipt"><div className="sl-evidence-stamp"><BrandMark/><span>Verified transaction example</span></div><p className="sl-evidence-amount">0.0000001 <small>XLM</small></p><dl><div><dt>Network</dt><dd>Stellar Testnet</dd></div><div><dt>Ledger</dt><dd>6,454,976</dd></div><div className="sl-evidence-hash"><dt>Transaction hash</dt><dd>{TESTNET_TX}</dd></div></dl><a href={`https://stellar.expert/explorer/testnet/tx/${TESTNET_TX}`} target="_blank" rel="noopener noreferrer" className="sl-inline-link">Verify on Stellar Expert <BrandIcon name="arrow"/></a></article>
+     <div><div className="sl-section-label"><span>Ledger evidence</span><span>Check the source.</span></div><h2>A receipt you can <em>verify.</em></h2><p className="sl-large-copy">A SottoLink receipt points to the network, amount, asset, reference and transaction hash. Follow the transaction link to check the transfer against the ledger.</p><p className="sl-body-copy">The quote source is disclosed, so merchants and customers can distinguish the local estimate from the settled asset.</p></div>
+     <article className="sl-evidence-receipt"><div className="sl-evidence-stamp"><BrandMark/><span>Test transaction</span></div><p className="sl-evidence-amount">0.0000001 <small>XLM</small></p><dl><div><dt>Ledger</dt><dd>6,454,976</dd></div><div className="sl-evidence-hash"><dt>Transaction hash</dt><dd>{TESTNET_TX}</dd></div></dl><a href={`https://stellar.expert/explorer/testnet/tx/${TESTNET_TX}`} target="_blank" rel="noopener noreferrer" className="sl-inline-link">Verify on Stellar Expert <BrandIcon name="arrow"/></a></article>
     </div>
    </section>
 
@@ -112,7 +111,7 @@ export default async function HomePage() {
 
    <section className="hero-field marketing-cta sl-landing-cta">
      <div className="sl-cta-orbits" aria-hidden="true"><i/><i/><i/></div>
-     <div className="sl-wrap sl-cta-inner"><BrandMark className="h-14 w-14"/><p className="sl-kicker"><span className="sl-kicker-line"/> See it in action</p><h2>Make your next invoice<br/><em>easier to follow.</em></h2><p>Try the merchant experience using the owner, cashier or accountant demo. No real funds are needed.</p><LinkButton href="/login" className="sl-landing-button">Open merchant demo <BrandIcon name="arrow"/></LinkButton></div>
+     <div className="sl-wrap sl-cta-inner"><BrandMark className="h-14 w-14"/><p className="sl-kicker"><span className="sl-kicker-line"/> See it in action</p><h2>Make your next invoice<br/><em>easier to follow.</em></h2><p>Sign in to create an invoice, share a checkout link or review a payment.</p><LinkButton href="/login" className="sl-landing-button">Open workspace <BrandIcon name="arrow"/></LinkButton></div>
    </section>
   </main>
   <footer className="sl-dark sl-landing-footer">
@@ -120,9 +119,9 @@ export default async function HomePage() {
     <div className="sl-footer-links">
      <div><a href="/" className="sl-footer-brand"><BrandMark className="h-12 w-12"/> SottoLink</a><p>The merchant invoice and payment workspace built to keep the sale, its transfer and its receipt together.</p></div>
      <nav aria-label="Product footer navigation"><h3>Explore</h3><ul>{[["#product","What SottoLink solves"],["#merchant-workflow","How it works"],["#teams","For your team"],["#faq","Questions and answers"]].map(([href,label])=><li key={href}><a href={href}>{label}</a></li>)}</ul></nav>
-     <nav aria-label="Resources footer navigation"><h3>Resources</h3><ul><li><a href="#testnet-evidence">Ledger evidence</a></li><li><a href="/login">Merchant demo</a></li><li><a href="https://github.com/dcablorh/link" target="_blank" rel="noopener noreferrer">Project repository <BrandIcon name="arrow"/></a></li></ul></nav>
+     <nav aria-label="Resources footer navigation"><h3>Resources</h3><ul><li><a href="#ledger-evidence">Ledger evidence</a></li><li><a href="/login">Merchant sign in</a></li><li><a href="https://github.com/dcablorh/link" target="_blank" rel="noopener noreferrer">Project repository <BrandIcon name="arrow"/></a></li></ul></nav>
     </div>
-    <div className="sl-footer-disclaim"><span>GHS is the display currency; settlement uses the configured Stellar asset.</span><span>Explore the demo without real funds.</span></div>
+    <div className="sl-footer-disclaim"><span>GHS is the display currency; settlement uses the configured Stellar asset.</span><span>No real funds are transferred.</span></div>
     <div className="sl-footer-word" aria-hidden="true">Sotto<em>Link.</em></div>
    </div>
   </footer>

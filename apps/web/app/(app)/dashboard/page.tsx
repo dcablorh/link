@@ -42,7 +42,7 @@ export default async function DashboardPage() {
     <div>
       <PageHeader
         featured eyebrow="Your merchant workspace" title={`Good day, ${session.name.split(" ")[0]}`}
-        subtitle="Settled sales reflect verified transfers on Stellar Testnet."
+        subtitle="See your latest invoices and verified payments."
         actions={
           <>
             {can(actor, "invoice:create") ? <LinkButton href="/invoices/new" variant="primary">
@@ -195,12 +195,8 @@ export default async function DashboardPage() {
           </Card>
 
           <Card className="p-5">
-            <h2 className="text-base font-semibold">Network</h2>
+            <h2 className="text-base font-semibold">Settlement details</h2>
             <dl className="mt-3 space-y-2 text-sm">
-              <div className="flex justify-between gap-2">
-                <dt className="text-muted">Environment</dt>
-                <dd className="font-medium">Stellar Testnet</dd>
-              </div>
               <div className="flex justify-between gap-2">
                 <dt className="text-muted">Settlement asset</dt>
                 <dd className="font-medium">{assetCode}</dd>
@@ -208,7 +204,7 @@ export default async function DashboardPage() {
               <div className="flex justify-between gap-2">
                 <dt className="text-muted">Rate source</dt>
                 <dd className="max-w-[60%] truncate text-right text-[13px]" title={invoices[0] ? undefined : undefined}>
-                  Disclosed fixture
+                  Sample rate
                 </dd>
               </div>
             </dl>
