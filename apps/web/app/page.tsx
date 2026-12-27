@@ -4,8 +4,8 @@ import { BrandMark, BrandIcon } from "@/components/BrandIcon";
 import { PublicNav } from "@/components/PublicNav";
 import { getSession } from "@/lib/auth";
 import { LandingTrace } from "@/components/LandingTrace";
-import { LandingOrbits } from "@/components/LandingOrbits";
-import "./landing-fonts.css";
+
+
 import "./landing.css";
 
 const TESTNET_TX = "eedb727dedc0971b04190df1f5e9ca3e1b9705649d20b1e9e33183a6fb58e91f";
@@ -25,7 +25,7 @@ const workflow=[
 ];
 const roles=[
  {initial:"A",role:"Business owner",label:"Keep the whole store in view",body:"Manage invoices, payments, catalog and operational settings. Review exceptions and approve refunds against verified payments.",tasks:["See the store’s settlement overview","Approve or reject refund requests","Manage scoped API keys"]},
- {initial:"K",role:"Cashier",label:"Spend less time on the counter",body:"Build a cart from the catalog, enter amounts, open a customer checkout and manage a shift without navigating the owner’s controls.",tasks:["Start and close a shift","Prepare a checkout from the cart","See invoice and payment status"]},
+ {initial:"K",role:"Cashier",label:"Move the line along",body:"Build a cart from the catalog, enter amounts, open a customer checkout and manage a shift without navigating the owner’s controls.",tasks:["Start and close a shift","Prepare a checkout from the cart","See invoice and payment status"]},
  {initial:"A",role:"Accountant",label:"Give every payment a paper trail",body:"Review incoming payments and exceptions, trace transaction references, and download settlement reports without creating invoices.",tasks:["Review the reconciliation queue","Read invoices and verified payments","Export the daily report"]},
 ];
 const faq=[
@@ -43,51 +43,34 @@ export default async function HomePage() {
  return <div className="sl-landing">
   <PublicNav/>
   <main>
-   <section className="hero-field sl-hero">
-    <LandingOrbits className="sl-orbits"/>
-    <div className="sl-hero-grid sl-wrap">
-     <div className="sl-hero-copy">
-      <p className="sl-kicker sl-kicker-light"><span className="sl-kicker-line"/> Invoice / Checkout / Reconciliation</p>
-      <h1>Every sale<br className="sl-desktop-break"/> deserves a <em>clear trail.</em></h1>
-      <p className="sl-hero-lead">A payment shouldn’t become a puzzle. Send an invoice, accept a Stellar transfer, and follow the sale all the way to a verified ledger record.</p>
-      <div className="sl-hero-actions">
-       <LinkButton href="/login" className="sl-landing-button">Open merchant demo <BrandIcon name="arrow"/></LinkButton>
-       <a className="sl-secondary-link" href="#merchant-workflow">See how it works <span aria-hidden="true">↓</span></a>
-      </div>
-      <dl className="sl-hero-facts">
-       <div><dt>GHS</dt><dd>Invoice pricing</dd></div>
-       <div><dt>Stellar</dt><dd>Payment network</dd></div>
-       <div><dt>One reference</dt><dd>Invoice to receipt</dd></div>
-      </dl>
+   <section className="hero-field sky">
+    <div className="sky-art" aria-hidden="true"/>
+    <div className="sl-wrap sky-copy">
+     <a className="network" href="#testnet-evidence"><i/> Stellar Testnet <span>•</span> Demo workspace <BrandIcon name="arrow"/></a>
+     <h1>Every payment<br/> <em>finds its invoice.</em></h1>
+     <p>Price a sale in Ghana cedis, share one checkout link and see which Stellar transfer paid the bill.</p>
+     <div className="sky-actions">
+      <LinkButton href="/login" className="sl-landing-button">Open merchant demo <BrandIcon name="arrow"/></LinkButton>
+      <a href="#merchant-workflow">How it works <span aria-hidden="true">↓</span></a>
      </div>
-     <LandingTrace/>
     </div>
-    <div className="sl-hero-bottom sl-wrap"><span>FROM THE COUNTER TO THE LEDGER</span><span>01 — 04</span></div>
+    <a className="match-note" href="#product">
+     <span><BrandIcon name="check"/></span><span><small>Example · Invoice #42</small><strong>Payment matched</strong></span><BrandIcon name="arrow"/>
+    </a>
    </section>
-
-   <section className="sl-wrap sl-editorial-section sl-problem" id="product">
-     <div className="sl-section-label"><span>01 / The problem</span><span>Make the match.</span></div>
-     <div className="sl-problem-grid">
-       <div>
-        <h2>Getting paid shouldn’t mean <em>guessing who paid.</em></h2>
-        <p className="sl-large-copy">Two customers send the same amount. A missing memo leaves you sorting through wallet activity, chats and spreadsheets.</p>
-        <p className="sl-body-copy">SottoLink gives each invoice its own payment reference, so a transfer can be traced back to the sale. Full, partial and unmatched payments stay distinct, even when they arrive at the same time.</p>
-       </div>
-       <div className="sl-match-plate">
-        <div className="sl-plate-head"><span>RECONCILIATION VIEW</span><span>ILLUSTRATIVE</span></div>
-        <div className="sl-match-title">One record.<br/><em>Every outcome.</em></div>
-        <div className="sl-match-list">
-         {[["#42","Market tote","Matched","check"],["#43","Woven scarf","Partially paid","payments"],["#44","Shoe order","Needs review","exceptions"]].map(([id,item,status,icon])=><div key={id} className="sl-match-row"><span className="sl-match-icon"><BrandIcon name={icon!}/></span><span><small>INVOICE {id}</small><strong>{item}</strong></span><span className={"sl-match-status sl-match-"+icon}>{status}</span></div>)}
-        </div>
-        <p className="sl-plate-note">Sample records show three different outcomes. Actual statuses depend on verified ledger evidence.</p>
-       </div>
-     </div>
+   <section className="sl-wrap demo-flow" id="product">
+    <div><p className="overline">Try the payment flow</p>
+     <h2>One sale.<br/><em>One reference.</em></h2>
+     <p className="sl-large-copy">Two customers pay the same amount. How do you tell their orders apart?</p>
+     <p className="sl-body-copy">Each invoice gets its own Stellar address. Follow this sample order from an Accra store to see how the payment gets matched, even without a memo.</p>
+    </div>
+    <LandingTrace/>
    </section>
 
    <section id="merchant-workflow" aria-labelledby="flow-title" className="sl-workflow">
      <div className="sl-wrap sl-editorial-section">
-      <div className="sl-section-label"><span>02 / The workflow</span><span>Follow the reference.</span></div>
-      <div className="sl-section-intro"><h2 id="flow-title">Four steps.<br/><em>One connected record.</em></h2><p>The checkout and merchant workspace share an invoice reference from the moment you issue a request.</p></div>
+      <div className="sl-section-label"><span>How it works</span><span>Follow the reference.</span></div>
+      <div className="sl-section-intro"><h2 id="flow-title">From the counter<br/><em>to the ledger.</em></h2><p>A wallet signature starts a transfer. Only a finalized ledger record confirms the payment.</p></div>
       <div className="sl-process-line">
        {workflow.map(step=><article key={step.n} className="sl-process-step"><div className="sl-step-top"><span>{step.n}</span><BrandIcon name={step.icon}/></div><h3>{step.title}</h3><p>{step.body}</p></article>)}
       </div>
@@ -95,26 +78,29 @@ export default async function HomePage() {
      </div>
    </section>
 
-   <section className="sl-capabilities">
+   <section className="sl-capabilities tools">
      <div className="sl-wrap sl-editorial-section">
-      <div className="sl-section-label"><span>03 / Merchant tools</span><span>Built around the sale.</span></div>
-      <div className="sl-section-intro"><h2>Everything around the sale,<br/><em>in one workspace.</em></h2><p>Start with an invoice or the POS. Then follow the money through the ledger, exceptions, refunds and your daily report.</p></div>
-      <div className="sl-capability-list">
-       {features.map((f,i)=><article key={f.title}><span className="sl-cap-index">0{i+1}</span><span className="sl-cap-icon"><BrandIcon name={f.icon}/></span><h3>{f.title}</h3><p>{f.description}</p></article>)}
+      <div className="sl-section-label"><span>Workspace</span><span>Built around the sale.</span></div>
+      <div className="sl-section-intro"><h2>Your store’s<br/><em>daily tools.</em></h2><p>Start with an invoice or the POS. Then follow the money through the ledger, exceptions, refunds and your daily report.</p></div>
+      <div className="tool-browser">
+       {features.map((f,i)=><details key={f.title} name="tool" open={i===0}>
+        <summary><BrandIcon name={f.icon}/>{f.title}<span>+</span></summary>
+        <p>{f.description}</p>
+       </details>)}
       </div>
       <a href="/login" className="sl-inline-link">Explore the merchant workspace <BrandIcon name="arrow"/></a>
      </div>
    </section>
 
    <section id="teams" className="sl-wrap sl-editorial-section sl-team">
-    <div className="sl-section-label"><span>04 / Your team</span><span>Different jobs, shared records.</span></div>
+    <div className="sl-section-label"><span>Team access</span><span>Different jobs, shared records.</span></div>
     <div className="sl-section-intro"><h2>The right tools<br/><em>for the right person.</em></h2><p>Owners, cashiers and accountants work from the same store records, with permissions suited to their responsibilities.</p></div>
     <div className="sl-team-list">{roles.map((role,i)=><article key={role.role} className="sl-role"><div className="sl-role-badge"><span>{role.initial}</span><small>0{i+1}</small></div><div><p className="sl-role-label">{role.role}</p><h3>{role.label}</h3><p>{role.body}</p></div><ul>{role.tasks.map(t=><li key={t}><BrandIcon name="check"/>{t}</li>)}</ul></article>)}</div>
    </section>
 
    <section id="testnet-evidence" className="sl-ledger-evidence">
     <div className="sl-wrap sl-editorial-section sl-evidence-grid">
-     <div><div className="sl-section-label"><span>Ledger evidence</span><span>Check the source.</span></div><h2>You can trace the payment, <em>not just trust a green tick.</em></h2><p className="sl-large-copy">A SottoLink receipt points to the network, amount, asset, reference and transaction hash. In the checkout demonstration, SottoLink matched a finalized XLM transfer and generated a receipt.</p><p className="sl-body-copy">The quote source is disclosed, so merchants and customers can distinguish the local estimate from the settled asset.</p></div>
+     <div><div className="sl-section-label"><span>Ledger evidence</span><span>Check the source.</span></div><h2>A receipt you can <em>verify.</em></h2><p className="sl-large-copy">A SottoLink receipt points to the network, amount, asset, reference and transaction hash. In the checkout demonstration, SottoLink matched a finalized XLM transfer and generated a receipt.</p><p className="sl-body-copy">The quote source is disclosed, so merchants and customers can distinguish the local estimate from the settled asset.</p></div>
      <article className="sl-evidence-receipt"><div className="sl-evidence-stamp"><BrandMark/><span>Verified transaction example</span></div><p className="sl-evidence-amount">0.0000001 <small>XLM</small></p><dl><div><dt>Network</dt><dd>Stellar Testnet</dd></div><div><dt>Ledger</dt><dd>6,454,976</dd></div><div className="sl-evidence-hash"><dt>Transaction hash</dt><dd>{TESTNET_TX}</dd></div></dl><a href={`https://stellar.expert/explorer/testnet/tx/${TESTNET_TX}`} target="_blank" rel="noopener noreferrer" className="sl-inline-link">Verify on Stellar Expert <BrandIcon name="arrow"/></a></article>
     </div>
    </section>

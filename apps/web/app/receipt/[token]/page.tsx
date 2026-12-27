@@ -23,7 +23,7 @@ export default async function ReceiptPage({ params }: { params: Promise<{ token:
     const explorer = `https://stellar.expert/explorer/${receipt.network}/tx/${receipt.txHash}`;
 
     return (
-      <main className="flex min-h-screen items-start justify-center px-4 py-10">
+      <main className="customer-view flex min-h-screen items-start justify-center px-4 py-10">
         <div className="w-full max-w-lg">
           <div className="hero-field mb-5 rounded-[28px] border border-white p-6 text-center shadow-[var(--shadow-preview)]">
             <BrandMark className="mx-auto mb-3 h-12 w-12"/><span className="inline-flex items-center gap-1.5 rounded-full border border-ok/25 bg-ok/10 px-3 py-1 text-[12px] font-medium text-ok">
@@ -81,7 +81,7 @@ export default async function ReceiptPage({ params }: { params: Promise<{ token:
     );
   } catch (err) {
     return (
-      <main className="flex min-h-screen items-center justify-center px-4">
+      <main className="customer-view flex min-h-screen items-center justify-center px-4">
         <div className="max-w-md rounded-card border border-line bg-surface p-6 text-center">
           <h1 className="text-xl font-semibold">Receipt not found</h1>
           <p className="mt-2 text-sm text-muted">

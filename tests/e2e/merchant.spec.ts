@@ -12,7 +12,7 @@ for (const width of [360, 768, 1440]) {
   test(`landing and merchant navigation at ${width}px`, async ({ page }, info) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/");
-    await expect(page.getByRole("heading", { name: "Every sale deserves a clear trail." })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Every payment finds its invoice." })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     if (process.env.SOTTOLINK_E2E_SCREENSHOTS) {
       await page.screenshot({ path: info.outputPath("landing.png"), fullPage: true });
@@ -148,7 +148,7 @@ test("redesigned controls honor reduced motion and mobile menu can close from ke
   await page.setViewportSize({ width: 360, height: 900 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "Every sale deserves a clear trail." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Every payment finds its invoice." })).toBeVisible();
   expect(await page.locator(".hero-field").evaluateAll(elements => elements.map(el => getComputedStyle(el, "::before").animationName))).toEqual(["none", "none"]);
   await signIn(page);
   const nav = page.getByRole("navigation", { name: "Primary mobile" });
@@ -199,8 +199,8 @@ test("public landing navigation, full section story and FAQ work on mobile", asy
 
 test("tonal gradients and editorial network disclosure remain consistent", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "Every sale deserves a clear trail." })).toBeVisible();
-  await expect(page.locator("main > section").first().getByText("Stellar Testnet", { exact: true })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Every payment finds its invoice." })).toBeVisible();
+  await expect(page.locator(".network")).toContainText("Stellar Testnet");
   const hero = page.locator("main > section").first();
   expect(await hero.evaluate(element => getComputedStyle(element).backgroundImage)).toContain("gradient");
   for (const selector of [".hero-stage", ".marketing-cta", "footer.sl-dark"]) {
@@ -287,7 +287,7 @@ test("mobile navigation hides on downward scroll, remains discoverable and respe
 test("editorial landing uses local type, animated artwork, interactive trace and compact navigation", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "Every sale deserves a clear trail." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Every payment finds its invoice." })).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
   const fonts = await page.evaluate(() => [...document.fonts].filter(font => font.status === "loaded").map(font => font.family));
   expect(fonts).toContain("Sotto Grotesk");
@@ -304,11 +304,13 @@ test("editorial landing uses local type, animated artwork, interactive trace and
   await expect(trace).toHaveAttribute("data-scene", "ledger");
   await expect(trace.getByText("Reference matched")).toBeVisible();
   await expect(trace.getByText(/Demo only; no real funds/)).toBeVisible();
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect(page.locator(".sl-public-nav")).toHaveAttribute("data-compact", "false");
   await page.evaluate(() => window.scrollTo(0, 360));
   await expect(page.locator(".sl-public-nav")).toHaveAttribute("data-compact", "true");
   await page.evaluate(() => window.scrollTo(0, 0));
   await expect(page.locator(".sl-public-nav")).toHaveAttribute("data-compact", "false");
-  const artwork = page.locator(".sl-orbit-pulse").first();
+  const artwork = page.locator(".sky-art").first();
   expect(await artwork.evaluate(element => getComputedStyle(element).animationName)).not.toBe("none");
   await page.emulateMedia({ reducedMotion: "reduce" });
   expect(await artwork.evaluate(element => getComputedStyle(element).animationName)).toBe("none");

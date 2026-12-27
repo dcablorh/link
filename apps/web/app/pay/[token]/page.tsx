@@ -45,7 +45,7 @@ export default async function PayPage({ params }: { params: Promise<{ token: str
         : `${invoice.asset.code} · issuer ${invoice.asset.issuer ?? "unknown"}`;
 
     return (
-      <main className="min-h-screen px-4 py-8">
+      <main className="customer-view min-h-screen px-4 py-8">
         <CheckoutClient
           token={token}
           initialInvoice={invoiceView(invoice)}
@@ -65,7 +65,7 @@ export default async function PayPage({ params }: { params: Promise<{ token: str
   } catch (err) {
     const notFound = err instanceof DomainError;
     return (
-      <main className="flex min-h-screen items-center justify-center px-4">
+      <main className="customer-view flex min-h-screen items-center justify-center px-4">
         <div className="max-w-md rounded-card border border-line bg-surface p-6 text-center">
           <h1 className="text-xl font-semibold">{notFound ? "Invoice not found" : "Checkout is unavailable"}</h1>
           <p className="mt-2 text-sm text-muted">

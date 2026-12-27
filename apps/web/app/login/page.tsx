@@ -46,7 +46,8 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="hero-field flex min-h-screen flex-col items-center justify-center px-4 py-10">
+    <main className="signin">
+      <aside aria-hidden="true"><span>One sale.<br/><em>One reference.</em></span></aside>
       <div className="sl-page w-full max-w-md">
         <header className="mb-5 rounded-[28px] border border-white bg-surface/75 px-6 py-7 shadow-[var(--shadow-preview)] backdrop-blur-sm sm:px-8">
           <a href="/" className="mb-5 inline-flex min-h-11 items-center gap-2 font-semibold">
@@ -54,8 +55,29 @@ export default function LoginPage() {
             SottoLink
           </a>
           <h1 className="mt-3 text-[34px] font-semibold leading-none tracking-[-0.03em] sm:text-[40px]">Merchant sign in</h1>
-          <p className="mt-3 text-sm leading-6 text-muted">Start with your demo role. Your workspace keeps invoices, payments, and records together.</p>
+          <p className="mt-3 text-sm leading-6 text-muted">Choose your role to explore the Stellar Testnet demo.</p>
         </header>
+        <div className="sl-card mt-5 rounded-card border border-line bg-surface p-4">
+          <p className="mb-2 text-[13px] font-medium text-muted">Choose a workspace</p>
+          <div className="space-y-2">
+            {DEMO_USERS.map((u) => (
+              <button
+                key={u.email}
+                type="button"
+                disabled={!ready || pending}
+                aria-pressed={email === u.email}
+                onClick={() => {
+                  setEmail(u.email);
+                  setPassword("sottolink-demo");
+                }}
+                className={`min-h-12 w-full rounded-ctl border px-3 py-2 text-left text-sm transition-colors focus-visible:ring-2 focus-visible:ring-accent ${email === u.email ? "border-accent bg-cloud" : "border-line hover:bg-cloud"}`}
+              >
+                <span className="flex items-center justify-between gap-2 font-medium">{u.label}{email === u.email && <span aria-hidden="true" className="text-xs font-semibold text-accent">Selected</span>}</span>
+                <span className="block text-[13px] text-muted">{u.note}</span>
+              </button>
+            ))}
+          </div>
+        </div>
         <form method="post" onSubmit={submit} className="sl-card rounded-card border border-line bg-surface p-6" aria-label="Sign in">
           <div className="mb-4">
             <label htmlFor="email" className="mb-1 block text-[13px] font-medium">
@@ -99,27 +121,6 @@ export default function LoginPage() {
           </button>
         </form>
 
-        <div className="sl-card mt-5 rounded-card border border-line bg-surface p-4">
-          <p className="mb-2 text-[13px] font-medium text-muted">Explore a demo role</p>
-          <div className="space-y-2">
-            {DEMO_USERS.map((u) => (
-              <button
-                key={u.email}
-                type="button"
-                disabled={!ready || pending}
-                aria-pressed={email === u.email}
-                onClick={() => {
-                  setEmail(u.email);
-                  setPassword("sottolink-demo");
-                }}
-                className={`min-h-12 w-full rounded-ctl border px-3 py-2 text-left text-sm transition-colors focus-visible:ring-2 focus-visible:ring-accent ${email === u.email ? "border-accent bg-cloud" : "border-line hover:bg-cloud"}`}
-              >
-                <span className="flex items-center justify-between gap-2 font-medium">{u.label}{email === u.email && <span aria-hidden="true" className="text-xs font-semibold text-accent">Selected</span>}</span>
-                <span className="block text-[13px] text-muted">{u.note}</span>
-              </button>
-            ))}
-          </div>
-        </div>
         <p className="mt-4 text-center text-[13px] text-muted">
           Demo accounts use sample data and a seeded password. Do not reuse real credentials.
         </p>

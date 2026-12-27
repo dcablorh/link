@@ -19,7 +19,7 @@ export default async function PosPage() {
 
   return (
     <div>
-      <PageHeader eyebrow="Sales / Cashier" featured title="Point of sale" />
+      <PageHeader eyebrow="Sales / Cashier" title="Point of sale" />
       <PosClient
         products={products.map((product) => ({ ...product, priceMinor: product.priceMinor.toString() }))}
         shift={shift && totals ? {
