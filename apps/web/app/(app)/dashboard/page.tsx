@@ -29,6 +29,7 @@ export default async function DashboardPage() {
   const refunds = await listRefunds(db, actor).catch(() => []);
   const pendingRefunds = refunds.filter((r) => r.status === "pending_approval" || r.status === "approved");
   const openInvoices = await listInvoices(db, actor, { limit: 200 });
+  const drafts = openInvoices.filter(i => i.status === "draft");
   const outstanding = openInvoices.filter((i) => ["open", "partially_paid", "expired"].includes(i.status));
   const outstandingLocal = outstanding.reduce((sum, i) => sum + (i.totalMinor - (i.expectedAssetMinor ? (i.totalMinor * i.receivedMinor) / (i.expectedAssetMinor || 1n) : 0n)), 0n);
   const shift = session.role === "cashier" ? await getOpenShift(db, actor) : null;
@@ -41,7 +42,7 @@ export default async function DashboardPage() {
     <div>
       <PageHeader
         featured eyebrow="Your merchant workspace" title={`Good day, ${session.name.split(" ")[0]}`}
-        subtitle="Your store at a glance. Settled amounts come from finalized ledger events."
+        subtitle="Settled sales reflect verified transfers on Stellar Testnet."
         actions={
           <>
             {can(actor, "invoice:create") ? <LinkButton href="/invoices/new" variant="primary">
@@ -89,7 +90,7 @@ export default async function DashboardPage() {
         <Stat
           label="Open exceptions"
           value={String(openExceptions.length)}
-          hint={openExceptions.length === 0 ? "All payments matched" : "Payments held, not credited"}
+          hint={openExceptions.length === 0 ? "Nothing to review" : "Payments held, not credited"}
         />
       </div>
 
@@ -159,6 +160,12 @@ export default async function DashboardPage() {
         </Card>
 
         <div className="space-y-6">
+          {drafts.length > 0 && can(actor, "invoice:create") && (
+            <Link href="/invoices?status=draft" className="draft-link">
+              <span><strong>Continue invoicing</strong><small>{drafts.length} saved {drafts.length === 1 ? "draft" : "drafts"} in your latest {openInvoices.length} {openInvoices.length === 1 ? "invoice" : "invoices"}</small></span>
+              <span aria-hidden="true">→</span>
+            </Link>
+          )}
           <Card>
             <div className="flex items-center justify-between border-b border-line px-5 py-4">
               <h2 className="text-base font-semibold">Latest payments</h2>

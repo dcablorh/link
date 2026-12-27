@@ -54,6 +54,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
             </div>
           </div>
           <div className="flex shrink-0 items-center gap-2">
+            <span className="network-pill">Demo · Stellar Testnet</span>
             <LogoutButton />
           </div>
         </header>

@@ -225,7 +225,8 @@ export function PosClient({
       {notice ? <Notice tone="success">{notice}</Notice> : null}
 
       <div className="grid gap-4 lg:grid-cols-3">
-        <Card className="p-4 lg:col-span-2">
+        <div className="min-w-0 space-y-4 lg:col-span-2">
+        <Card className="p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-base font-semibold">Shift</h2>
             {shift ? (
@@ -260,6 +261,37 @@ export function PosClient({
           )}
         </Card>
 
+        <Card className="p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-base font-semibold">Products</h2>
+            <input
+              aria-label="Search products"
+              className={inputClass + " sm:w-56"}
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search products…"
+            />
+          </div>
+          {filtered.length === 0 ? (
+            <p className="mt-3 text-sm text-muted">No products match. You can still take a custom amount.</p>
+          ) : (
+            <div className="mt-3 grid gap-2 sm:grid-cols-2">
+              {filtered.map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => addProduct(p)}
+                  className="product-tile sl-control flex min-h-[64px] items-center justify-between gap-3 rounded-[16px] border border-line bg-surface px-3 text-left hover:border-accent/40 focus-visible:ring-2 focus-visible:ring-accent"
+                >
+                  <span className="flex min-w-0 items-center gap-2 text-sm font-medium"><span aria-hidden="true" className="grid h-8 w-8 shrink-0 place-items-center rounded-[10px] bg-cloud text-accent"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M4 8l8-4 8 4v8l-8 4-8-4V8Z M4 8l8 4 8-4M12 12v8"/></svg></span>{p.name}</span>
+                  <Money amount={p.priceMinor} decimals={2} code="GHS" />
+                </button>
+              ))}
+            </div>
+          )}
+        </Card>
+
+        </div>
         <Card className="p-4">
           <h2 className="text-base font-semibold">Quick amount</h2>
           <p className="mt-1 text-[13px] text-muted">Enter a custom GHS amount or use the keypad.</p>
@@ -338,37 +370,7 @@ export function PosClient({
         </Card>
       ) : null}
 
-      <div className="grid gap-4 lg:grid-cols-3">
-        <Card className="p-4 lg:col-span-2">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-base font-semibold">Products</h2>
-            <input
-              aria-label="Search products"
-              className={inputClass + " sm:w-56"}
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search products…"
-            />
-          </div>
-          {filtered.length === 0 ? (
-            <p className="mt-3 text-sm text-muted">No products match. You can still take a custom amount.</p>
-          ) : (
-            <div className="mt-3 grid gap-2 sm:grid-cols-2">
-              {filtered.map((p) => (
-                <button
-                  key={p.id}
-                  type="button"
-                  onClick={() => addProduct(p)}
-                  className="sl-control flex min-h-[64px] items-center justify-between gap-3 rounded-[16px] border border-line bg-surface px-3 text-left hover:border-accent/40 focus-visible:ring-2 focus-visible:ring-accent"
-                >
-                  <span className="flex min-w-0 items-center gap-2 text-sm font-medium"><span aria-hidden="true" className="grid h-8 w-8 shrink-0 place-items-center rounded-[10px] bg-cloud text-accent"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M4 8l8-4 8 4v8l-8 4-8-4V8Z M4 8l8 4 8-4M12 12v8"/></svg></span>{p.name}</span>
-                  <Money amount={p.priceMinor} decimals={2} code="GHS" />
-                </button>
-              ))}
-            </div>
-          )}
-        </Card>
-
+      <div className="pos-cart">
         <Card className="flex flex-col p-4" tone="cloud">
           <h2 className="text-base font-semibold">Cart</h2>
           {cart.length === 0 ? (
