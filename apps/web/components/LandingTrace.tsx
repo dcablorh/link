@@ -53,7 +53,7 @@ export function LandingTrace() {
       </div>
       <figcaption className="sl-trace-caption" aria-live="polite">
         <p>{scene.detail}</p>
-        <span>{scene.caption} Demo only; no real funds.</span>
+        <span>{scene.caption} No funds are transferred.</span>
       </figcaption>
     </figure>
   );

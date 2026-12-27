@@ -166,7 +166,6 @@ body {font-family:"Sotto Grotesk",Arial,sans-serif}
 .sl-metric-emphasis :is(.text-ink,.text-muted){color:white}
 .sl-card-cloud>p.tabular-nums{font-size:clamp(22px,2.2vw,34px);letter-spacing:-.045em}
 .sl-card-cloud>p:first-child{font-weight:bold}
-.network-pill{background:#e1f8f4;color:#05584e;padding:6px 12px;font-size:12px;font-weight:bold;border-radius:24px}
 .product-tile{border-radius:18px;min-height:90px;padding:14px;flex-wrap:wrap;background:linear-gradient(130deg,#eefaff,#fff)}
 .product-tile:hover{box-shadow:0 8px 14px #052c4610;transform:translateY(-2px)}
 .product-tile>span:first-child>span:first-child{background:#c6ecff;color:#054261;width:42px;height:42px}
@@ -201,7 +200,6 @@ body {font-family:"Sotto Grotesk",Arial,sans-serif}
  .sl-featured>div:last-child:not(:first-child){align-self:start}
  .sl-featured:after{background-size:80% auto;mask-image:linear-gradient(90deg,transparent 54%,#0005)}
  .sl-card :is(input,select,textarea){font-size:16px}
- .network-pill{display:none}
 }
 .pos-cart .sl-card{background:#fff}
 .pos-cart .sl-card>p{font-size:15px}

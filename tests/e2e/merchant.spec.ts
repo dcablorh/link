@@ -17,7 +17,7 @@ for (const width of [360, 768, 1440]) {
     if (process.env.SOTTOLINK_E2E_SCREENSHOTS) {
       await page.screenshot({ path: info.outputPath("landing.png"), fullPage: true });
     }
-    await page.getByRole("link", { name: "Open merchant demo" }).first().click();
+    await page.getByRole("link", { name: "Open workspace" }).first().click();
     await expect(page.getByRole("heading", { name: "Merchant sign in" })).toBeVisible();
     await page.getByRole("button", { name: "Sign in", exact: true }).click();
     await expect(page.getByRole("heading", { name: /^Good day/ })).toBeVisible();
@@ -193,14 +193,14 @@ test("public landing navigation, full section story and FAQ work on mobile", asy
   await expect(page).toHaveURL(/#faq$/);
   await page.getByText("What does SottoLink do?", { exact: true }).click();
   await expect(page.getByText("It helps a merchant create an invoice, share a Stellar checkout, and match finalized transfers to the correct invoice.", { exact: false })).toBeVisible();
-  await expect(page.getByRole("navigation", { name: "Resources footer navigation" }).getByRole("link", { name: "Merchant demo" })).toHaveAttribute("href", "/login");
+  await expect(page.getByRole("navigation", { name: "Resources footer navigation" }).getByRole("link", { name: "Merchant sign in" })).toHaveAttribute("href", "/login");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });
 
 test("tonal gradients and editorial network disclosure remain consistent", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Every payment finds its invoice." })).toBeVisible();
-  await expect(page.locator(".network")).toContainText("Stellar Testnet");
+  await expect(page.locator(".sky")).not.toContainText(/testnet|demo/i);
   const hero = page.locator("main > section").first();
   expect(await hero.evaluate(element => getComputedStyle(element).backgroundImage)).toContain("gradient");
   for (const selector of [".hero-stage", ".marketing-cta", "footer.sl-dark"]) {
@@ -210,7 +210,7 @@ test("tonal gradients and editorial network disclosure remain consistent", async
   for (const selector of [".workspace-shell", ".workspace-sidebar", ".sl-metric-emphasis", ".sl-primary"]) {
     expect(await page.locator(selector).first().evaluate(element => getComputedStyle(element).backgroundImage)).toContain("gradient");
   }
-  await expect(page.locator("header").getByText("Testnet", { exact: true })).toHaveCount(0);
+  await expect(page.locator("header")).not.toContainText(/testnet|demo/i);
   await expect(page.getByRole("navigation", { name: "Primary", exact: true }).getByText("Testnet", { exact: true })).toHaveCount(0);
   await page.goto("/settings");
   await expect(page.getByText("Stellar Testnet", { exact: true })).toBeVisible();
@@ -303,7 +303,7 @@ test("editorial landing uses local type, animated artwork, interactive trace and
   await page.keyboard.press("Enter");
   await expect(trace).toHaveAttribute("data-scene", "ledger");
   await expect(trace.getByText("Reference matched")).toBeVisible();
-  await expect(trace.getByText(/Demo only; no real funds/)).toBeVisible();
+  await expect(trace.getByText(/No funds are transferred/)).toBeVisible();
   await page.evaluate(() => window.scrollTo(0, 0));
   await expect(page.locator(".sl-public-nav")).toHaveAttribute("data-compact", "false");
   await page.evaluate(() => window.scrollTo(0, 360));
