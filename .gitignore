@@ -21,3 +21,10 @@ artifacts/
 *.tsbuildinfo
 !contracts/sottolink/Cargo.lock
 contracts/sottolink/test_snapshots/
+
+# Local agent workflows and artifacts
+/.agents/
+/.agent/
+/.freepi/
+/doitwell/
+/docs/doitwell/
