@@ -14,7 +14,7 @@ Three things to know before picking this up:
    toolchain because `soroban-sdk` 30.1.0 needs a newer compiler than 1.88. Run
    `pnpm contract:test`.
 2. **The deployed contract matches source.** `SottoLinkRouter` was rebuilt with `soroban-sdk 30.1.0`
-   and redeployed to Testnet at `CDIIJ7SY6L3LQAD2SO35BVJWWY67PE64YACAGYG244MECKLAOUBSECVU` with the
+   and redeployed to Testnet at `CCSCM4WM5GEJEBPZDTPAN6JAGRA4G2ZYI5GJUITFPEM422GTHJBNWAHI` with the
    refund error-order fix verified live (`Error(Contract, #7)`). The live Vercel app is wired to
    this contract and backed by persistent PostgreSQL.
 3. **Wallet extension signing is unverified.** The checkout prepares a transaction the browser
