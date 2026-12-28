@@ -179,7 +179,13 @@ export async function getDb(): Promise<Db> {
   if (!g.__sottolinkDb) {
     g.__sottolinkDb = (async () => {
       const db = await createDb();
-      await migrate(db);
+      const hasSchema = await db
+        .query<{ reg: string | null }>("select to_regclass('public.invoices') as reg")
+        .then((r) => Boolean(r.rows[0]?.reg))
+        .catch(() => false);
+      if (!hasSchema) {
+        await migrate(db);
+      }
       if (process.env.AUTO_SEED === "true") {
         const existing = await db.query("select 1 from users limit 1");
         if (existing.rows.length === 0) {

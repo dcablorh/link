@@ -12,7 +12,7 @@ import {
   StatusBadge,
   formatMoney,
 } from "@sottolink/ui";
-import { can } from "@sottolink/domain";
+import { can, DomainError } from "@sottolink/domain";
 import {
   getDb,
   getInvoiceById,
@@ -33,7 +33,37 @@ export default async function InvoiceDetailPage({ params }: { params: Promise<{ 
   const actor = sessionActor(session);
   const { id } = await params;
   const db = await getDb();
-  const invoice = await getInvoiceById(db, actor, id);
+  let invoice;
+  try {
+    invoice = await getInvoiceById(db, actor, id);
+  } catch (err) {
+    if (err instanceof DomainError) {
+      return (
+        <div>
+          <PageHeader
+            eyebrow="Sales / Invoice detail"
+            title="Invoice not found"
+            actions={
+              <Link
+                href="/invoices"
+                className="inline-flex min-h-11 items-center rounded-full px-3 text-sm font-medium text-accent hover:bg-cloud"
+              >
+                ← Invoices
+              </Link>
+            }
+          />
+          <Card className="p-6">
+            <EmptyState
+              title="We could not find this invoice"
+              body="This invoice does not exist in your store or may have been created in a different environment."
+              action={<LinkButton href="/invoices">Back to invoices</LinkButton>}
+            />
+          </Card>
+        </div>
+      );
+    }
+    throw err;
+  }
   const view = invoiceView(invoice);
   const quoteRecord = await listLatestQuote(db, invoice.id);
   const quote = quoteRecord ? quoteView(quoteRecord, invoice.localCurrency) : null;
