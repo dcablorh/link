@@ -236,6 +236,32 @@ async function main() {
   );
   console.log("sweep(20 USDC) tx:", sweepRes.hash, "ledger:", sweepRes.got.ledger);
 
+  // Verify refund error-order fix on live Testnet:
+  // After sweeping 20 USDC, contract balance is 10 USDC and invoice #2 has 25 USDC received / 5 USDC refunded.
+  // Requesting a 21 USDC refund triggers both RefundExceedsReceived (#7) and InsufficientBalance (#6);
+  // the contract must return Error(Contract, #7) first.
+  const ownerAccForSim = await server.getAccount(owner.publicKey());
+  const overRefundTx = new TransactionBuilder(ownerAccForSim, { fee: "100000", networkPassphrase: PASSPHRASE })
+    .addOperation(
+      Operation.invokeContractFunction({
+        contract: contractId,
+        function: "refund",
+        args: [
+          Address.fromString(customer.publicKey()).toScVal(),
+          nativeToScVal(2n, { type: "u64" }),
+          nativeToScVal(210_000_000n, { type: "i128" }),
+        ],
+      }),
+    )
+    .setTimeout(60)
+    .build();
+  const overRefundSim = await server.simulateTransaction(overRefundTx);
+  const overRefundError = "error" in overRefundSim ? String(overRefundSim.error) : "";
+  if (!overRefundError.includes("Error(Contract, #7)")) {
+    throw new Error(`Expected Error(Contract, #7) RefundExceedsReceived, got: ${overRefundError || "success"}`);
+  }
+  console.log("Over-refund error-order check passed on Testnet:", overRefundError.split("\n")[0]);
+
   const summary = {
     network: "testnet",
     passphrase: PASSPHRASE,
@@ -256,6 +282,7 @@ async function main() {
       refundInvoice2: { hash: refundRes.hash, ledger: refundRes.got.ledger },
       sweep: { hash: sweepRes.hash, ledger: sweepRes.got.ledger },
     },
+    overRefundErrorOrderCheck: { expected: "Error(Contract, #7)", passed: true, rawError: overRefundError.split("\n")[0] },
     parsedEvents,
   };
   fs.writeFileSync("/tmp/sottolink-testnet-result.json", JSON.stringify(summary, (_, v) => typeof v === "bigint" ? v.toString() : v, 2));

@@ -1,6 +1,6 @@
 # SottoLink — what is built and how it was checked
 
-Updated 26 December 2026. This page says exactly what works, what was tested, and what is still
+Updated 28 December 2026. This page says exactly what works, what was tested, and what is still
 missing. Words used below:
 
 - **tested** — automated tests pass for this part.
@@ -14,21 +14,21 @@ missing. Words used below:
 | --- | --- | --- | --- |
 | SO-01 | Shop setup, wallets and roles | tested | Demo data creates the shop, store and three users. Only the owner can change the payout wallet. Inviting people by email is not built. |
 | SO-02 | Creating invoices | tested | Line items, tax, discounts and totals in whole units are tested. A sent invoice cannot be edited in place. |
-| SO-03 | Payment links and QR codes | live on testnet | Each invoice gets a `W...` address with its own invoice number. A real test-net payment to one of these addresses was matched to the right invoice (ledger 6445242). The payment page shows the amount, a QR code and a copy button. |
+| SO-03 | Payment links and QR codes | live on testnet | Each invoice gets a `W...` address with its own invoice number. A real test-net payment to one of these addresses was matched to the right invoice (ledger 6492242). The payment page shows the amount, a QR code and a copy button. |
 | SO-04 | Price quotes (GHS to USDC) | tested | Quotes lock for a short time, expire, and only refresh when the customer agrees. The exchange rate is a fixed sample value, not live market data. |
 | SO-05 | Customer payment page | tested | Works on phones and desktops. Shows the amount, expiry, wallet options and clear status. Paying with a passkey or having someone else pay the fee is not built. |
 | SO-06 | Checking payments on Stellar | live on testnet | The app reads confirmed Stellar payments, including the newer record format that carries the invoice number, and refuses to count the same payment twice. |
 | SO-07 | Matching payments to invoices | tested | Full payment, part payment, overpayment, late payment, wrong currency, unknown reference and repeat payments are all covered. Anything that does not match goes to a review list. |
-| SO-08 | Refunds | live on testnet | Only the owner can approve a refund, and refunds can never add up to more than was received. A cashier can be allowed a refund limit that expires. A live contract refund ran on testnet (ledger 6445245). |
+| SO-08 | Refunds | live on testnet | Only the owner can approve a refund, and refunds can never add up to more than was received. A cashier can be allowed a refund limit that expires. A live contract refund ran on testnet (ledger 6492245). |
 | SO-09 | Receipts and notifications | tested | A receipt is only made after the payment is confirmed on Stellar. Receipt pages hide private customer details. Notices to other apps are signed and checked for repeats. |
 | SO-10 | Cashier screen (POS) | tested | Fast amount entry, product search, cart, shift open/close and a payment screen. Offline, the screen never says a payment is confirmed. |
 | SO-11 | Catalog and repeat billing | partly built | Products can be added and archived. Repeat or subscription billing is not built. |
 | SO-12 | Daily reports | tested | The daily report matches the payments and refunds in the database, uses the shop's own day boundaries, and downloads as a CSV file. |
 | SO-13 | Developer tools | partly built | Owners can create and revoke limited API keys; each key is shown once. Webhook signing is tested. A public SDK and delivery logs are not built. |
 | SO-14 | Cash out to mobile money or bank | not started | Needs a licensed local partner. GHS prices shown in the app are display prices only and are **not** mobile-money settlement. |
-| SO-15 | Shared payment program on Stellar | live on testnet | The Rust program (`SottoLinkRouter`) is deployed at `CDR7MEAVWFGIYK7RN2MTEA3624QUXLYJ6P7VYOEB7EPOL5JRQYREDV7U` and ran a full run: set up, pay, register invoice, pay invoice, refund, move money to the shop (ledgers 6445241–6445246). Its 6 Rust tests pass. |
+| SO-15 | Shared payment program on Stellar | live on testnet | The Rust program (`SottoLinkRouter`, built with `soroban-sdk 30.1.0`) is deployed at `CDIIJ7SY6L3LQAD2SO35BVJWWY67PE64YACAGYG244MECKLAOUBSECVU` and ran a full run: set up, pay, register invoice, pay invoice, refund, move money to the shop, and over-refund error-order check (`Error(Contract, #7)`) across ledgers 6492241–6492246. Its 6 Rust tests pass. |
 
-## Latest checks (26 December 2026)
+## Latest checks (28 December 2026)
 
 - **Unit and database tests:** 58 passed — money rules 28, Stellar helpers 12, database 14,
   web helpers 3, worker 1.
@@ -43,12 +43,11 @@ missing. Words used below:
 
 ## Notes and limits
 
-- **Refund error order:** the contract was changed so that asking for more than was received
-  reports "refund too large" instead of "not enough balance" when both are true. Unit tests cover
-  the fix; the deployed copy at the address above was built before that change and needs a fresh
-  deploy to match. No money behaviour changes.
+- **Live database on Vercel:** the live web app at `https://sottolink.vercel.app` uses a
+  persistent PostgreSQL database (`DATABASE_URL`), so created invoices and payments persist across
+  serverless requests. Local development still defaults to PGlite when `DATABASE_URL` is unset.
 - **Wallet signing in the browser:** the payment page builds a Stellar transaction and asks the
-  wallet to sign it. Signing on testnet was checked with a temporary test key. Signing through a
+  wallet to sign it. Signing on testnet was verified via `/api/pay/[token]/prepare` with a funded test keypair. Signing through a
   browser wallet extension has not been checked yet.
 - **The exchange rate is a sample value** (`FX_RATE_SCALED`, default 0.085 USDC per GHS).
 - **The test dollar token is ours**, not Circle USDC.

@@ -2,32 +2,32 @@
 
 All of this ran on the Stellar **test** network (`Test SDF Network ; September 2015`), where the
 money has no real value. Stellar reported Protocol 30. Tools used: the Stellar command-line tool
-30.0.1, the JavaScript Stellar library 17.5.0, and the Rust contract library now pinned at 30.1.0
-(the deployed copy was built earlier with 22.0.11).
+30.0.1, the JavaScript Stellar library 17.5.0, and the Rust contract library pinned at 30.1.0.
 
-## What was put on the test network
+## What was put on the test network (28 December 2026)
 
 | Item | Value |
 | --- | --- |
-| Shared payment program (`SottoLinkRouter`) | `CDR7MEAVWFGIYK7RN2MTEA3624QUXLYJ6P7VYOEB7EPOL5JRQYREDV7U` |
-| Program build fingerprint (WASM hash) | `11b49e69aaea028c7b178ffa5f636072c8642c4e6fbca342930d57dd66f54ae4` (9,427 bytes after shrinking) |
-| Test dollar token (Stellar Asset Contract) | `CAUNOLUTV5MMSGUKBL6S35NGKMCR6OZSVALAMFC4O7JWNFH2MT77NLTF` — a `USDC` token we created for testing, **not** Circle USDC |
-| Token issuer account | `GBB5JONPBT6JZROIU4Q2GP7VIBSK34YHHZC4NQ3JP4L2SQSWXEZ3YSCR` |
-| Shop owner account | `GCJZ7UDY52KNOEFL4MBB7F7ILAFKR5G6GGOS5JWGYEHAXFQ4JWWMXPLK` |
-| Payout account | `GC7Y33QYCSD7SHE6JHY22U2AAQLOIXYIHXJ5DRQH477LKJNEQMBEEKU2` |
-| Customer test account | `GBQCLTXSVND3RECCDQQ7ZYSP7B4WCQLOM76RBMI67G2SY2P3RPZL3ATW` |
-| `W...` address for invoice 1 | `WDR7MEAVWFGIYK7RN2MTEA3624QUXLYJ6P7VYOEB7EPOL5JRQYRECAAAAAAAAAAAAFCJ6` |
+| Shared payment program (`SottoLinkRouter`) | `CDIIJ7SY6L3LQAD2SO35BVJWWY67PE64YACAGYG244MECKLAOUBSECVU` |
+| Program build fingerprint (WASM hash) | `72d5f10804ad3cce1998b7418b6189068e1ac263c2fcc8f242cf2be35f31a54c` (9,402 bytes optimized) |
+| Test dollar token (Stellar Asset Contract) | `CAENQVCMJEJG7ZJKLWGBFXJVFG6R6763MKXYCEG5NGCPZYWYADD5VTQZ` — a `USDC` token we created for testing, **not** Circle USDC |
+| Token issuer account | `GCZ2KB2PPQRYDHKNQS3VIG6BIDYSDRYM7OMB5GZZP4ZWMSP3GHWTKZYH` |
+| Shop owner account | `GBR74Y2D3IYBPSSXGXQ2QOESQD3HKN4J5VCBRZR7EDRL5WR5KVNKA3VG` |
+| Payout account | `GAVBV4HKOOHPDS2VEWLWCS56BSC756CFKX4Z3FL2NRNA3KLQY6USUTEN` |
+| Customer test account | `GBCJHGYJ3J43MJRWPZBADJYEJZLA4MWTUPWM4JJ7VZOBX3OOZ7VCEY5H` |
+| `W...` address for invoice 1 | `WDIIJ7SY6L3LQAD2SO35BVJWWY67PE64YACAGYG244MECKLAOUBSEAAAAAAAAAAAAHYME` |
 
-## Full run on the test network (ledgers 6445241 to 6445246)
+## Full run on the test network (ledgers 6492241 to 6492246)
 
 | Step | What happened | Ledger | Transaction |
 | --- | --- | --- | --- |
-| 1 | Set up the program: owner, payout account, token | 6445241 | `94c81da542938bc1d67867937645ad28550d50d0948d3ca5f53646cc547aa87a` |
-| 2 | Customer paid 10 test dollars straight to the `W...` address for invoice 1 | 6445242 | `5705ae6c57e053513cb18cd73a5483bb44e2294e46ae3da9d8e0e87d5fa276f1` |
-| 3 | Program was told about invoice 2 (25 test dollars due) | 6445243 | `3ac0757d7e38b55b5244210cd6af05311bf82097a9ef414a248724b9afb19f8b` |
-| 4 | Customer paid invoice 2 through the program | 6445244 | `a0e1374b1eb3adb68a00eec7b32ae6015dd6626cf96f743865a3f92e4d6b0f15` |
-| 5 | Owner refunded 5 test dollars on invoice 2 | 6445245 | `e248a2d6070cdccb214a9506e8d20c8d1abae8d601321b6405464470497b1f93` |
-| 6 | Owner moved 20 test dollars to the payout account | 6445246 | `d6f8d0e94bd89f8dca46bb32845a4186bf5614bd921f002a28bb6599989379ee` |
+| 1 | Set up the program: owner, payout account, token | 6492241 | `cf828bbfd76910b1d07b4693fabcbbe04a95c89c77d1cdc192d55453f235b129` |
+| 2 | Customer paid 10 test dollars straight to the `W...` address for invoice 1 | 6492242 | `6e6b2ad6dfed4b2ac9fb7c694a33c293f65f7bf96bff491fc1b358fff8ee7aa6` |
+| 3 | Program was told about invoice 2 (25 test dollars due) | 6492243 | `1847f2e3e654c41eea9799d07852beea717202d41f06f301a0c825a7c57d1dce` |
+| 4 | Customer paid invoice 2 through the program | 6492244 | `e9768d850d6b9d19e977687bc487e28cb05f2b0dee4bc02eac096f60f86ac312` |
+| 5 | Owner refunded 5 test dollars on invoice 2 | 6492245 | `53f1be5a754ee987418455013d897d8723e01054f6ce09b7154bf23def9c0620` |
+| 6 | Owner moved 20 test dollars to the payout account | 6492246 | `59b34b52de8a15317b803e9a6362c9c7d17fde3fcffc686cece60b0ad23e47ad` |
+| 7 | Over-refund error-order check: requesting 21 test dollars on invoice 2 when remaining balance is 10 test dollars returned `HostError: Error(Contract, #7)` (`RefundExceedsReceived`) before `#6` (`InsufficientBalance`) | simulated after 6492246 | verified via Soroban RPC `simulateTransaction` |
 
 ## What a real payment record looks like (Protocol 30)
 
@@ -38,7 +38,8 @@ When a customer pays a `W...` address, Stellar stores the payment like this:
 
 So the app rebuilds the full `W...` address from the contract address and the invoice number. Our
 payment reader in `packages/stellar/src/events.ts` understands both this new format and the older
-simple amount format. A real payment record from ledger 6445242 is kept as a test.
+simple amount format. It decoded the live payment record from ledger 6492242 cleanly (and a real
+record from ledger 6445242 is kept as a unit test fixture).
 
 ## Payment time stamps
 
@@ -64,7 +65,3 @@ pnpm contract:test                      # 6 Rust tests for SottoLinkRouter
 pnpm test                               # 58 app and database tests
 node apps/web/scripts/verify-cap84.mjs <transaction-hash>   # read a test-net payment back
 ```
-
-The deployed program at the address above was built before a small error-order fix: asking for a
-refund larger than what was received now says "refund too large" before checking the balance.
-Tests cover the fix; the contract needs a fresh deploy to pick it up.

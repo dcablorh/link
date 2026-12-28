@@ -1,6 +1,6 @@
 # SottoLink — handoff notes
 
-Last updated: 26 December 2026. Branch `master`, remote `origin` = https://github.com/dcablorh/link.git
+Last updated: 28 December 2026. Branch `master`, remote `origin` = https://github.com/dcablorh/link.git
 
 ## Where things stand
 
@@ -13,11 +13,12 @@ Three things to know before picking this up:
 1. **Contract test toolchain.** `contracts/sottolink/rust-toolchain.toml` selects the stable Rust
    toolchain because `soroban-sdk` 30.1.0 needs a newer compiler than 1.88. Run
    `pnpm contract:test`.
-2. **The deployed contract is one small fix behind the source.** Refund now reports "refund too
-   large" before "not enough balance" when both apply. Tests pass. Redeploying needs the Stellar
-   command-line tool (`scripts/deploy-testnet.ts` shows the steps).
+2. **The deployed contract matches source.** `SottoLinkRouter` was rebuilt with `soroban-sdk 30.1.0`
+   and redeployed to Testnet at `CDIIJ7SY6L3LQAD2SO35BVJWWY67PE64YACAGYG244MECKLAOUBSECVU` with the
+   refund error-order fix verified live (`Error(Contract, #7)`). The live Vercel app is wired to
+   this contract and backed by persistent PostgreSQL.
 3. **Wallet extension signing is unverified.** The checkout prepares a transaction the browser
-   wallet can sign; it was proven with a temporary test key on testnet. A live check with a wallet
+   wallet can sign; it was verified via `/api/pay/[token]/prepare` with a funded test keypair on testnet. A live check with a wallet
    extension (for example Varial) is the next honest proof to get.
 
 ## Run it locally
@@ -46,7 +47,6 @@ folder is shared by all packages, so `pnpm seed` and `pnpm dev` open the same da
 
 ## Still open
 
-- Redeploy the payment program with the refund error-order fix.
 - Check wallet extension signing live on testnet.
 - Let the worker run on a schedule instead of by hand.
 - Repeat billing, a public SDK with delivery logs, and mobile-money payouts (needs a licensed
