@@ -93,6 +93,18 @@ function payment(seq: bigint, amountMinor: bigint, overrides: Partial<VerifiedPa
 const net = { network: "testnet" as const, contractId: CONTRACT };
 
 describe("invoices and quotes", () => {
+  it("keeps a zero-total invoice as a draft and refuses to publish it", async () => {
+    const draft = await createInvoiceDraft(db, owner, {
+      storeId,
+      localCurrency: "GHS",
+      lines: [{ description: "Free item", quantity: 1, unitPriceMinor: "0", discountMinor: "0" }],
+      discountMinor: "0",
+      taxRateBps: 0,
+    });
+    await expect(publishInvoice(db, owner, draft.id)).rejects.toThrow("total above zero");
+    expect((await getInvoiceById(db, owner, draft.id)).status).toBe("draft");
+  });
+
   it("computes integer totals, assigns unique invoice ids and publishes immutably", async () => {
     const draft = await createInvoiceDraft(db, owner, {
       storeId,

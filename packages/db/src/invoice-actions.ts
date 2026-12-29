@@ -99,10 +99,14 @@ export async function publishInvoice(db: Db, actor: Actor, invoiceId: string): P
       "Set the SottoLink routing contract for this store before publishing invoices.",
     );
   }
+  const zeroMessage = "Only an invoice with a total above zero can be published.";
+  if (existing.totalMinor <= 0n) {
+    throw new DomainError("VALIDATION_ERROR", zeroMessage);
+  }
   return db.transaction(async (tx) => {
     const res = await tx.query(
       `update invoices set status='open', published_at=now(), updated_at=now(), version=version+1
-        where id=$1 and status='draft' and version=$2 returning id`,
+        where id=$1 and status='draft' and version=$2 and total_minor > 0 returning id`,
       [invoiceId, existing.version],
     );
     if (res.rows.length === 0) {
