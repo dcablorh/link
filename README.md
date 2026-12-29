@@ -8,7 +8,7 @@ The payment addresses are special Stellar addresses that start with `W...`. They
 
 ## Live app
 
-- **Web app:** [https://sottolink.vercel.app](https://sottolink.vercel.app) (backed by a persistent PostgreSQL database)
+- **Web app:** [https://sottolink.vercel.app](https://sottolink.vercel.app) (its saved data stays there between visits)
 
 ## What was checked on the Stellar test network
 
@@ -24,9 +24,9 @@ The test network is a practice copy of Stellar. No real money is used.
 
 ```
 contracts/sottolink   The shared payment program on Stellar, written in Rust (SottoLinkRouter: init, register_invoice, pay_invoice, refund, sweep, update_settlement)
-packages/domain       The money rules: exact amounts in whole units (no rounding errors), invoice status changes, price quotes that expire, matching payments to invoices, and who is allowed to do what (owner, cashier, accountant), including letting a cashier issue refunds
+packages/domain       The money rules: exact amounts in whole units (no rounding errors), invoice status changes, price quotes that expire, matching payments to invoices, and who is allowed to do what (owner, cashier, accountant), (in the website, only the owner can request or approve refunds)
 packages/stellar      Builds and reads the W... payment addresses, reads payment records from Stellar (including the newer record format that carries the invoice number), and reads ledger times down to the millisecond
-packages/db           The database layout (PostgreSQL or the built-in PGlite), safe saving so no payment is counted twice, demo data, and daily reports
+packages/db           How saved data is organized (PostgreSQL or the built-in PGlite), safe saving so no payment is counted twice, demo data, and daily reports
 apps/web              The website for shops and customers: invoices, cashier screen, customer payment page (/pay/[token]), public receipts (/receipt/[token]), payments, review list, refunds, daily reports, and settings
 apps/worker           The background tool that reads new Stellar payments and sends signed notices to other apps
 scripts               Test network setup and verification scripts (deploy-testnet.ts, demo-e2e.ts)
@@ -51,18 +51,25 @@ Open `http://localhost:3000` and sign in with any demo account (password `sottol
 
 ## How a payment moves through SottoLink
 
-1. The shop creates an invoice in GHS (or another local price). The app works out the USDC amount with a locked, expiring quote.
+1. The shop creates an invoice in GHS. The app works out the amount in test dollars (test USDC). That amount is held for a limited time.
 2. The invoice gets its own `W...` payment address. The customer opens the payment link or scans the QR code.
 3. The customer pays from a Stellar wallet. The app prepares the exact transfer (amount, destination, fee) and the wallet signs it.
 4. The app or worker reads the confirmed payment from Stellar, checks the amount and invoice number, and marks the invoice paid, partly paid, or sends it to the review list.
 5. A receipt is created from the payment record, and the shop sees it in Payments and the daily report.
 
+## Unfinished invoices and cashier carts
+
+- An invoice you have not saved stays filled in while you move between pages of the app without reloading. Refreshing or closing the page warns you and can lose it. Choose **Save as draft** to keep it. Private customer details from an unfinished invoice are not put into the browser's storage.
+- The cashier screen keeps its cart in the current browser tab, even after a refresh, until the checkout is created, the cart is cleared, or you sign out. The cart holds up to 50 items. Creating a checkout needs the browser tab's temporary storage to be turned on. If a product's name or price changes, or it is no longer sold, you must remove it and add it again.
+- If the app cannot tell whether an invoice or checkout was saved, it asks you to check the invoice list before trying again. It does not send the same request again by itself.
+- The invoice page hides the payment link, address and QR code once an invoice is paid, cancelled or past its due date. Only an invoice with a total above zero can be published.
+
 ## Checks and tests
 
 ```bash
-pnpm test                                                          # 58 tests: domain (28), stellar (12), db (14), web (3), worker (1)
-pnpm typecheck                                                     # Checks the TypeScript code in all 6 parts of the project
-pnpm --filter @sottolink/web build                                 # Builds the website the way it runs live (all pages and API routes)
+pnpm test                                                          # 85 tests: domain (28), stellar (12), db (15), web (29), worker (1)
+pnpm typecheck                                                     # Checks the code in all 6 parts of the project for mistakes
+pnpm --filter @sottolink/web build                                 # Builds the website the way it runs live (all pages and the services behind them)
 pnpm contract:test                                                 # 6 tests for the Stellar payment program in contracts/sottolink
 pnpm --filter @sottolink/worker exec tsx ../../scripts/demo-e2e.ts # Full demo run: matching payments, a refund, and the report
 pnpm test:e2e                                                      # Browser checks (needs the built website running on port 3000)
@@ -74,8 +81,8 @@ We only claim what the code really does. Here is what is not real or not finishe
 
 - **The exchange rate is a fixed sample value.** Price quotes use `FX_RATE_SCALED` (default `0.085` USDC per GHS). A quote expires after a set time, and the customer must agree before a new quote is used. The rate does **not** come from a live price source.
 - **The test dollar token is not Circle USDC.** It is a test token we created for checking the app on the test network.
-- **Paying with a passkey, or having someone else pay the network fee, is not built.** The payment page (`/pay/[token]`) shows the invoice's `W...` address, the exact amount, a QR code, and a wallet button that asks a browser wallet to sign the prepared transfer. Signing was verified on the test network through `/api/pay/[token]/prepare` with a funded test keypair; signing through a browser wallet extension has not been checked yet. Customers can also pay with Stellar's command-line or developer tools.
-- **Notices to other apps are only retried while the background tool is running.** `apps/worker` signs these notices and checks them for repeats, and it has a `webhooks-once` mode. It does not run on a timer by itself, so it needs a system scheduler or `pnpm worker`.
+- **Paying with a fingerprint or device sign-in, or having someone else pay the network fee, is not built.** The payment page (`/pay/[token]`) shows the invoice's `W...` address, the exact amount, a QR code, and a wallet button that asks a browser wallet to approve the prepared payment. A payment on the test network was approved with a test account that had practice funds; approving a payment through a browser wallet extension has not been checked yet. Customers can also pay with Stellar's own tools.
+- **Notices to other apps are only retried while the background tool is running.** `apps/worker` adds a check to these notices so other apps can tell they came from SottoLink, and it checks them for repeats. It can send pending notices once (`webhooks-once` mode). It does not run on a timer by itself, so it needs atool that starts it on a schedule or `pnpm worker`.
 - **Refunds paid out from the website on the test network are switched off by default.** To turn them on, set `ENABLE_TESTNET_PAYOUTS=true` and `REFUND_PAYOUT_SECRET`. They only go to normal Stellar accounts that start with `G...`. For real use, the shop would sign the refund from its own wallet, or call `SottoLinkRouter::refund` directly.
 - **Paying out to local money (SO-14) and repeat billing are not built in this version.**
 
