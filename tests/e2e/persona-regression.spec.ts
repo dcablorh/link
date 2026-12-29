@@ -94,3 +94,26 @@ test("cancelled invoices have no active payment controls and accountant can revi
   await page.goto("/reports");
   await expect(page.getByText(/Gross invoice estimates include all invoices created/)).toBeVisible();
 });
+
+test("keyboard line removal retains focus; catalog controls are distinct and reject invalid values immediately", async ({ page }) => {
+  await signIn(page, "Owner");
+  await page.goto("/invoices/new");
+  await page.getByLabel("Description", { exact: true }).fill("Local focus fixture");
+  await page.getByRole("button", { name: "+ Add line item" }).click();
+  await page.getByRole("button", { name: "Remove line 2" }).press("Enter");
+  await expect(page.getByLabel("Description", { exact: true })).toBeFocused();
+  await page.getByRole("link", { name: "Catalog", exact: true }).click();
+  await expect(page.getByRole("button", { name: /^Archive / })).toHaveCount(3);
+  await expect(page.getByRole("button", { name: /Archive Kente Tote Bag/ })).toHaveCount(1);
+  await expect(page.getByRole("button", { name: /Archive Shea Butter Set/ })).toHaveCount(1);
+  await expect(page.getByRole("button", { name: "Add product" })).toBeDisabled();
+  await page.getByLabel("Product name").fill("Local unsubmitted validation");
+  await page.getByLabel("Price (GHS)").fill("-1");
+  await expect(page.getByLabel("Price (GHS)")).toHaveAttribute("aria-invalid", "true");
+  await expect(page.getByRole("button", { name: "Add product" })).toBeDisabled();
+  await expect(page.getByText("Enter a non-negative price with up to two decimal places.")).toBeVisible();
+  await page.getByLabel("Price (GHS)").fill("1.01");
+  await expect(page.getByLabel("Price (GHS)")).not.toHaveAttribute("aria-invalid", "true");
+  await expect(page.getByRole("button", { name: "Add product" })).toBeEnabled();
+  // Never submit the local draft/product.
+});

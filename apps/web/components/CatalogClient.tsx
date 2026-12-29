@@ -20,12 +20,17 @@ export function CatalogClient({ storeId, products: initialProducts }: { storeId:
   const [sku, setSku] = useState("");
   const [busy, setBusy] = useState(false);
   const [archiveId, setArchiveId] = useState<string | null>(null);
+  const [touched, setTouched] = useState({ name: false, price: false });
+  const nameValid = name.trim().length > 0 && name.trim().length <= 120;
+  const priceMinor = parseAmountToMinor(price, 2);
+  const priceValid = priceMinor !== null;
+  const nameError = !nameValid && (touched.name || name.length > 0);
+  const priceError = !priceValid && (touched.price || price.length > 0);
   const [error, setError] = useState<string | null>(null);
 
   async function create(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const priceMinor = parseAmountToMinor(price, 2);
-    if (priceMinor === null || !name.trim()) {
+    if (busy || priceMinor === null || !nameValid) {
       setError("Enter a product name and a price in GHS.");
       return;
     }
@@ -39,6 +44,7 @@ export function CatalogClient({ storeId, products: initialProducts }: { storeId:
       setName("");
       setPrice("");
       setSku("");
+      setTouched({ name: false, price: false });
     } catch (error) {
       setError(error instanceof Error ? error.message : "Could not add this product.");
     } finally {
@@ -65,16 +71,16 @@ export function CatalogClient({ storeId, products: initialProducts }: { storeId:
       {error ? <Notice tone="danger">{error}</Notice> : null}
       <Card className="p-5"><div className="mb-4 flex items-center gap-3"><span className="grid h-10 w-10 place-items-center rounded-ctl bg-cloud text-accent"><BrandIcon name="catalog"/></span><div><h2 className="font-semibold">Add a product</h2><p className="text-xs text-muted">Make a new item available to cashiers.</p></div></div>
         <form onSubmit={create} className="grid items-end gap-3 lg:grid-cols-[2fr_1fr_1fr_auto]">
-          <label className="text-sm font-medium">Product name<input className={inputClass} required maxLength={120} value={name} onChange={(e) => setName(e.target.value)} /></label>
-          <label className="text-sm font-medium">Price (GHS)<input className={inputClass} required inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)} /></label>
+          <div><label className="text-sm font-medium" htmlFor="catalog-name">Product name</label><input id="catalog-name" className={inputClass} required maxLength={120} value={name} aria-invalid={nameError || undefined} aria-describedby={nameError ? "catalog-name-error" : undefined} onBlur={() => setTouched(prev => ({ ...prev, name: true }))} onChange={(e) => { setName(e.target.value); setError(null); }} />{nameError ? <p id="catalog-name-error" className="mt-1 text-xs text-danger">Enter a product name.</p> : null}</div>
+          <div><label className="text-sm font-medium" htmlFor="catalog-price">Price (GHS)</label><input id="catalog-price" className={inputClass} required inputMode="decimal" value={price} aria-invalid={priceError || undefined} aria-describedby={priceError ? "catalog-price-error" : undefined} onBlur={() => setTouched(prev => ({ ...prev, price: true }))} onChange={(e) => { setPrice(e.target.value); setError(null); }} />{priceError ? <p id="catalog-price-error" className="mt-1 text-xs text-danger">Enter a non-negative price with up to two decimal places.</p> : null}</div>
           <label className="text-sm font-medium">SKU (optional)<input className={inputClass} maxLength={64} value={sku} onChange={(e) => setSku(e.target.value)} /></label>
-          <Button type="submit" disabled={busy}>{busy ? "Working…" : "Add product"}</Button>
+          <Button type="submit" disabled={busy || !nameValid || !priceValid}>{busy ? "Working…" : "Add product"}</Button>
         </form>
       </Card>
       <Card className="overflow-hidden">
         {products.length ? (
           <ul className="divide-y divide-line">
-            {products.map((product) => (
+            {products.map((product, index) => (
               <li key={product.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
                 <div className="flex min-w-0 items-center gap-3"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-[12px] bg-cloud text-accent"><BrandIcon name="catalog"/></span><div className="min-w-0">
                   <p className="break-words font-medium">{product.name}</p>
@@ -83,11 +89,11 @@ export function CatalogClient({ storeId, products: initialProducts }: { storeId:
                 {!product.active ? <Badge tone="neutral">Archived</Badge> : archiveId === product.id ? (
                   <div className="sl-feedback flex flex-wrap items-center gap-2 rounded-ctl border border-warn/25 bg-warn/5 p-3">
                     <p className="text-sm">Remove from future POS sales?</p>
-                    <Button size="sm" variant="secondary" disabled={busy} onClick={() => archive(product.id)}>Confirm archive</Button>
+                    <Button size="sm" variant="secondary" disabled={busy} aria-label={`Confirm archive ${product.name}${product.sku ? ", " + product.sku : ""}, row ${index + 1}`} onClick={() => archive(product.id)}>Confirm archive</Button>
                     <Button size="sm" variant="secondary" disabled={busy} onClick={() => setArchiveId(null)}>Cancel</Button>
                   </div>
                 ) : (
-                  <Button variant="secondary" disabled={busy} onClick={() => setArchiveId(product.id)}>Archive</Button>
+                  <Button variant="secondary" disabled={busy} aria-label={`Archive ${product.name}${product.sku ? ", " + product.sku : ""}, row ${index + 1}`} onClick={() => setArchiveId(product.id)}>Archive</Button>
                 )}
               </li>
             ))}

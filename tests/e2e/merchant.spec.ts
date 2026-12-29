@@ -41,7 +41,7 @@ test("owner manages a product and a scoped key", async ({ page }) => {
   await page.getByRole("button", { name: "Add product" }).click();
   const product = page.getByRole("listitem").filter({ hasText: name });
   await expect(product).toBeVisible();
-  await product.getByRole("button", { name: "Archive", exact: true }).click();
+  await product.getByRole("button", { name: /^Archive / }).click();
   await product.getByRole("button", { name: "Confirm archive" }).click();
   await expect(product.getByText("Archived", { exact: true })).toBeVisible();
 

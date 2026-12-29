@@ -78,3 +78,16 @@ evidence and [COMPATIBILITY.md](COMPATIBILITY.md) for versions and limits.
   disposable local database and explicit `SOTTOLINK_PERSONA_DISPOSABLE_DB=1`.
 - No live payment, invoice publication, refund, or production data mutation was
   performed for these fixes; live deployment is a separate verification step.
+
+### Follow-up persona polish (29 December 2026)
+
+- Keyboard removal of an invoice line moves focus to the adjacent remaining
+  description; catalog archive actions identify the product and row, and
+  invalid name/price fields provide immediate feedback and block submission.
+- Web unit tests (29 passed), web typecheck, production build and the added
+  isolated production-browser keyboard/catalog regression all passed.
+- These checks did not modify the hosted catalog. The separate authorized
+  Testnet QA invoice #8 was published, its customer quote verified, and then
+  cancelled without payment. New payment could not proceed because the
+  custom Testnet token requires provisioning from its existing issuer/holder
+  and the browser lacked its supported wallet extension.

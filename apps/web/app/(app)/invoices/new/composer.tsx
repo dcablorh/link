@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Button, Card, Field, Notice, PageHeader, inputClass } from "@sottolink/ui";
@@ -17,6 +17,12 @@ export function InvoiceComposer({ storeId, currency }: { storeId: string; curren
   const setValue = <K extends keyof InvoiceWork>(field: K, value: InvoiceWork[K]) => setInvoice(prev => ({ ...prev, [field]: value }));
   const [error, setError] = useState<string | null>(null);
   const [touched, setTouched] = useState<Record<string, boolean>>({});
+  const focusLineAfterRemoval = useRef<number | null>(null);
+  useLayoutEffect(() => {
+    if (focusLineAfterRemoval.current === null) return;
+    document.getElementById(`desc-${focusLineAfterRemoval.current}`)?.focus();
+    focusLineAfterRemoval.current = null;
+  }, [lines]);
   const mounted = useRef(true);
   useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
 
@@ -146,7 +152,10 @@ export function InvoiceComposer({ storeId, currency }: { storeId: string; curren
                     {lines.length > 1 ? (
                       <button
                         type="button"
-                        onClick={() => setInvoice(prev => ({ ...prev, lines: prev.lines.filter(l => l.key !== line.key) }))}
+                        onClick={() => {
+                          focusLineAfterRemoval.current = (lines[idx + 1] ?? lines[idx - 1])?.key ?? null;
+                          setInvoice(prev => ({ ...prev, lines: prev.lines.filter(l => l.key !== line.key) }));
+                        }}
                         className="min-h-11 rounded-ctl px-2 text-danger hover:bg-danger/5"
                         aria-label={`Remove line ${idx + 1}`}
                       >
