@@ -12,7 +12,15 @@ The payment addresses are special Stellar addresses that start with `W...`. They
 
 ## Circle Testnet USDC
 
-The live app at [sottolink.vercel.app](https://sottolink.vercel.app) does not have a Circle workspace. There is no Circle sign-in or public sign-up there. Use the three sample accounts listed below. That live shop takes payments in a test dollar token that we made ourselves, not official Circle USDC.
+The live app at [sottolink.vercel.app](https://sottolink.vercel.app) now has a separate Circle shop. On December 29, 2026, we set it up with our own new payment program on the Stellar test network. To open it, go to the sign-in page and choose **Sign in to your Circle Testnet workspace**, then use the separate Circle shop login. There is no public sign-up.
+
+The first shop, with the three sample accounts listed below, is still there and works as before. It still takes payments in the test dollar token that we made ourselves, not official Circle USDC. Its invoices, receipts and logins were not changed.
+
+Our Circle payment program: [`CANPEX4EO2FAISSVQINTPVAVJBMETLA74LUAN25QLLB7IIZZSMES3WUN`](https://lab.stellar.org/r/testnet/contract/CANPEX4EO2FAISSVQINTPVAVJBMETLA74LUAN25QLLB7IIZZSMES3WUN). It uses the same checked program code as the first shop, and it is set up for official Circle test USDC.
+
+One real test payment on the live site: we signed in to the Circle shop on `https://sottolink.vercel.app` and made a 1.00 GHS checkout. We then paid 0.085 Circle test USDC from a new test account. Before signing, we checked that the payment went to our Circle payment program with invoice number 15 and the exact amount. The payment was confirmed on the test network: [transaction `b3c59cb3b6de898372e085f5975ad8a1978471eebaca4612d6742d7fa3770e1d`](https://stellar.expert/explorer/testnet/tx/b3c59cb3b6de898372e085f5975ad8a1978471eebaca4612d6742d7fa3770e1d) (ledger 6510894). The live app marked the invoice as paid and made this receipt: [`rcpt_VE7F389RSG8PGRNAL9CWENU2SN`](https://sottolink.vercel.app/receipt/rcpt_VE7F389RSG8PGRNAL9CWENU2SN). The Circle shop's review list (Exceptions) stayed empty. The payment was signed by a test account using a script, not by a browser wallet extension.
+
+The test USDC came from swapping a small amount of free test XLM for Circle test USDC on the test network ([swap transaction](https://stellar.expert/explorer/testnet/tx/7e220092dad7adf0343d4130737592d379904de31db5031607b1acadd78c25a6)). The 0.085 USDC is held by the payment program. It has not been moved to the shop's own account.
 
 New independently provisioned Circle Testnet workspaces use [official Circle USDC on Stellar Testnet](https://developers.stellar.org/docs/build/agentic-payments/x402/quickstart-guide) (issuer `GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5`, token contract `CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA`). Each workspace has its own verified payment router and settlement route.
 
@@ -85,7 +93,7 @@ Open `http://localhost:3000` and sign in with any demo account (password `sottol
 
 ## Checks and tests
 
-The latest verification passed 90 automated application tests, typechecking across all six packages, and the production web build. Live browser checks also verified owner/cashier/accountant access, invalid input feedback, distinct catalog action labels, SKU searches, cancelled invoice payment controls, and protected routes. Public invoice responses no longer expose merchant-only customer contact details or notes. The separate Circle shop has not been set up on the live app.
+The latest verification passed 90 automated application tests, typechecking across all six packages, and the production web build. Live browser checks also verified owner/cashier/accountant access, invalid input feedback, distinct catalog action labels, SKU searches, cancelled invoice payment controls, and protected routes. Public invoice responses no longer expose merchant-only customer contact details or notes. The separate Circle shop is now set up on the live app, as described above.
 
 ```bash
 pnpm test                                                          # 87 tests: domain (28), stellar (12), db (16), web (30), worker (1)
@@ -101,7 +109,7 @@ pnpm test:e2e                                                      # Browser che
 We only claim what the code really does. Here is what is not real or not finished:
 
 - **The exchange rate is a fixed sample value.** Price quotes use `FX_RATE_SCALED` (default `0.085` USDC per GHS). A quote expires after a set time, and the customer must agree before a new quote is used. The rate does **not** come from a live price source.
-- **The live shared shop uses a test dollar token we made.** Official Circle USDC is available only in a separate shop that someone sets up with the setup command. The live app does not have this shop.
+- **The live shared shop uses a test dollar token we made.** Official Circle test USDC is used only in the separate Circle shop on the live app. Both shops are on the test network, so no real money is used.
 - **Paying with a fingerprint or device sign-in, or having someone else pay the network fee, is not built.** The payment page (`/pay/[token]`) shows the invoice's `W...` address, the exact amount, a QR code, and a wallet button that asks a browser wallet to approve the prepared payment. A payment on the test network was approved with a test account that had practice funds; approving a payment through a browser wallet extension has not been checked yet. Customers can also pay with Stellar's own tools.
 - **Notices to other apps are only retried while the background tool is running.** `apps/worker` adds a check to these notices so other apps can tell they came from SottoLink, and it checks them for repeats. It can send pending notices once (`webhooks-once` mode). It does not run on a timer by itself, so it needs a tool that starts it on a schedule or `pnpm worker`.
 - **Refunds paid out from the website on the test network are switched off by default.** To turn them on, set `ENABLE_TESTNET_PAYOUTS=true` and `REFUND_PAYOUT_SECRET`. They only go to normal Stellar accounts that start with `G...`. For real use, the shop would sign the refund from its own wallet, or call `SottoLinkRouter::refund` directly.

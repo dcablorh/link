@@ -25,11 +25,26 @@ export CIRCLE_WORKSPACE_EMAIL="<dedicated new owner email>"
 # Set CIRCLE_WORKSPACE_PASSWORD securely, minimum 16 characters.
 # Set DATABASE_URL using the existing authorised host secret; never replace it.
 pnpm --filter @sottolink/worker exec tsx src/cli.ts provision-circle-testnet
-
-This shop has not been set up on the live app. After this command creates it, the sign-in page of the app connected to that database shows the Circle workspace sign-in option. Otherwise that option stays hidden.
 ```
 
+After this command creates the shop, the sign-in page of the app connected to that database shows the Circle workspace sign-in option. Otherwise that option stays hidden.
+
 The public app will not automatically create this account on build; deployment operators must explicitly run provision against the intended datastore. It was provisioned in an isolated local database for QA; hosted database provisioning is not implied.
+
+## Live setup on December 29, 2026
+
+The separate Circle shop is now set up on the live app at `https://sottolink.vercel.app`. It uses new test network accounts and a new payment program that we made for it. It does not use the QA program or QA accounts listed below.
+
+- Payment program: `CANPEX4EO2FAISSVQINTPVAVJBMETLA74LUAN25QLLB7IIZZSMES3WUN`
+- Program owner: `GBTJXVLCG5TQJYVMBFKFIZMR625JGQLO6HFVN2IDYKY4U3KKPOZ6TX7T`
+- Shop account that receives the money: `GBYAMPUA5TZV3UCTTT77ZYUMI76KPQSYL2UB2NLSUF7HZJL4SGXUFOBL`
+- Upload of the program code: `341d94d14ef3dd156ea5f7fde4d77bbfc6df3631a35ef6b97038d26cd91f22cf`
+- Creating the program: `fad0de3afeaef46b4687d52cf72f486e36c1c4643a69f424d18a2f9cfc6b990e` (ledger 6510868)
+- Setting it up for official Circle test USDC: `dfb56c15db642be6805381b3fa847991c32894a0345f0924155b5fd670b8cdee` (ledger 6510872)
+- Login for the Circle shop: `circle-owner@sottolink.test`. Its password is kept privately and is not in this repository.
+- Live payment: `b3c59cb3b6de898372e085f5975ad8a1978471eebaca4612d6742d7fa3770e1d` (ledger 6510894). It paid a 1.00 GHS checkout (invoice number 15) with 0.085 Circle test USDC. The invoice was marked paid, and the receipt is `https://sottolink.vercel.app/receipt/rcpt_VE7F389RSG8PGRNAL9CWENU2SN`.
+
+Before the setup, we tried it on a fresh copy of the live data on our own computer. It only added new records. On the live database, the first shop's records were the same before and after, apart from new payment-check progress notes. The first shop, its invoices, its receipt and its three logins still work. The setting that stops new invoices in the first shop (`CIRCLE_REQUIRE_NEW_INVOICES`) was not turned on. The live website code did not need to change, so it was not redeployed.
 
 Per-network, exact-SAC and router durable indexer routes allow both workspaces to reconcile separately. The existing configured legacy route can inherit its old cursor; a new Circle workspace gets its own cursor starting at provisioning. Keep the old worker active for old invoices and receipts. Reports and CSV carry the exact asset identity; the two stores cannot read one another's invoices. Refund requests must match the verified invoice issuer and payment asset. The shared legacy automated payout key cannot submit Circle workspace refunds.
 
