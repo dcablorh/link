@@ -42,7 +42,7 @@ export function InvoiceActions({
 
   return (
     <div className="space-y-3">
-      {publicUrl ? (
+      {publicUrl && ["open", "partially_paid"].includes(status) ? (
         <div className="flex flex-wrap items-center gap-2">
           <CopyButton value={publicUrl} label="Copy payment link" />
           {wAddress ? <CopyButton value={wAddress} label="Copy W address" /> : null}

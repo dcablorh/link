@@ -1,4 +1,5 @@
-import { Badge, Card, EmptyState, Money, PageHeader } from "@sottolink/ui";
+import Link from "next/link";
+import { Badge, Card, EmptyState, LinkButton, Money, PageHeader } from "@sottolink/ui";
 import { can } from "@sottolink/domain";
 import { getDb, listExceptions } from "@sottolink/db";
 import { requireSession, sessionActor } from "@/lib/auth";
@@ -21,7 +22,7 @@ export default async function ExceptionsPage() {
         subtitle="Payments that could not be matched cleanly. Held amounts are never credited to another invoice."
       />
       {exceptions.length === 0 ? (
-        <EmptyState title="No exceptions" body="Every payment we observed matched an open invoice with the right asset and reference." />
+        <EmptyState title="No actionable exceptions" body="There are no records awaiting exception review. Unallocated or wrong-destination events may still be visible in Payments; they are not credited to another invoice." action={<LinkButton as={Link} href="/payments" variant="secondary">Review payment ledger</LinkButton>} />
       ) : (
         <div className="space-y-6">
           <section aria-label="Open exceptions">

@@ -7,8 +7,8 @@ import { inputClass } from "@sottolink/ui";
 
 const DEMO_USERS = [
   { email: "owner@sottolink.test", label: "Ama · Owner", note: "Full access, refund approval, settings" },
-  { email: "cashier@sottolink.test", label: "Kofi · Cashier", note: "POS and invoices only" },
-  { email: "accountant@sottolink.test", label: "Adjoa · Accountant", note: "Reports, exceptions, read-only" },
+  { email: "cashier@sottolink.test", label: "Kofi · Cashier", note: "POS, invoices, catalog and payment review" },
+  { email: "accountant@sottolink.test", label: "Adjoa · Accountant", note: "Reports, reconciliation and refund history" },
 ];
 
 export default function LoginPage() {

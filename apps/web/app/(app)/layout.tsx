@@ -1,8 +1,10 @@
 import type { ReactNode } from "react";
-import { requireSession } from "@/lib/auth";
+import { localWorkScope, requireSession } from "@/lib/auth";
 import { SidebarNav, MobileNav, type NavItem } from "@/components/Nav";
 import { BrandMark } from "@/components/BrandIcon";
 import { LogoutButton } from "@/components/LogoutButton";
+
+import { WorkspaceWorkProvider } from "@/components/WorkspaceWork";
 
 const NAV_BY_ROLE: Record<string, NavItem[]> = {
   owner: [
@@ -37,8 +39,10 @@ const NAV_BY_ROLE: Record<string, NavItem[]> = {
 
 export default async function AppLayout({ children }: { children: ReactNode }) {
   const session = await requireSession();
+  const scope = await localWorkScope(session);
   const items = NAV_BY_ROLE[session.role] ?? NAV_BY_ROLE.owner!;
   return (
+    <WorkspaceWorkProvider key={scope} scope={scope}>
     <div className="workspace-shell flex min-h-screen">
       <a href="#workspace-content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-50 focus:rounded-ctl focus:bg-charcoal focus:px-4 focus:py-3 focus:text-white">Skip to workspace content</a>
       <SidebarNav items={items} />
@@ -61,5 +65,6 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
       </div>
       <MobileNav items={items} />
     </div>
+    </WorkspaceWorkProvider>
   );
 }

@@ -1,7 +1,7 @@
 import "server-only";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { randomBytes } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { getDb, getSessionInfo, type SessionInfo } from "@sottolink/db";
 import type { Actor } from "@sottolink/domain";
 
@@ -43,4 +43,10 @@ export function cookieOptions(maxAgeSeconds: number, httpOnly: boolean) {
     path: "/",
     maxAge: maxAgeSeconds,
   };
+}
+
+/** A storage namespace, not a session identifier or bearer credential. */
+export async function localWorkScope(session: SessionInfo): Promise<string> {
+  const token = (await cookies()).get(SESSION_COOKIE)?.value ?? "";
+  return createHash("sha256").update(JSON.stringify(["sottolink-work-v1", token, session.userId, session.merchantId, session.storeId, session.role])).digest("hex");
 }

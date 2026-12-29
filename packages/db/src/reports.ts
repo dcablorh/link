@@ -218,7 +218,7 @@ export async function getDailyReport(
       localInvoicedEstimateMinor: totalLocal.toString(),
     },
     notes:
-      "Settled and refund amounts are base units (USDC has 7 decimals for credit assets, 7 for XLM). Local invoiced totals are merchant-facing estimates in minor units and are not settled fiat. Dates use the store timezone.",
+      "Settled and refund amounts are base units (USDC has 7 decimals for credit assets, 7 for XLM). Gross local invoiced totals include all invoices created, including drafts and cancelled invoices; estimates are in minor units and are not settled fiat. Dates use the store timezone.",
   };
 }
 

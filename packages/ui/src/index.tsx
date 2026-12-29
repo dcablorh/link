@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes, ReactNode } from "react";
+import type { ButtonHTMLAttributes, ElementType, ReactNode } from "react";
 
 export function cx(...parts: Array<string | false | null | undefined>): string {
   return parts.filter(Boolean).join(" ");
@@ -78,12 +78,14 @@ export function Button({
 }
 
 export function LinkButton({
+  as: Component = "a",
   href,
   variant = "primary",
   size = "md",
   className,
   children,
 }: {
+  as?: ElementType;
   href: string;
   variant?: "primary" | "secondary" | "ghost" | "danger";
   size?: "sm" | "md";
@@ -100,9 +102,9 @@ export function LinkButton({
     danger: "border border-danger/30 bg-surface text-danger hover:bg-danger/5",
   };
   return (
-    <a href={href} className={cx(base, sizes[size], variants[variant], className)}>
+    <Component href={href} className={cx(base, sizes[size], variants[variant], className)}>
       {children}
-    </a>
+    </Component>
   );
 }
 

@@ -62,3 +62,19 @@ missing. Words used below:
 
 See [HANDOFF.md](HANDOFF.md) for setup notes, [STELLAR_2026.md](STELLAR_2026.md) for Stellar
 evidence and [COMPATIBILITY.md](COMPATIBILITY.md) for versions and limits.
+
+## Persona QA fixes (29 December 2026)
+
+- All 84 unit tests pass across web, domain, Stellar helpers, database and worker
+  (26 new workflow checks). TypeScript checks pass in all six packages, and the
+  production Next.js build succeeds.
+- The local disposable-database browser checks cover disabled invalid invoice
+  submission, exact invoice arithmetic, private unsaved fields across workspace
+  navigation and session isolation; POS SKU search, unique quick-sale controls,
+  retained cart after navigation/reload and logout isolation at 360px; and
+  cancelled invoice payment controls plus accountant report labels.
+- The production-build invoice regression passed; POS and cancellation checks
+  also passed against the development build. Run the persona suite only with a
+  disposable local database and explicit `SOTTOLINK_PERSONA_DISPOSABLE_DB=1`.
+- No live payment, invoice publication, refund, or production data mutation was
+  performed for these fixes; live deployment is a separate verification step.

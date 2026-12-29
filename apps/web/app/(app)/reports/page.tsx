@@ -29,10 +29,11 @@ export default async function ReportsPage() {
         <Stat label="Refunded" value={<Money amount={report.totals.refundsAssetMinor} decimals={7} code={asset} />} />
         <Stat label="Net settled" value={<Money amount={report.totals.netAssetMinor} decimals={7} code={asset} />} />
       </div>
+      <p className="mb-3 text-sm text-muted">Gross invoice estimates include all invoices created in the period, including drafts and cancelled invoices. They are not settled revenue.</p>
       {report.rows.length === 0 ? (
         <EmptyState title="No activity in this period" body="Daily totals appear as invoices are created and payments or refunds are confirmed." />
       ) : (
-        <Card className="overflow-hidden"><ul className="divide-y divide-line lg:hidden" aria-label="Daily reporting records">{report.rows.map(row=><li key={row.date} className="p-4"><div className="flex flex-wrap items-center justify-between gap-2"><p className="font-semibold">{row.date}</p><span className="text-xs text-muted">{row.paymentsCount} payments</span></div><dl className="mt-3 grid grid-cols-2 gap-3 rounded-ctl bg-cloud p-3 text-sm"><div className="min-w-0"><dt className="text-xs text-muted">Net settled</dt><dd className="mt-1 font-semibold"><Money amount={row.netAssetMinor} decimals={7} code={asset}/></dd></div><div className="min-w-0"><dt className="text-xs text-muted">Invoiced estimate</dt><dd className="mt-1 font-semibold"><Money amount={row.localInvoicedEstimateMinor} decimals={2} code={report.localCurrency}/></dd></div></dl></li>)}</ul><div className="hidden overflow-x-auto lg:block" role="region" aria-label="Daily report table" tabIndex={0}>
+        <Card className="overflow-hidden"><ul className="divide-y divide-line lg:hidden" aria-label="Daily reporting records">{report.rows.map(row=><li key={row.date} className="p-4"><div className="flex flex-wrap items-center justify-between gap-2"><p className="font-semibold">{row.date}</p><span className="text-xs text-muted">{row.paymentsCount} payments</span></div><dl className="mt-3 grid grid-cols-2 gap-3 rounded-ctl bg-cloud p-3 text-sm"><div className="min-w-0"><dt className="text-xs text-muted">Net settled</dt><dd className="mt-1 font-semibold"><Money amount={row.netAssetMinor} decimals={7} code={asset}/></dd></div><div className="min-w-0"><dt className="text-xs text-muted">Gross invoiced estimate</dt><dd className="mt-1 font-semibold"><Money amount={row.localInvoicedEstimateMinor} decimals={2} code={report.localCurrency}/></dd></div></dl></li>)}</ul><div className="hidden overflow-x-auto lg:block" role="region" aria-label="Daily report table" tabIndex={0}>
           <table className="w-full text-left text-sm">
             <caption className="sr-only">Daily settlement and invoice totals</caption>
             <thead className="border-b border-line text-muted">
@@ -40,7 +41,7 @@ export default async function ReportsPage() {
                 <th scope="col" className="px-4 py-3">Date</th>
                 <th scope="col" className="px-4 py-3">Payments</th>
                 <th scope="col" className="px-4 py-3">Net settled</th>
-                <th scope="col" className="px-4 py-3">Invoiced estimate</th>
+                <th scope="col" className="px-4 py-3">Gross invoiced estimate</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line">

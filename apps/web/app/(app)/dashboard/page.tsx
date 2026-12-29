@@ -45,10 +45,10 @@ export default async function DashboardPage() {
         subtitle="See your latest invoices and verified payments."
         actions={
           <>
-            {can(actor, "invoice:create") ? <LinkButton href="/invoices/new" variant="primary">
+            {can(actor, "invoice:create") ? <LinkButton as={Link} href="/invoices/new" variant="primary">
               New invoice
             </LinkButton> : null}
-            {can(actor, "pos:operate") ? <LinkButton href="/pos" variant="secondary">
+            {can(actor, "pos:operate") ? <LinkButton as={Link} href="/pos" variant="secondary">
               Open POS
             </LinkButton> : null}
           </>
@@ -107,7 +107,7 @@ export default async function DashboardPage() {
               <EmptyState
                 title="No invoices yet"
                 body="Create your first GHS-priced invoice. Customers pay with the configured Stellar asset."
-                action={can(actor, "invoice:create") ? <LinkButton href="/invoices/new">Create an invoice</LinkButton> : undefined}
+                action={can(actor, "invoice:create") ? <LinkButton as={Link} href="/invoices/new">Create an invoice</LinkButton> : undefined}
               />
             </div>
           ) : (

@@ -33,12 +33,14 @@ interface RefundItem {
 
 export function RefundsClient({
   role,
+  canRequest,
   payments,
   refunds,
   assetDecimals,
   payoutEnabled,
 }: {
   role: string;
+  canRequest: boolean;
   payments: PaymentOption[];
   refunds: RefundItem[];
   assetDecimals: number;
@@ -60,6 +62,7 @@ export function RefundsClient({
     e.preventDefault();
     setError(null);
     setNotice(null);
+    if (!canRequest || busy) return;
     if (!selected) return setError("Select a verified payment to refund against.");
     const minor = parseAmountToMinor(amount, assetDecimals);
     if (!minor || BigInt(minor) <= 0n) return setError(`Enter a valid ${selected.assetCode} amount.`);
@@ -110,11 +113,11 @@ export function RefundsClient({
       {error ? <Notice tone="danger">{error}</Notice> : null}
       {notice ? <Notice tone="success">{notice}</Notice> : null}
 
-      {role === "owner" || role === "cashier" ? (
+      {canRequest ? (
         <Card className="p-5">
           <h2 className="text-base font-semibold">Request a refund</h2>
           <p className="mt-1 text-[13px] text-muted">
-            Refunds must reference a verified payment. Cashiers can only request within their delegated limit; an owner approves every refund.
+            Refunds must reference a verified payment. Refund requests and approval are restricted to authorized owners.
           </p>
           {payments.length === 0 ? (
             <p className="mt-4 text-sm text-muted">No verified payments are available to refund yet.</p>

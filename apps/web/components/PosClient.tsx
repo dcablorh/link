@@ -1,23 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { Badge, Button, Card, Money, Notice, inputClass } from "@sottolink/ui";
 import { ApiError, apiSend, formatGhs, parseAmountToMinor } from "@/lib/client";
 
-interface Product {
-  id: string;
-  name: string;
-  priceMinor: string;
-  active: boolean;
-}
-
-interface CartItem {
-  key: string;
-  name: string;
-  priceMinor: string;
-  quantity: number;
-}
+import { useWorkspaceWork } from "./WorkspaceWork";
+import { blankCartWork, POS_MAX_ITEMS, POS_MAX_QUANTITY, productMatches, staleCartItems, type CartItem, type CartProduct } from "@/lib/work-drafts";
+type Product = CartProduct;
 
 interface ShiftInfo {
   id: string;
@@ -55,9 +45,13 @@ export function PosClient({
   shift: ShiftInfo | null;
   contractConfigured: boolean;
 }) {
-  const [products, setProducts] = useState(initialProducts);
+  const products = initialProducts;
+  const { cart: work, updateCart, cartReady, cartStored, sessionCurrent, posBusy, startPos, finishPos } = useWorkspaceWork();
   const [query, setQuery] = useState("");
-  const [cart, setCart] = useState<CartItem[]>([]);
+  const cart = work.items;
+  const setCart = (update: (items: CartItem[]) => CartItem[]) => updateCart(prev => prev.checkoutPending ? prev : ({ ...prev, items: update(prev.items) }));
+  const checkoutLock = useRef(false);
+  const actionLock = useRef(false);
   const [quickAmount, setQuickAmount] = useState("");
   const [shift, setShift] = useState(initialShift);
   const [busy, setBusy] = useState<string | null>(null);
@@ -113,82 +107,104 @@ export function PosClient({
   }, [checkout]);
 
   const filtered = useMemo(
-    () => products.filter((p) => p.active && p.name.toLowerCase().includes(query.trim().toLowerCase())),
+    () => products.filter(p => productMatches(p, query)),
     [products, query],
   );
   const cartTotal = cart.reduce((sum, item) => sum + BigInt(item.priceMinor) * BigInt(item.quantity), 0n);
 
+  const stale = staleCartItems(cart, products);
+  const editDisabled = !cartReady || posBusy || work.checkoutPending || busy !== null;
+  const newKey = () => typeof crypto.randomUUID === "function" ? crypto.randomUUID() : `line-${Date.now()}-${Math.random()}`;
   function addProduct(product: Product) {
-    if (!product.active) return;
-    setCart((prev) => {
-      const existing = prev.find((i) => i.name === product.name && i.priceMinor === product.priceMinor);
+    if (!product.active || editDisabled || !sessionCurrent()) return;
+    setError(null);
+    setCart(prev => {
+      const existing = prev.find(i => i.productId === product.id && i.priceMinor === product.priceMinor && i.name === product.name);
       if (existing) {
-        return prev.map((i) => (i.key === existing.key ? { ...i, quantity: i.quantity + 1 } : i));
+        if (existing.quantity >= POS_MAX_QUANTITY) { setError("A cart line can have at most 1,000 units."); return prev; }
+        return prev.map(i => i.key === existing.key ? { ...i, quantity: i.quantity + 1 } : i);
       }
-      return [...prev, { key: `${product.id}-${Date.now()}`, name: product.name, priceMinor: product.priceMinor, quantity: 1 }];
+      if (prev.length >= POS_MAX_ITEMS) { setError("A cart can have at most 50 line items."); return prev; }
+      return [...prev, { key: newKey(), productId: product.id, name: product.name, priceMinor: product.priceMinor, quantity: 1 }];
     });
   }
 
   function addQuickAmount() {
+    if (editDisabled || !sessionCurrent()) return;
     const minor = parseAmountToMinor(quickAmount, 2);
-    if (!minor || BigInt(minor) <= 0n) {
-      setError("Enter an amount like 25 or 25.50");
-      return;
-    }
+    if (!minor || BigInt(minor) <= 0n) { setError("Enter an amount like 25 or 25.50"); return; }
+    if (cart.length >= POS_MAX_ITEMS) { setError("A cart can have at most 50 line items."); return; }
     setError(null);
-    setCart((prev) => [...prev, { key: `custom-${Date.now()}`, name: "Custom sale", priceMinor: minor, quantity: 1 }]);
+    setCart(prev => prev.length >= POS_MAX_ITEMS ? prev : [...prev, { key: newKey(), productId: null, name: "Custom sale", priceMinor: minor, quantity: 1 }]);
     setQuickAmount("");
   }
 
   function keypad(key: string) {
+    if (editDisabled) return;
     if (key === "C") return setQuickAmount("");
-    if (key === "." && quickAmount.includes(".")) return;
-    if (quickAmount.length >= 10) return;
-    setQuickAmount((prev) => prev + key);
+    setQuickAmount(prev => {
+      if (key === "." && prev.includes(".") || prev.length >= 10) return prev;
+      return prev + key;
+    });
   }
 
   async function startShift() {
+    if (posBusy || actionLock.current || checkoutLock.current || !sessionCurrent()) return;
+    const opening = parseAmountToMinor(floatInput, 2);
+    if (opening === null) { setError("Enter a valid opening float (GHS)."); return; }
+    actionLock.current = true;
     setError(null);
     setBusy("start");
     try {
       const result = await apiSend<{ shift: { id: string; openedAt: string } }>("/api/shifts", "POST", {
         storeId: "current",
-        openingFloatMinor: parseAmountToMinor(floatInput, 2) ?? "0",
+        openingFloatMinor: opening,
       });
       setShift({ id: result.shift.id, openedAt: result.shift.openedAt, confirmedMinor: "0", paymentsCount: 0 });
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Could not start the shift.");
     } finally {
+      actionLock.current = false;
       setBusy(null);
     }
   }
 
   async function endShift() {
-    if (!shift) return;
+    if (!shift || posBusy || actionLock.current || checkoutLock.current || !sessionCurrent()) return;
+    const counted = parseAmountToMinor(countedInput || "0", 2);
+    if (counted === null) { setError("Enter a valid cash counted amount (GHS)."); return; }
+    actionLock.current = true;
     setError(null);
     setBusy("end");
     try {
       await apiSend(`/api/shifts/${shift.id}/end`, "POST", {
-        closingCountedMinor: parseAmountToMinor(countedInput || "0", 2) ?? "0",
+        closingCountedMinor: counted,
       });
       setShift(null);
       setNotice("Shift closed. Totals are reconciled to verified ledger events.");
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Could not end the shift.");
     } finally {
+      actionLock.current = false;
       setBusy(null);
     }
   }
 
   async function takePayment() {
+    if (checkoutLock.current || actionLock.current || editDisabled || !sessionCurrent()) return;
     setError(null);
     setNotice(null);
-    if (!online) {
-      setError("You are offline. Drafts are allowed, but payment confirmation requires network evidence.");
-      return;
-    }
-    if (cart.length === 0) {
-      setError("Add an item or a custom amount first.");
+    if (!online) { setError("You are offline. Payment confirmation requires network evidence."); return; }
+    if (!contractConfigured || stale.length > 0 || cart.length === 0 || cartTotal <= 0n) { setError("Review the cart and routing configuration first."); return; }
+    if (!startPos()) return;
+    checkoutLock.current = true;
+    // Record the pending marker before network submission, so refresh/re-entry
+    // cannot silently start a second checkout after an ambiguous response.
+    if (!updateCart(prev => ({ ...prev, checkoutPending: true }))) {
+      updateCart(prev => ({ ...prev, checkoutPending: false }));
+      checkoutLock.current = false;
+      finishPos();
+      setError("Could not save checkout recovery information. Enable tab storage before continuing.");
       return;
     }
     setBusy("checkout");
@@ -200,11 +216,17 @@ export function PosClient({
         discountMinor: "0",
         taxRateBps: 0,
       });
+      if (!sessionCurrent()) return;
+      updateCart(() => blankCartWork());
       setCheckout({ ...result, invoice: { ...result.invoice, publicUrl: new URL(result.payPath, window.location.origin).href } });
-      setCart([]);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Could not create the checkout.");
+      // The API creates a draft before it publishes and obtains the quote.
+      // Even an error response can therefore leave an invoice behind. Keep the
+      // pending marker until a merchant checks history and explicitly resumes.
+      setError(err instanceof ApiError ? err.message : "Could not confirm the checkout.");
     } finally {
+      checkoutLock.current = false;
+      finishPos();
       setBusy(null);
     }
   }
@@ -223,6 +245,9 @@ export function PosClient({
 
       {error ? <Notice tone="danger">{error}</Notice> : null}
       {notice ? <Notice tone="success">{notice}</Notice> : null}
+      {!cartStored ? <Notice tone="warning">The cart stays in this workspace, but browser storage is unavailable. Refreshing or closing this tab may discard it; checkout requires recovery storage.</Notice> : null}
+      {work.checkoutPending && !posBusy && busy !== "checkout" ? <div className="space-y-2"><Notice tone="warning">A previous checkout may already exist. Check invoices before trying another checkout.</Notice><div className="flex flex-wrap gap-2"><Link href="/invoices" className="inline-flex min-h-11 items-center px-3 font-semibold text-accent underline">Check invoices</Link><Button variant="secondary" onClick={() => { updateCart(prev => ({ ...prev, checkoutPending: false })); setError(null); }}>I checked; resume cart</Button></div></div> : null}
+      {stale.length > 0 ? <Notice tone="warning">Some catalog prices or products changed. Remove outdated items and add them again before taking a payment.</Notice> : null}
 
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="min-w-0 space-y-4 lg:col-span-2">
@@ -269,7 +294,7 @@ export function PosClient({
               className={inputClass + " sm:w-56"}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search products…"
+              placeholder="Search name or SKU…"
             />
           </div>
           {filtered.length === 0 ? (
@@ -281,9 +306,10 @@ export function PosClient({
                   key={p.id}
                   type="button"
                   onClick={() => addProduct(p)}
+                  disabled={editDisabled}
                   className="product-tile sl-control flex min-h-[64px] items-center justify-between gap-3 rounded-[16px] border border-line bg-surface px-3 text-left hover:border-accent/40 focus-visible:ring-2 focus-visible:ring-accent"
                 >
-                  <span className="flex min-w-0 items-center gap-2 text-sm font-medium"><span aria-hidden="true" className="grid h-8 w-8 shrink-0 place-items-center rounded-[10px] bg-cloud text-accent"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M4 8l8-4 8 4v8l-8 4-8-4V8Z M4 8l8 4 8-4M12 12v8"/></svg></span>{p.name}</span>
+                  <span className="flex min-w-0 items-center gap-2 text-sm font-medium"><span aria-hidden="true" className="grid h-8 w-8 shrink-0 place-items-center rounded-[10px] bg-cloud text-accent"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M4 8l8-4 8 4v8l-8 4-8-4V8Z M4 8l8 4 8-4M12 12v8"/></svg></span><span>{p.name}{p.sku ? <span className="block text-xs text-muted">{p.sku}</span> : null}</span></span>
                   <Money amount={p.priceMinor} decimals={2} code="GHS" />
                 </button>
               ))}
@@ -296,8 +322,8 @@ export function PosClient({
           <h2 className="text-base font-semibold">Quick amount</h2>
           <p className="mt-1 text-[13px] text-muted">Enter a custom GHS amount or use the keypad.</p>
           <div className="mt-2 flex items-center gap-2">
-            <input aria-label="Quick amount in GHS" className={inputClass} inputMode="decimal" value={quickAmount} onChange={(e) => setQuickAmount(e.target.value)} placeholder="0.00" />
-            <Button variant="secondary" onClick={addQuickAmount}>Add</Button>
+            <input aria-label="Quick amount in GHS" className={inputClass} inputMode="decimal" disabled={editDisabled} value={quickAmount} onChange={(e) => setQuickAmount(e.target.value)} placeholder="0.00" />
+            <Button variant="secondary" onClick={addQuickAmount} disabled={editDisabled}>Add</Button>
           </div>
           <div className="mt-2 grid grid-cols-3 gap-2">
             {["1", "2", "3", "4", "5", "6", "7", "8", "9", ".", "0", "C"].map((k) => (
@@ -305,6 +331,7 @@ export function PosClient({
                 key={k}
                 type="button"
                 onClick={() => keypad(k)}
+                disabled={editDisabled}
                 className="sl-control min-h-[48px] rounded-ctl border border-line bg-surface text-lg font-medium text-ink hover:bg-canvas active:bg-accent/10"
               >
                 {k}
@@ -377,10 +404,11 @@ export function PosClient({
             <p className="mt-2 text-sm text-muted">Cart is empty.</p>
           ) : (
             <ul className="mt-2 flex-1 space-y-2">
-              {cart.map((item) => (
+              {cart.map((item, index) => (
                 <li key={item.key} className="flex items-center justify-between gap-2 text-sm">
                   <span className="min-w-0">
                     <span className="block truncate font-medium">{item.name}</span>
+                    {stale.some(entry => entry.key === item.key) ? <span className="block text-xs text-danger">Outdated — remove and add again</span> : null}
                     <span className="text-[12px] text-muted">
                       <Money amount={item.priceMinor} decimals={2} code="GHS" /> × {item.quantity}
                     </span>
@@ -388,7 +416,8 @@ export function PosClient({
                   <span className="flex items-center gap-1">
                     <button
                       type="button"
-                      aria-label={`Decrease ${item.name}`}
+                      aria-label={`Decrease ${item.name}, ${formatGhs(item.priceMinor)} GHS, line ${index + 1}`}
+                      disabled={editDisabled}
                       className="sl-control h-11 w-11 rounded-ctl border border-line bg-surface text-ink hover:bg-cloud"
                       onClick={() =>
                         setCart((prev) =>
@@ -400,9 +429,10 @@ export function PosClient({
                     </button>
                     <button
                       type="button"
-                      aria-label={`Increase ${item.name}`}
+                      aria-label={`Increase ${item.name}, ${formatGhs(item.priceMinor)} GHS, line ${index + 1}`}
+                      disabled={editDisabled || item.quantity >= POS_MAX_QUANTITY}
                       className="sl-control h-11 w-11 rounded-ctl border border-line bg-surface text-ink hover:bg-cloud"
-                      onClick={() => setCart((prev) => prev.map((i) => (i.key === item.key ? { ...i, quantity: i.quantity + 1 } : i)))}
+                      onClick={() => setCart((prev) => prev.map((i) => (i.key === item.key ? { ...i, quantity: Math.min(POS_MAX_QUANTITY, i.quantity + 1) } : i)))}
                     >
                       +
                     </button>
@@ -416,11 +446,11 @@ export function PosClient({
               <span>Total</span>
               <span className="tabular-nums">{formatGhs(cartTotal.toString())} GHS</span>
             </div>
-            <Button className="mt-3 w-full" onClick={takePayment} disabled={!online || !contractConfigured || busy !== null || cart.length === 0}>
+            <Button className="mt-3 w-full" onClick={takePayment} disabled={!online || !contractConfigured || editDisabled || !cartStored || stale.length > 0 || cart.length === 0 || cartTotal <= 0n}>
               {busy === "checkout" ? "Creating checkout…" : "Take payment"}
             </Button>
             {cart.length > 0 ? (
-              <button type="button" onClick={() => setCart([])} className="sl-control mt-2 min-h-11 w-full rounded-ctl text-[13px] text-muted underline underline-offset-2 hover:bg-cloud">
+              <button type="button" disabled={editDisabled} onClick={() => setCart(() => [])} className="sl-control mt-2 min-h-11 w-full rounded-ctl text-[13px] text-muted underline underline-offset-2 hover:bg-cloud">
                 Clear cart
               </button>
             ) : null}

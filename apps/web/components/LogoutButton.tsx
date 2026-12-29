@@ -3,6 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
+import { useWorkspaceWork } from "./WorkspaceWork";
+
 function csrfToken(): string {
   if (typeof document === "undefined") return "";
   const match = document.cookie.match(/(?:^|;\s*)sl_csrf=([^;]+)/);
@@ -11,6 +13,7 @@ function csrfToken(): string {
 
 export function LogoutButton() {
   const router = useRouter();
+  const { clearWork } = useWorkspaceWork();
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   async function logout() {
@@ -22,6 +25,7 @@ export function LogoutButton() {
         headers: { "x-csrf-token": csrfToken() },
       });
       if (!response.ok) throw new Error("Could not sign out");
+      clearWork();
       router.push("/login");
       router.refresh();
     } catch {

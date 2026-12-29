@@ -25,8 +25,8 @@ const workflow=[
 ];
 const roles=[
  {initial:"A",role:"Business owner",label:"Keep the whole store in view",body:"Manage invoices, payments, catalog and operational settings. Review exceptions and approve refunds against verified payments.",tasks:["See the store’s settlement overview","Approve or reject refund requests","Manage scoped API keys"]},
- {initial:"K",role:"Cashier",label:"Move the line along",body:"Build a cart from the catalog, enter amounts, open a customer checkout and manage a shift without navigating the owner’s controls.",tasks:["Start and close a shift","Prepare a checkout from the cart","See invoice and payment status"]},
- {initial:"A",role:"Accountant",label:"Give every payment a paper trail",body:"Review incoming payments and exceptions, trace transaction references, and download settlement reports without creating invoices.",tasks:["Review the reconciliation queue","Read invoices and verified payments","Export the daily report"]},
+ {initial:"K",role:"Cashier",label:"Move the line along",body:"Manage the sales catalog, build a cart, open a customer checkout and manage a shift without accessing owner-only controls.",tasks:["Start and close a shift","Prepare a checkout from the cart","Manage products and see payment status"]},
+ {initial:"A",role:"Accountant",label:"Give every payment a paper trail",body:"Review incoming payments, resolve exceptions, trace transaction references and download settlement reports without creating invoices.",tasks:["Review the reconciliation queue","Read invoices and verified payments","Export the daily report"]},
 ];
 const faq=[
  ["What does SottoLink do?","It helps a merchant create an invoice, share a Stellar checkout, and match finalized transfers to the correct invoice. Payments that cannot be matched cleanly remain visible for review."],

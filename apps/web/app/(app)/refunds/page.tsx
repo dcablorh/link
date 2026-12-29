@@ -1,5 +1,5 @@
 import { Card, PageHeader } from "@sottolink/ui";
-import { assertCan, DomainError } from "@sottolink/domain";
+import { can } from "@sottolink/domain";
 import { getDb, getStore, listPayments, listRefunds } from "@sottolink/db";
 import { requireSession, sessionActor } from "@/lib/auth";
 import { refundView } from "@/lib/view";
@@ -10,19 +10,15 @@ export const dynamic = "force-dynamic";
 export default async function RefundsPage() {
   const session = await requireSession();
   const actor = sessionActor(session);
-  const db = await getDb();
-  try {
-    assertCan(actor, "refund:read");
-  } catch (err) {
+  if (!can(actor, "refund:read")) {
     return (
       <div>
         <PageHeader eyebrow="Settlement / Refunds" title="Refunds" />
-        <Card className="p-6 text-sm text-muted">
-          {err instanceof DomainError ? err.message : "You do not have access to refunds."}
-        </Card>
+        <Card className="p-6 text-sm text-muted">Refund access is not available for this account. Ask a store owner to review any refund request.</Card>
       </div>
     );
   }
+  const db = await getDb();
   const store = await getStore(db, session.storeId, session.merchantId);
   const refunds = (await listRefunds(db, actor)).map(refundView);
   const payments = (await listPayments(db, actor, 200))
@@ -47,6 +43,7 @@ export default async function RefundsPage() {
       />
       <RefundsClient
         role={session.role}
+        canRequest={can(actor, "refund:create")}
         payments={payments}
         refunds={refunds}
         assetDecimals={7}

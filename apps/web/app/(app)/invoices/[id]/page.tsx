@@ -56,7 +56,7 @@ export default async function InvoiceDetailPage({ params }: { params: Promise<{ 
             <EmptyState
               title="We could not find this invoice"
               body="This invoice does not exist in your store or may have been created in a different environment."
-              action={<LinkButton href="/invoices">Back to invoices</LinkButton>}
+              action={<LinkButton as={Link} href="/invoices">Back to invoices</LinkButton>}
             />
           </Card>
         </div>
@@ -77,13 +77,13 @@ export default async function InvoiceDetailPage({ params }: { params: Promise<{ 
   const host = head.get("x-forwarded-host") ?? head.get("host") ?? "localhost:3000";
   const proto = head.get("x-forwarded-proto") ?? "http";
   const baseUrl = `${proto}://${host}`;
-  const payable = ["open", "partially_paid", "expired"].includes(invoice.status);
-  const publicUrl = invoice.status === "draft" ? null : `${baseUrl}/pay/${invoice.publicToken}`;
+  const payable = ["open", "partially_paid"].includes(invoice.status);
+  const publicUrl = payable ? `${baseUrl}/pay/${invoice.publicToken}` : null;
   const qr = publicUrl ? await QRCode.toDataURL(publicUrl, { width: 240, margin: 1 }) : null;
 
   let wAddress: string | null = null;
   let routingError: string | null = null;
-  if (invoice.contractId) {
+  if (invoice.contractId && payable) {
     try {
       wAddress = encodeMuxedContractAddress(invoice.contractId, invoice.invoiceSeq);
     } catch {
@@ -252,6 +252,14 @@ export default async function InvoiceDetailPage({ params }: { params: Promise<{ 
                   body="Publish the invoice to generate its payment link and CAP-84 routing address."
                 />
               </div>
+            ) : !payable ? (
+              <div className="mt-3">
+                <EmptyState
+                  title={invoice.status === "paid" ? "Payment complete" : "Payment link closed"}
+                  body={invoice.status === "paid" ? "This invoice is already paid. Share the verified receipt rather than requesting payment again." : "This invoice cannot accept new payments. Do not send the old payment link, routing address or QR code."}
+                />
+                {invoice.status === "paid" ? <LinkButton href={`/pay/${invoice.publicToken}`} variant="secondary" className="mt-3 w-full">View customer payment status</LinkButton> : null}
+              </div>
             ) : (
               <>
                 {qr ? (
@@ -280,7 +288,7 @@ export default async function InvoiceDetailPage({ params }: { params: Promise<{ 
                 </div>
               </>
             )}
-            {invoice.status === "draft" ? (
+            {!payable && ["draft", "expired"].includes(invoice.status) ? (
               <div className="mt-4">
                 <InvoiceActions invoiceId={invoice.id} status={invoice.status} publicUrl={null} wAddress={null} canWrite={canWrite} />
               </div>

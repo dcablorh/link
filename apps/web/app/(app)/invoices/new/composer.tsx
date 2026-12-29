@@ -1,164 +1,88 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Button, Card, Field, Notice, PageHeader, inputClass } from "@sottolink/ui";
 import { ApiError, apiSend, formatGhs, parseAmountToMinor } from "@/lib/client";
 
-interface DraftLine {
-  key: number;
-  description: string;
-  quantity: string;
-  unitPrice: string;
-  discount: string;
-}
-
-function blankLine(key: number): DraftLine {
-  return { key, description: "", quantity: "1", unitPrice: "", discount: "" };
-}
-
-interface PreviewLine {
-  description: string;
-  net: bigint;
-  gross: bigint;
-  discount: bigint;
-}
-
-function preview(lines: DraftLine[], invoiceDiscount: string, taxRate: string) {
-  const result: { lines: PreviewLine[]; subtotal: bigint; discount: bigint; tax: bigint; total: bigint; error: string | null } = {
-    lines: [],
-    subtotal: 0n,
-    discount: 0n,
-    tax: 0n,
-    total: 0n,
-    error: null,
-  };
-  let lineDiscounts = 0n;
-  let subtotal = 0n;
-  for (let i = 0; i < lines.length; i++) {
-    const l = lines[i]!;
-    const unit = parseAmountToMinor(l.unitPrice);
-    const qty = Number(l.quantity);
-    const disc = l.discount.trim() === "" ? "0" : parseAmountToMinor(l.discount);
-    if (!l.description.trim()) {
-      result.error = `Line ${i + 1}: add a description`;
-      break;
-    }
-    if (!Number.isInteger(qty) || qty < 1) {
-      result.error = `Line ${i + 1}: quantity must be a whole number of at least 1`;
-      break;
-    }
-    if (unit === null) {
-      result.error = `Line ${i + 1}: enter a valid price (e.g. 180 or 180.50)`;
-      break;
-    }
-    if (disc === null) {
-      result.error = `Line ${i + 1}: enter a valid discount`;
-      break;
-    }
-    const unitMinor = BigInt(unit);
-    const gross = unitMinor * BigInt(qty);
-    const discountMinor = BigInt(disc);
-    if (discountMinor > gross) {
-      result.error = `Line ${i + 1}: discount cannot exceed the line total`;
-      break;
-    }
-    subtotal += gross;
-    lineDiscounts += discountMinor;
-    result.lines.push({ description: l.description, gross, discount: discountMinor, net: gross - discountMinor });
-  }
-  const invDisc = invoiceDiscount.trim() === "" ? "0" : parseAmountToMinor(invoiceDiscount);
-  if (invDisc === null) {
-    result.error = "Enter a valid invoice discount";
-  }
-  const taxMinor = parseAmountToMinor(taxRate);
-  const taxBps = taxMinor === null ? NaN : Number(taxMinor);
-  if (!Number.isInteger(taxBps) || taxBps < 0 || taxBps > 10000) {
-    result.error = "Tax rate must be between 0 and 100%, with up to two decimal places";
-  }
-  result.subtotal = subtotal;
-  result.discount = lineDiscounts;
-  if (!result.error) {
-    const invDiscountMinor = BigInt(invDisc ?? "0");
-    if (invDiscountMinor > subtotal - lineDiscounts) {
-      result.error = "Invoice discount cannot exceed the discounted subtotal";
-    } else {
-      const taxable = subtotal - lineDiscounts - invDiscountMinor;
-      const tax = (taxable * BigInt(taxBps) + 5000n) / 10000n;
-      result.tax = tax;
-      result.total = taxable + tax;
-      result.discount = lineDiscounts + invDiscountMinor;
-    }
-  }
-  return result;
-}
+import { useWorkspaceWork } from "@/components/WorkspaceWork";
+import { blankInvoiceWork, blankLine, hasUnsavedInvoice, type DraftLine, type InvoiceWork } from "@/lib/work-drafts";
+import { MAX_INVOICE_LINES, previewInvoice } from "@/lib/invoice-preview";
 
 export function InvoiceComposer({ storeId, currency }: { storeId: string; currency: string }) {
   const router = useRouter();
-  const [customerName, setCustomerName] = useState("");
-  const [customerContact, setCustomerContact] = useState("");
-  const [dueAt, setDueAt] = useState("");
-  const [taxRate, setTaxRate] = useState("0");
-  const [invoiceDiscount, setInvoiceDiscount] = useState("");
-  const [notes, setNotes] = useState("");
-  const nextKey = useRef(2);
-  const [lines, setLines] = useState<DraftLine[]>([blankLine(1)]);
+  const { invoice, setInvoice, sessionCurrent, invoiceBusy: pending, startInvoice, finishInvoice } = useWorkspaceWork();
+  const { customerName, customerContact, dueAt, taxRate, invoiceDiscount, notes, lines, savedDraftId, uncertain } = invoice;
+  const setValue = <K extends keyof InvoiceWork>(field: K, value: InvoiceWork[K]) => setInvoice(prev => ({ ...prev, [field]: value }));
   const [error, setError] = useState<string | null>(null);
-  const [savedDraftId, setSavedDraftId] = useState<string | null>(null);
-  const [pending, setPending] = useState<"draft" | "publish" | null>(null);
+  const [touched, setTouched] = useState<Record<string, boolean>>({});
+  const mounted = useRef(true);
+  useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
 
-  const calc = useMemo(() => preview(lines, invoiceDiscount, taxRate), [lines, invoiceDiscount, taxRate]);
-
+  const calc = useMemo(() => previewInvoice(lines, invoiceDiscount, taxRate), [lines, invoiceDiscount, taxRate]);
+  const dirty = hasUnsavedInvoice(invoice);
+  const disabled = pending !== null || savedDraftId !== null || uncertain;
   function updateLine(key: number, patch: Partial<DraftLine>) {
-    setLines((prev) => prev.map((l) => (l.key === key ? { ...l, ...patch } : l)));
+    setInvoice(prev => ({ ...prev, lines: prev.lines.map(line => line.key === key ? { ...line, ...patch } : line) }));
+    setError(null);
   }
+  function fieldError(id: string, value: string) {
+    return calc.errors[id] && (value !== "" || touched[id]) ? calc.errors[id] : undefined;
+  }
+  function validationProps(id: string, value: string) {
+    const invalid = fieldError(id, value);
+    return { "aria-invalid": invalid ? true : undefined, "aria-describedby": invalid ? `${id}-error` : undefined, onBlur: () => setTouched(prev => ({ ...prev, [id]: true })) };
+  }
+  function validationMessage(id: string, value: string) {
+    const message = fieldError(id, value);
+    return message ? <p id={`${id}-error`} className="mt-1 text-[13px] text-danger">{message}</p> : null;
+  }
+  const money = (value: bigint) => calc.error ? "—" : `${formatGhs(value.toString())} ${currency}`;
 
   async function save(publish: boolean) {
-    if (savedDraftId || pending) return;
+    if (savedDraftId || uncertain || pending || calc.error || (publish && calc.total <= 0n)) return;
+    if (!sessionCurrent()) { setError("Your sign-in changed. Reopen the workspace before saving."); return; }
+    if (!startInvoice(publish ? "publish" : "draft")) return;
     setError(null);
-    if (calc.error) {
-      setError(calc.error);
-      return;
-    }
-    if (lines.some((l) => !l.description.trim() || !l.unitPrice.trim())) {
-      setError("Each line needs a description and a price.");
-      return;
-    }
-    setPending(publish ? "publish" : "draft");
+    // Preserve the uncertainty marker in workspace memory if the user navigates
+    // away during creation. A known server ID must never create a second draft.
+    setValue("uncertain", true);
+    let createdId: string | null = null;
     try {
       const payload = {
-        storeId,
-        customerName: customerName.trim() || undefined,
-        customerContact: customerContact.trim() || undefined,
+        storeId, customerName: customerName.trim() || undefined, customerContact: customerContact.trim() || undefined,
         localCurrency: currency,
-        lines: lines.map((l) => ({
-          description: l.description.trim(),
-          quantity: Number(l.quantity),
-          unitPriceMinor: parseAmountToMinor(l.unitPrice)!,
-          discountMinor: l.discount.trim() ? parseAmountToMinor(l.discount)! : "0",
-        })),
+        lines: lines.map((l) => ({ description: l.description.trim(), quantity: Number(l.quantity), unitPriceMinor: parseAmountToMinor(l.unitPrice)!, discountMinor: l.discount.trim() ? parseAmountToMinor(l.discount)! : "0" })),
         discountMinor: invoiceDiscount.trim() ? parseAmountToMinor(invoiceDiscount)! : "0",
         taxRateBps: Number(parseAmountToMinor(taxRate)),
         dueAt: dueAt ? new Date(dueAt + "T23:59:00").toISOString() : undefined,
         notes: notes.trim() || undefined,
       };
       const created = await apiSend<{ invoice: { id: string } }>("/api/invoices", "POST", payload);
+      createdId = created.invoice.id;
+      // Clear private input once server creation is confirmed, retaining only a
+      // recovery link for the follow-on publish step.
+      if (sessionCurrent()) setInvoice({ ...blankInvoiceWork(), savedDraftId: createdId });
       if (publish) {
-        setSavedDraftId(created.invoice.id);
-        try {
-          await apiSend(`/api/invoices/${created.invoice.id}/publish`, "POST");
-        } catch {
-          setError("The invoice was saved. Its publish status could not be confirmed. Open the saved invoice to check before retrying.");
-          setPending(null);
+        if (!sessionCurrent()) return;
+        try { await apiSend(`/api/invoices/${createdId}/publish`, "POST"); }
+        catch {
+          if (mounted.current) setError("The invoice was saved. Its publish status could not be confirmed. Open the saved invoice to check before retrying.");
           return;
         }
       }
-      router.push(`/invoices/${created.invoice.id}`);
-      router.refresh();
+      if (!sessionCurrent()) return;
+      setInvoice(blankInvoiceWork());
+      if (mounted.current) { router.push(`/invoices/${createdId}`); router.refresh(); }
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Could not save the invoice. Your input is preserved.");
-      setPending(null);
+      if (!sessionCurrent()) return;
+      // A transport/5xx result can leave a created record behind. Do not invite
+      // automatic retry. Known validation/access failures can be edited safely.
+      if (!createdId && err instanceof ApiError && err.status >= 400 && err.status < 500) setValue("uncertain", false);
+      if (mounted.current) setError(err instanceof ApiError ? err.message : "Could not confirm the invoice was saved.");
+    } finally {
+      finishInvoice();
     }
   }
 
@@ -173,14 +97,15 @@ export function InvoiceComposer({ storeId, currency }: { storeId: string; curren
           </Link>
         }
       />
+      {dirty && !savedDraftId ? <div className="mb-4"><Notice tone="neutral">Unsaved invoice stays here while you move between workspace pages. Save as draft before refreshing or leaving; private customer details are not saved to browser storage.</Notice></div> : null}
       <div className="grid gap-6 lg:grid-cols-3">
-        <Card className="p-4 sm:p-5 lg:col-span-2">
+        <Card className="p-4 sm:p-5 lg:col-span-2"><fieldset disabled={disabled} className="min-w-0">
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Customer name (optional)" htmlFor="customerName">
-              <input id="customerName" className={inputClass} value={customerName} onChange={(e) => setCustomerName(e.target.value)} placeholder="e.g. Akua Mensah" maxLength={120} />
+              <input id="customerName" className={inputClass} value={customerName} onChange={(e) => setValue("customerName", e.target.value)} placeholder="e.g. Akua Mensah" maxLength={120} />
             </Field>
             <Field label="Customer contact (optional, private)" htmlFor="customerContact" hint="Never shown on the public checkout link.">
-              <input id="customerContact" className={inputClass} value={customerContact} onChange={(e) => setCustomerContact(e.target.value)} placeholder="Email or phone" maxLength={254} />
+              <input id="customerContact" className={inputClass} value={customerContact} onChange={(e) => setValue("customerContact", e.target.value)} placeholder="Email or phone" maxLength={254} />
             </Field>
           </div>
 
@@ -195,19 +120,23 @@ export function InvoiceComposer({ storeId, currency }: { storeId: string; curren
                   <div className="grid grid-cols-2 gap-3 xl:grid-cols-12">
                     <div className="col-span-2 xl:col-span-5">
                       <label className="mb-1 block text-[13px] font-medium" htmlFor={`desc-${line.key}`}>Description</label>
-                      <input id={`desc-${line.key}`} className={inputClass} value={line.description} onChange={(e) => updateLine(line.key, { description: e.target.value })} placeholder="Kente tote bag" maxLength={200} />
+                      <input id={`desc-${line.key}`} className={inputClass} {...validationProps(`desc-${line.key}`, line.description)} value={line.description} onChange={(e) => updateLine(line.key, { description: e.target.value })} placeholder="Kente tote bag" maxLength={200} />
+                      {validationMessage(`desc-${line.key}`, line.description)}
                     </div>
                     <div className="xl:col-span-2">
                       <label className="mb-1 block text-[13px] font-medium" htmlFor={`qty-${line.key}`}>Qty</label>
-                      <input id={`qty-${line.key}`} className={inputClass} inputMode="numeric" value={line.quantity} onChange={(e) => updateLine(line.key, { quantity: e.target.value })} />
+                      <input id={`qty-${line.key}`} className={inputClass} {...validationProps(`qty-${line.key}`, line.quantity)} inputMode="numeric" value={line.quantity} onChange={(e) => updateLine(line.key, { quantity: e.target.value })} />
+                      {validationMessage(`qty-${line.key}`, line.quantity)}
                     </div>
                     <div className="xl:col-span-2">
                       <label className="mb-1 block text-[13px] font-medium" htmlFor={`price-${line.key}`}>Unit price ({currency})</label>
-                      <input id={`price-${line.key}`} className={inputClass} inputMode="decimal" value={line.unitPrice} onChange={(e) => updateLine(line.key, { unitPrice: e.target.value })} placeholder="180.00" />
+                      <input id={`price-${line.key}`} className={inputClass} {...validationProps(`price-${line.key}`, line.unitPrice)} inputMode="decimal" value={line.unitPrice} onChange={(e) => updateLine(line.key, { unitPrice: e.target.value })} placeholder="180.00" />
+                      {validationMessage(`price-${line.key}`, line.unitPrice)}
                     </div>
                     <div className="xl:col-span-3">
                       <label className="mb-1 block text-[13px] font-medium" htmlFor={`disc-${line.key}`}>Discount ({currency})</label>
-                      <input id={`disc-${line.key}`} className={inputClass} inputMode="decimal" value={line.discount} onChange={(e) => updateLine(line.key, { discount: e.target.value })} placeholder="0.00" />
+                      <input id={`disc-${line.key}`} className={inputClass} {...validationProps(`disc-${line.key}`, line.discount)} inputMode="decimal" value={line.discount} onChange={(e) => updateLine(line.key, { discount: e.target.value })} placeholder="0.00" />
+                      {validationMessage(`disc-${line.key}`, line.discount)}
                     </div>
                   </div>
                   <div className="mt-2 flex items-center justify-between text-[13px]">
@@ -217,7 +146,7 @@ export function InvoiceComposer({ storeId, currency }: { storeId: string; curren
                     {lines.length > 1 ? (
                       <button
                         type="button"
-                        onClick={() => setLines((prev) => prev.filter((l) => l.key !== line.key))}
+                        onClick={() => setInvoice(prev => ({ ...prev, lines: prev.lines.filter(l => l.key !== line.key) }))}
                         className="min-h-11 rounded-ctl px-2 text-danger hover:bg-danger/5"
                         aria-label={`Remove line ${idx + 1}`}
                       >
@@ -229,26 +158,29 @@ export function InvoiceComposer({ storeId, currency }: { storeId: string; curren
               );
             })}
           </div>
-          <Button variant="secondary" size="sm" className="mt-3" onClick={() => { const line = blankLine(nextKey.current++); setLines((prev) => [...prev, line]); }}>
+          <Button variant="secondary" size="sm" className="mt-3" disabled={lines.length >= MAX_INVOICE_LINES} onClick={() => setInvoice(prev => ({ ...prev, lines: [...prev.lines, blankLine(Math.max(...prev.lines.map(l => l.key)) + 1)] }))}>
             + Add line item
           </Button>
 
           <div className="mt-6 grid gap-4 sm:grid-cols-3">
             <Field label={`Invoice discount (${currency})`} htmlFor="invoiceDiscount">
-              <input id="invoiceDiscount" className={inputClass} inputMode="decimal" value={invoiceDiscount} onChange={(e) => setInvoiceDiscount(e.target.value)} placeholder="0.00" />
+              <input id="invoiceDiscount" className={inputClass} {...validationProps("invoiceDiscount", invoiceDiscount)} inputMode="decimal" value={invoiceDiscount} onChange={(e) => setValue("invoiceDiscount", e.target.value)} placeholder="0.00" />
+              {validationMessage("invoiceDiscount", invoiceDiscount)}
             </Field>
             <Field label="Tax rate (%)" htmlFor="taxRate" hint="Enter a percentage, e.g. 12.5. Use 0 for no tax.">
-              <input id="taxRate" className={inputClass} inputMode="decimal" value={taxRate} onChange={(e) => setTaxRate(e.target.value)} />
+              <input id="taxRate" className={inputClass} {...validationProps("taxRate", taxRate)} inputMode="decimal" value={taxRate} onChange={(e) => setValue("taxRate", e.target.value)} />
+              {validationMessage("taxRate", taxRate)}
             </Field>
             <Field label="Due date (optional)" htmlFor="dueAt">
-              <input id="dueAt" type="date" className={inputClass} value={dueAt} onChange={(e) => setDueAt(e.target.value)} />
+              <input id="dueAt" type="date" className={inputClass} value={dueAt} onChange={(e) => setValue("dueAt", e.target.value)} />
             </Field>
           </div>
           <div className="mt-4">
             <Field label="Internal notes (optional, never public)" htmlFor="notes">
-              <textarea id="notes" className={inputClass + " min-h-[72px] py-2"} value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={500} />
+              <textarea id="notes" className={inputClass + " min-h-[72px] py-2"} value={notes} onChange={(e) => setValue("notes", e.target.value)} maxLength={500} />
             </Field>
           </div>
+          </fieldset>
         </Card>
 
         <div>
@@ -257,19 +189,19 @@ export function InvoiceComposer({ storeId, currency }: { storeId: string; curren
             <dl className="mt-4 space-y-2 text-sm">
               <div className="flex justify-between">
                 <dt className="text-muted">Subtotal</dt>
-                <dd className="tabular-nums">{formatGhs(calc.subtotal.toString())} {currency}</dd>
+                <dd className="tabular-nums">{money(calc.subtotal)}</dd>
               </div>
               <div className="flex justify-between">
                 <dt className="text-muted">Discounts</dt>
-                <dd className="tabular-nums">− {formatGhs(calc.discount.toString())} {currency}</dd>
+                <dd className="tabular-nums">− {money(calc.discount)}</dd>
               </div>
               <div className="flex justify-between">
                 <dt className="text-muted">Tax ({Number(taxRate) || 0}%)</dt>
-                <dd className="tabular-nums">{formatGhs(calc.tax.toString())} {currency}</dd>
+                <dd className="tabular-nums">{money(calc.tax)}</dd>
               </div>
               <div className="flex justify-between border-t border-line pt-2 text-base font-semibold">
                 <dt>Total</dt>
-                <dd className="tabular-nums">{formatGhs(calc.total.toString())} {currency}</dd>
+                <dd className="tabular-nums">{money(calc.total)}</dd>
               </div>
             </dl>
             <p className="mt-2 text-[13px] text-muted">
@@ -280,16 +212,18 @@ export function InvoiceComposer({ storeId, currency }: { storeId: string; curren
                 <Notice tone="danger">{error}</Notice>
               </div>
             ) : null}
-            {!error && calc.error ? <p className="mt-3 rounded-ctl bg-cloud p-3 text-sm text-muted">Complete the invoice fields to calculate the final total.</p> : null}
+            {!savedDraftId && calc.error ? <p className="mt-3 rounded-ctl bg-cloud p-3 text-sm text-muted" aria-live="polite">{calc.error} Totals are unavailable until the fields are valid.</p> : null}
+            {!savedDraftId && !calc.error && calc.total === 0n ? <p className="mt-3 text-sm text-muted">A positive total is required to publish an invoice. You can still save it as a draft.</p> : null}
+            {uncertain && pending === null && !savedDraftId ? <div className="mt-3 space-y-2"><Notice tone="warning">The previous creation request may already have been accepted. Check invoice history before creating another invoice.</Notice><Link href="/invoices" className="block text-sm font-semibold text-accent underline">Check invoice history</Link><Button variant="secondary" className="w-full" onClick={() => setValue("uncertain", false)}>I checked; allow editing again</Button></div> : null}
             <div className="mt-5 space-y-2">
-              <Button className="w-full" disabled={pending !== null || savedDraftId !== null} onClick={() => save(true)}>
+              <Button className="w-full" disabled={disabled || Boolean(calc.error) || calc.total <= 0n} onClick={() => save(true)}>
                 {pending === "publish" ? "Publishing…" : "Create & publish"}
               </Button>
-              <Button variant="secondary" className="w-full" disabled={pending !== null || savedDraftId !== null} onClick={() => save(false)}>
+              <Button variant="secondary" className="w-full" disabled={disabled || Boolean(calc.error)} onClick={() => save(false)}>
                 {pending === "draft" ? "Saving…" : "Save as draft"}
               </Button>
             </div>
-            {savedDraftId && pending === null ? <Link href={`/invoices/${savedDraftId}`} className="mt-3 flex min-h-11 items-center justify-center rounded-full bg-cloud px-4 font-semibold text-accent">Open saved invoice →</Link> : null}
+            {savedDraftId && pending === null ? <div className="mt-3 space-y-2"><Link href={`/invoices/${savedDraftId}`} className="flex min-h-11 items-center justify-center rounded-full bg-cloud px-4 font-semibold text-accent">Open saved invoice →</Link><Button variant="secondary" className="w-full" onClick={() => { setInvoice(blankInvoiceWork()); setError(null); }}>Compose a different invoice</Button></div> : null}
             <p className="mt-3 text-[12px] text-muted">
               Publishing requires the store routing contract. Published invoices are immutable; edits create adjustments.
             </p>

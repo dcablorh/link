@@ -27,7 +27,7 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
       <PageHeader
         eyebrow="Sales / Invoices" title="Invoices"
         subtitle="GHS-priced invoices with a unique Stellar payment reference each."
-        actions={canCreate ? <LinkButton href="/invoices/new">New invoice</LinkButton> : undefined}
+        actions={canCreate ? <LinkButton as={Link} href="/invoices/new">New invoice</LinkButton> : undefined}
       />
 
       <div className="mb-4 flex flex-wrap gap-2" role="navigation" aria-label="Filter invoices by status">
@@ -54,7 +54,7 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
         <EmptyState
           title={status ? `No ${status.replace("_", " ")} invoices` : "No invoices yet"}
           body={status ? "No invoices match this status. Choose another filter to see more results." : "Invoices will appear here when they are created."}
-          action={status ? <LinkButton href="/invoices" variant="secondary">Clear filter</LinkButton> : canCreate ? <LinkButton href="/invoices/new">Create an invoice</LinkButton> : undefined}
+          action={status ? <LinkButton as={Link} href="/invoices" variant="secondary">Clear filter</LinkButton> : canCreate ? <LinkButton as={Link} href="/invoices/new">Create an invoice</LinkButton> : undefined}
         />
       ) : (
         <Card className="overflow-hidden">

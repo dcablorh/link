@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getStore, getDb } from "@sottolink/db";
 import { can } from "@sottolink/domain";
 import { EmptyState, LinkButton } from "@sottolink/ui";
@@ -9,7 +10,7 @@ export const dynamic = "force-dynamic";
 export default async function NewInvoicePage() {
   const session = await requireSession();
   if (!can(sessionActor(session), "invoice:create")) {
-    return <EmptyState title="Invoice creation access required" body="Your role can view invoices but cannot create them." action={<LinkButton href="/invoices" variant="secondary">Back to invoices</LinkButton>} />;
+    return <EmptyState title="Invoice creation access required" body="Your role can view invoices but cannot create them." action={<LinkButton as={Link} href="/invoices" variant="secondary">Back to invoices</LinkButton>} />;
   }
   const db = await getDb();
   const store = await getStore(db, session.storeId, session.merchantId);

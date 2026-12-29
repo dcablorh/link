@@ -73,3 +73,18 @@ Desktop workspace starts with a 72px icon rail. Hover (fine pointer only) or key
 
 ### Editorial public-page direction (latest)
 The public landing is now a visually distinct editorial experience grounded in the established payment brand. A full-bleed dark petrol field uses original SVG invoice-routing linework and a finite decorative pulse (under five seconds); the main headline pairs locally hosted Space Grotesk with Fraunces italic. Warm paper, mineral blue, sea-glass, petrol, and muted champagne support contrast and hierarchy rather than purple glow. The three-stage interactive payment trail models invoice, checkout review and matched ledger example using selectable buttons and live text, with no actual payment calls. Each selectable stage remains explicitly illustrative, including the matched example; the separate evidence receipt links to the existing recorded transaction. The page tells the full product story with a printed reconciliation plate, process timeline, capability rows, team roles, evidence receipt, FAQ, CTA and large editorial wordmark footer. Cards and route information stay legible rather than being covered by artwork. Public navigation becomes compact on downward scroll (expands near top, on upward scroll, hover/focus or when the menu is open); menu closes outside and by Escape. All motion honors reduced motion, and the page does not require remote font or asset downloads. Self-hosted Latin subsets use original Space Grotesk and Fraunces SIL OFL 1.1 licenses in `apps/web/public/fonts`; checkout and merchant workspace keep their established application typography.
+
+### Persona workflow resilience (29 December 2026)
+
+Invoice composition preserves private unsaved fields only in the authenticated
+workspace layout; internal page actions use client navigation. Refresh/closing
+warns before discarding unsaved private fields, and the composer explains how
+to save a server draft instead. POS holds only bounded, nonsensitive cart
+items in tab-scoped storage namespaced to the current authenticated session
+and store. Successful checkout or sign-out clears that work, and a changed
+session must reload. A restored cart with a changed catalog item must be
+reviewed before checkout. Ambiguous request responses prompt history review
+rather than automatic retries. Invalid invoice fields report precise errors,
+totals are unavailable until valid, and only a positive valid invoice can be
+published. Closed payment links no longer show instructions for sending money.
+Role descriptions reflect existing permissions; no refund authority was added.
