@@ -65,13 +65,12 @@ export function indexerRouteId(networkId: NetworkId, contractId: string, assetCo
 }
 
 export async function listIndexerRoutes(db: Db): Promise<ResolvedIndexerConfig[]> {
+  // Only routers a store currently uses. Old invoices can still name a retired router,
+  // and scanning it again would add old payments back as new review items.
   const network = resolveNetwork();
   const rows = await db.query<{ contract_id: string; kind: AssetId["kind"]; code: string; issuer: string | null }>(
     `select distinct contract_id, settlement_asset_kind as kind, settlement_asset_code as code, settlement_asset_issuer as issuer
-       from stores where contract_id is not null
-     union
-     select distinct contract_id, asset_kind as kind, asset_code as code, asset_issuer as issuer
-       from invoices where contract_id is not null`,
+       from stores where contract_id is not null`,
   );
   const routes = new Map<string, ResolvedIndexerConfig>();
   for (const row of rows.rows) {

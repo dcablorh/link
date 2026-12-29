@@ -46,7 +46,7 @@ export default async function ExceptionsPage() {
                         {e.txHash ? <p className="mt-1 break-all font-mono text-[12px] text-muted">{e.txHash}</p> : null}
                         <p className="mt-1 text-[12px] text-muted">Observed {new Date(e.createdAt).toLocaleString()}</p>
                       </div>
-                      <ExceptionActions exceptionId={e.id} canResolve={canResolve} />
+                      {"reviewOnly" in e && e.reviewOnly ? <p className="text-[13px] text-muted">This payment was rejected and was not credited. It stays in the payment ledger.</p> : <ExceptionActions exceptionId={e.id} canResolve={canResolve} />}
                     </div>
                   </Card>
                 ))}

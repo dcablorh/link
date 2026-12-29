@@ -29,6 +29,7 @@ import {
   revokeApiKey,
   getStore,
   listProducts,
+  listPayments,
   startShift,
   endShift,
   shiftTotals,
@@ -251,6 +252,57 @@ describe("payment verification and reconciliation", () => {
       net,
     );
     expect(foreign.decision).toEqual({ kind: "rejected", reason: "wrong_destination" });
+  });
+
+  it("shows a rejected wrong-destination payment on both the ledger and the exceptions list", async () => {
+    const inv = await makePublishedInvoice();
+    await db.query("update invoices set contract_id = $1, status = 'cancelled' where id = $2", ["CDR7MEAVWFGIYK7RN2MTEA3624QUXLYJ6P7VYOEB7EPOL5JRQYREDV7U", inv.id]);
+    const eventId = "lev_wrong_destination_fixture";
+    await db.query(
+      `insert into ledger_events (
+         id, network, tx_hash, event_index, ledger_sequence, ledger_close_time_ms, asset_key,
+         from_address, to_address, amount_minor, invoice_id, outcome, outcome_reason, detail, applied_minor, excess_minor
+       ) values ($1,'testnet',$2,0,6492407,$3,$4,$5,$6,'100000000',$7,'rejected','wrong_destination',null,'0','0')`,
+      [eventId, "9a6377eba01e19a17666fc0c718a22268556c06eeecba3b1232a176610eebbb3", String(Date.now()), "credit:USDC:" + ISSUER, Keypair.random().publicKey(), CONTRACT + "#1", inv.id],
+    );
+    const ledger = await listPayments(db, owner);
+    const listed = ledger.find((row) => row.id === eventId);
+    expect(listed?.outcome).toBe("rejected");
+    expect(listed?.outcomeReason).toBe("wrong_destination");
+    const exceptions = await listExceptions(db, owner);
+    const review = exceptions.find((row) => row.ledgerEventId === eventId);
+    expect(review).toBeTruthy();
+    expect(review?.reason).toBe("wrong_destination");
+    expect(review?.status).toBe("open");
+    const stillThere = await db.query("select id, outcome, invoice_id from ledger_events where id = $1", [eventId]);
+    expect(stillThere.rows[0]?.outcome).toBe("rejected");
+    expect(stillThere.rows[0]?.invoice_id).toBe(inv.id);
+  });
+
+  it("keeps an excessive discount from being saved and allows a discount equal to the amount", async () => {
+    await expect(createInvoiceDraft(db, owner, {
+      storeId,
+      localCurrency: "GHS",
+      lines: [{ description: "Cloth", quantity: 1, unitPriceMinor: "1000", discountMinor: "1001" }],
+      discountMinor: "0",
+      taxRateBps: 0,
+    })).rejects.toMatchObject({ code: "INVALID_DISCOUNT" });
+    await expect(createInvoiceDraft(db, owner, {
+      storeId,
+      localCurrency: "GHS",
+      lines: [{ description: "Cloth", quantity: 1, unitPriceMinor: "1000", discountMinor: "0" }],
+      discountMinor: "1001",
+      taxRateBps: 0,
+    })).rejects.toMatchObject({ code: "INVALID_DISCOUNT" });
+    const equal = await createInvoiceDraft(db, owner, {
+      storeId,
+      localCurrency: "GHS",
+      lines: [{ description: "Cloth", quantity: 1, unitPriceMinor: "1000", discountMinor: "1000" }],
+      discountMinor: "0",
+      taxRateBps: 0,
+    });
+    expect(equal.totalMinor).toBe(0n);
+    await expect(publishInvoice(db, owner, equal.id)).rejects.toThrow(/above zero/);
   });
 
   it("marks late payments without losing them", async () => {
