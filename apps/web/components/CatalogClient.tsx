@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Badge, Button, Card, Money, Notice, inputClass } from "@sottolink/ui";
 import { BrandIcon } from "./BrandIcon";
 import { apiSend, parseAmountToMinor } from "@/lib/client";
@@ -27,6 +27,14 @@ export function CatalogClient({ storeId, products: initialProducts }: { storeId:
   const nameError = !nameValid && (touched.name || name.length > 0);
   const priceError = !priceValid && (touched.price || price.length > 0);
   const [error, setError] = useState<string | null>(null);
+  const focusTarget = useRef<{ id: string; action: "cancel" | "archive" | "archived" } | null>(null);
+  useEffect(() => {
+    const target = focusTarget.current;
+    if (!target || busy) return;
+    const row = Array.from(document.querySelectorAll<HTMLElement>("[data-catalog-product]")).find((el) => el.dataset.catalogProduct === target.id);
+    row?.querySelector<HTMLElement>(`[data-catalog-focus="${target.action}"]`)?.focus();
+    focusTarget.current = null;
+  }, [archiveId, products, busy]);
 
   async function create(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -58,6 +66,7 @@ export function CatalogClient({ storeId, products: initialProducts }: { storeId:
     try {
       await apiSend(`/api/catalog/${id}`, "DELETE");
       setProducts((items) => items.map((item) => item.id === id ? { ...item, active: false } : item));
+      focusTarget.current = { id, action: "archived" };
       setArchiveId(null);
     } catch (error) {
       setError(error instanceof Error ? error.message : "Could not archive this product.");
@@ -81,19 +90,19 @@ export function CatalogClient({ storeId, products: initialProducts }: { storeId:
         {products.length ? (
           <ul className="divide-y divide-line">
             {products.map((product, index) => (
-              <li key={product.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
+              <li key={product.id} data-catalog-product={product.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
                 <div className="flex min-w-0 items-center gap-3"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-[12px] bg-cloud text-accent"><BrandIcon name="catalog"/></span><div className="min-w-0">
                   <p className="break-words font-medium">{product.name}</p>
                   <p className="text-sm text-muted"><Money amount={product.priceMinor} decimals={2} code="GHS" />{product.sku ? ` · ${product.sku}` : ""}</p>
                 </div></div>
-                {!product.active ? <Badge tone="neutral">Archived</Badge> : archiveId === product.id ? (
+                {!product.active ? <span tabIndex={-1} data-catalog-focus="archived" className="rounded-ctl"><Badge tone="neutral">Archived</Badge></span> : archiveId === product.id ? (
                   <div className="sl-feedback flex flex-wrap items-center gap-2 rounded-ctl border border-warn/25 bg-warn/5 p-3">
                     <p className="text-sm">Remove from future POS sales?</p>
                     <Button size="sm" variant="secondary" disabled={busy} aria-label={`Confirm archive ${product.name}${product.sku ? ", " + product.sku : ""}, row ${index + 1}`} onClick={() => archive(product.id)}>Confirm archive</Button>
-                    <Button size="sm" variant="secondary" disabled={busy} onClick={() => setArchiveId(null)}>Cancel</Button>
+                    <Button size="sm" variant="secondary" data-catalog-focus="cancel" disabled={busy} onClick={() => { focusTarget.current = { id: product.id, action: "archive" }; setArchiveId(null); }}>Cancel</Button>
                   </div>
                 ) : (
-                  <Button variant="secondary" disabled={busy} aria-label={`Archive ${product.name}${product.sku ? ", " + product.sku : ""}, row ${index + 1}`} onClick={() => setArchiveId(product.id)}>Archive</Button>
+                  <Button variant="secondary" data-catalog-focus="archive" disabled={busy} aria-label={`Archive ${product.name}${product.sku ? ", " + product.sku : ""}, row ${index + 1}`} onClick={() => { focusTarget.current = { id: product.id, action: "cancel" }; setArchiveId(product.id); }}>Archive</Button>
                 )}
               </li>
             ))}
