@@ -12,7 +12,20 @@ The payment addresses are special Stellar addresses that start with `W...`. They
 
 ## Circle Testnet USDC
 
-New independently provisioned Circle Testnet workspaces use the [official Stellar Testnet Circle USDC issuer](https://developers.stellar.org/docs/build/agentic-payments/x402/quickstart-guide). See [Circle workspace setup and verification](docs/CIRCLE_TESTNET.md). The historical shared shop and its receipts below used a separate project test token; they are retained exactly and are not reclassified as Circle USDC. The hosted Circle account requires explicit provisioning by the deployment owner.
+New independently provisioned Circle Testnet workspaces use [official Circle USDC on Stellar Testnet](https://developers.stellar.org/docs/build/agentic-payments/x402/quickstart-guide) (issuer `GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5`, token contract `CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA`). Each workspace has its own verified payment router and settlement route.
+
+### Verified payment scenarios
+
+On December 29, 2026, an isolated SottoLink application connected to the real Stellar Testnet was tested end to end with official Circle USDC:
+
+| Scenario | Confirmed result |
+|---|---|
+| Exact payment | 1 GHS invoice received 0.085 USDC; paid, with one receipt. [Transaction](https://stellar.expert/explorer/testnet/tx/305e70d288d4af3fbbed47ce0f29fe0511573f5260d9313218237c51f36f264c) |
+| Partial payment | 2 GHS invoice received 0.085 of 0.17 USDC; correctly marked partially paid. [Transaction](https://stellar.expert/explorer/testnet/tx/8e89a60f322b5a297f88091fb9f1e7a2b6ad1b23e2bfe1d479b3cb1df3ee98a5) |
+| Remaining balance | A second 0.085 USDC completed the same invoice; paid, with two receipts. [Transaction](https://stellar.expert/explorer/testnet/tx/fe9c433dab6b77d7c102d66a3780b5768d28ede3d204c834d7b479d481943e75) |
+| Repeat reconciliation and cancellation | Re-reading ledger events did not duplicate receipts. A cancelled invoice rejected payment preparation and had no receipts. |
+
+These are real Testnet transactions, not simulated payments. The application records and receipt pages for these Circle checks were verified in an isolated local workspace; the public hosted Circle workspace still requires explicit provisioning by the deployment owner. See [Circle workspace setup and verification](docs/CIRCLE_TESTNET.md) for the exact steps and additional transaction evidence. The historical shared shop and its receipts below used a separate project test token; they are retained exactly and are not reclassified as Circle USDC.
 
 ## Historical Stellar Testnet evidence
 
@@ -69,6 +82,8 @@ Open `http://localhost:3000` and sign in with any demo account (password `sottol
 - The invoice page hides the payment link, address and QR code once an invoice is paid, cancelled or past its due date. Only an invoice with a total above zero can be published.
 
 ## Checks and tests
+
+The latest verification passed 87 automated application tests, typechecking across all six packages, and the production web build. Live browser checks also verified owner/cashier/accountant access, invalid input feedback, distinct catalog action labels, SKU searches, cancelled invoice payment controls, and protected routes. Public invoice responses no longer expose merchant-only customer contact details or notes. The updated Circle routing source is separate from hosted Circle workspace activation.
 
 ```bash
 pnpm test                                                          # 87 tests: domain (28), stellar (12), db (16), web (30), worker (1)
