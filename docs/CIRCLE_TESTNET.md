@@ -25,6 +25,8 @@ export CIRCLE_WORKSPACE_EMAIL="<dedicated new owner email>"
 # Set CIRCLE_WORKSPACE_PASSWORD securely, minimum 16 characters.
 # Set DATABASE_URL using the existing authorised host secret; never replace it.
 pnpm --filter @sottolink/worker exec tsx src/cli.ts provision-circle-testnet
+
+This shop has not been set up on the live app. After this command creates it, the sign-in page of the app connected to that database shows the Circle workspace sign-in option. Otherwise that option stays hidden.
 ```
 
 The public app will not automatically create this account on build; deployment operators must explicitly run provision against the intended datastore. It was provisioned in an isolated local database for QA; hosted database provisioning is not implied.

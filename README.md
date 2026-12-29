@@ -12,6 +12,8 @@ The payment addresses are special Stellar addresses that start with `W...`. They
 
 ## Circle Testnet USDC
 
+The live app at [sottolink.vercel.app](https://sottolink.vercel.app) does not have a Circle workspace. There is no Circle sign-in or public sign-up there. Use the three sample accounts listed below. That live shop takes payments in a test dollar token that we made ourselves, not official Circle USDC.
+
 New independently provisioned Circle Testnet workspaces use [official Circle USDC on Stellar Testnet](https://developers.stellar.org/docs/build/agentic-payments/x402/quickstart-guide) (issuer `GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5`, token contract `CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA`). Each workspace has its own verified payment router and settlement route.
 
 ### Verified payment scenarios
@@ -25,7 +27,7 @@ On December 29, 2026, an isolated SottoLink application connected to the real St
 | Remaining balance | A second 0.085 USDC completed the same invoice; paid, with two receipts. [Transaction](https://stellar.expert/explorer/testnet/tx/fe9c433dab6b77d7c102d66a3780b5768d28ede3d204c834d7b479d481943e75) |
 | Repeat reconciliation and cancellation | Re-reading ledger events did not duplicate receipts. A cancelled invoice rejected payment preparation and had no receipts. |
 
-These are real Testnet transactions, not simulated payments. The application records and receipt pages for these Circle checks were verified in an isolated local workspace; the public hosted Circle workspace still requires explicit provisioning by the deployment owner. See [Circle workspace setup and verification](docs/CIRCLE_TESTNET.md) for the exact steps and additional transaction evidence. The historical shared shop and its receipts below used a separate project test token; they are retained exactly and are not reclassified as Circle USDC.
+These are real Testnet payments, not simulated payments. We checked the saved records and receipts in a separate copy of the app on our own computer. The sign-in page shows the Circle workspace option only if that workspace and its owner account exist in the connected database. Anyone who sets up a separate copy with the setup command will see that option. See [Circle workspace setup and verification](docs/CIRCLE_TESTNET.md) for the exact steps and additional transaction evidence. The historical shared shop and its receipts below used a separate project test token; they are retained exactly and are not reclassified as Circle USDC.
 
 ## Historical Stellar Testnet evidence
 
@@ -83,7 +85,7 @@ Open `http://localhost:3000` and sign in with any demo account (password `sottol
 
 ## Checks and tests
 
-The latest verification passed 89 automated application tests, typechecking across all six packages, and the production web build. Live browser checks also verified owner/cashier/accountant access, invalid input feedback, distinct catalog action labels, SKU searches, cancelled invoice payment controls, and protected routes. Public invoice responses no longer expose merchant-only customer contact details or notes. The updated Circle routing source is separate from hosted Circle workspace activation.
+The latest verification passed 90 automated application tests, typechecking across all six packages, and the production web build. Live browser checks also verified owner/cashier/accountant access, invalid input feedback, distinct catalog action labels, SKU searches, cancelled invoice payment controls, and protected routes. Public invoice responses no longer expose merchant-only customer contact details or notes. The separate Circle shop has not been set up on the live app.
 
 ```bash
 pnpm test                                                          # 87 tests: domain (28), stellar (12), db (16), web (30), worker (1)
@@ -99,7 +101,7 @@ pnpm test:e2e                                                      # Browser che
 We only claim what the code really does. Here is what is not real or not finished:
 
 - **The exchange rate is a fixed sample value.** Price quotes use `FX_RATE_SCALED` (default `0.085` USDC per GHS). A quote expires after a set time, and the customer must agree before a new quote is used. The rate does **not** come from a live price source.
-- **The historical shared shop uses a project-issued test dollar token.** New independently provisioned Circle Testnet workspaces use official Circle USDC and a separate router.
+- **The live shared shop uses a test dollar token we made.** Official Circle USDC is available only in a separate shop that someone sets up with the setup command. The live app does not have this shop.
 - **Paying with a fingerprint or device sign-in, or having someone else pay the network fee, is not built.** The payment page (`/pay/[token]`) shows the invoice's `W...` address, the exact amount, a QR code, and a wallet button that asks a browser wallet to approve the prepared payment. A payment on the test network was approved with a test account that had practice funds; approving a payment through a browser wallet extension has not been checked yet. Customers can also pay with Stellar's own tools.
 - **Notices to other apps are only retried while the background tool is running.** `apps/worker` adds a check to these notices so other apps can tell they came from SottoLink, and it checks them for repeats. It can send pending notices once (`webhooks-once` mode). It does not run on a timer by itself, so it needs a tool that starts it on a schedule or `pnpm worker`.
 - **Refunds paid out from the website on the test network are switched off by default.** To turn them on, set `ENABLE_TESTNET_PAYOUTS=true` and `REFUND_PAYOUT_SECRET`. They only go to normal Stellar accounts that start with `G...`. For real use, the shop would sign the refund from its own wallet, or call `SottoLinkRouter::refund` directly.

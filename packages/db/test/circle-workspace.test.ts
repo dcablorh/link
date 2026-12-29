@@ -6,7 +6,7 @@ import type { Actor, VerifiedPaymentEvent } from "@sottolink/domain";
 import { createDb, migrate, seed, provisionCircleWorkspace, getStore, createInvoiceDraft, publishInvoice,
   createQuoteForInvoice, processVerifiedPayment, getDailyReport, getInvoiceById, listReceiptsForInvoice,
   listIndexerRoutes, indexerRouteId, getIndexerState, setIndexerState, requestRefund, updateStoreSettlement,
-  createSession, getSessionInfo, listPayments, listExceptions, circleNewInvoiceBlocked } from "../src/index.js";
+  createSession, getSessionInfo, listPayments, listExceptions, circleNewInvoiceBlocked, circleWorkspaceAvailable } from "../src/index.js";
 
 describe("isolated official Circle Testnet workspace", () => {
   it("preserves existing routes, separates exact assets and reports, and rejects cross-asset refunds", async () => {
@@ -32,14 +32,17 @@ describe("isolated official Circle Testnet workspace", () => {
         const { quote } = await createQuoteForInvoice(db, { invoiceId:i.id });
         return { ...i, expected: quote.assetAmountMinor };
       };
+      expect(await circleWorkspaceAvailable(db)).toBe(false);
       process.env.CIRCLE_REQUIRE_NEW_INVOICES = "true";
       expect(await circleNewInvoiceBlocked(db, legacy.storeId)).toBe(false);
       const oldInvoice = await makeInvoice(oldActor, "100");
       const input = { email: "circle-qa@example.invalid", password: "isolated-qa-password-long", contractId: circleRouter,
         ownerAddress: Keypair.random().publicKey(), settlementAddress: Keypair.random().publicKey() };
       await expect(provisionCircleWorkspace(db, input, async () => { throw new Error("router unverified"); })).rejects.toThrow("router unverified");
+      expect(await circleWorkspaceAvailable(db)).toBe(false);
       const circle = await provisionCircleWorkspace(db, input, async () => ({ latestLedger: 1000 }));
       await expect(provisionCircleWorkspace(db, input, async () => ({ latestLedger: 1001 }))).rejects.toThrow(/refusing to overwrite/);
+      expect(await circleWorkspaceAvailable(db)).toBe(true);
       expect((await getStore(db, legacy.storeId)).asset).toEqual(legacyAsset);
       expect((await getStore(db, circle.storeId)).asset).toEqual(CIRCLE_TESTNET_USDC);
       const login = await createSession(db, circle.userId);
@@ -94,6 +97,8 @@ describe("isolated official Circle Testnet workspace", () => {
       await expect(getInvoiceById(db,oldActor,circleInvoice.id)).rejects.toMatchObject({code:"FORBIDDEN"});
       await expect(requestRefund(db,circleActor,{invoiceId:circleInvoice.id,ledgerEventId:finalized.ledgerEventId!,amountMinor:1n,destination:input.ownerAddress,assetCode:"USDC",assetIssuer:legacyAsset.issuer,reason:"wrong issuer"})).rejects.toMatchObject({code:"VALIDATION_ERROR"});
       await expect(updateStoreSettlement(db,circleActor,{settlementAddress:input.settlementAddress,contractId:legacyRouter})).rejects.toMatchObject({code:"FORBIDDEN"});
+      await db.query("delete from memberships where store_id=$1", [circle.storeId]);
+      expect(await circleWorkspaceAvailable(db)).toBe(false);
     } finally {
       await db.close();
       for (const key of Object.keys(process.env)) if (!(key in originalEnv)) delete process.env[key];

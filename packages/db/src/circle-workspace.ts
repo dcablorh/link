@@ -31,6 +31,20 @@ export async function provisionCircleWorkspace(db: Db, input: CircleWorkspaceInp
   });
 }
 
+/** True only when the connected database has a Circle workspace and an owner who can sign in. */
+export async function circleWorkspaceAvailable(db: Db): Promise<boolean> {
+  const res = await db.query(
+    `select s.id from stores s
+       join memberships m on m.store_id = s.id and m.merchant_id = s.merchant_id and m.role = 'owner'
+       join users u on u.id = m.user_id
+      where s.id = $1 and s.merchant_id = $2 and s.settlement_asset_kind = 'credit'
+        and s.settlement_asset_code = 'USDC' and s.settlement_asset_issuer = $3
+        and s.contract_id is not null limit 1`,
+    [CIRCLE_WORKSPACE.storeId, CIRCLE_WORKSPACE.merchantId, CIRCLE_TESTNET_USDC_ISSUER],
+  );
+  return res.rows.length > 0;
+}
+
 /** Opt-in cutover for the historical sample store only. Until a verified
  * Circle store/owner is actually present, keep the existing workflow usable. */
 export async function circleNewInvoiceBlocked(db: Db, storeId: string | null): Promise<boolean> {
