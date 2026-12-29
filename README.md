@@ -24,7 +24,7 @@ The test network is a practice copy of Stellar. No real money is used.
 
 ```
 contracts/sottolink   The shared payment program on Stellar, written in Rust (SottoLinkRouter: init, register_invoice, pay_invoice, refund, sweep, update_settlement)
-packages/domain       The money rules: exact amounts in whole units (no rounding errors), invoice status changes, price quotes that expire, matching payments to invoices, and who is allowed to do what (owner, cashier, accountant), (in the website, only the owner can request or approve refunds)
+packages/domain       The money rules: exact amounts in whole units (no rounding errors), invoice status changes, price quotes that expire, matching payments to invoices, and who is allowed to do what (owner, cashier, accountant); in the website, only the owner can request or approve refunds
 packages/stellar      Builds and reads the W... payment addresses, reads payment records from Stellar (including the newer record format that carries the invoice number), and reads ledger times down to the millisecond
 packages/db           How saved data is organized (PostgreSQL or the built-in PGlite), safe saving so no payment is counted twice, demo data, and daily reports
 apps/web              The website for shops and customers: invoices, cashier screen, customer payment page (/pay/[token]), public receipts (/receipt/[token]), payments, review list, refunds, daily reports, and settings
@@ -82,8 +82,9 @@ We only claim what the code really does. Here is what is not real or not finishe
 - **The exchange rate is a fixed sample value.** Price quotes use `FX_RATE_SCALED` (default `0.085` USDC per GHS). A quote expires after a set time, and the customer must agree before a new quote is used. The rate does **not** come from a live price source.
 - **The test dollar token is not Circle USDC.** It is a test token we created for checking the app on the test network.
 - **Paying with a fingerprint or device sign-in, or having someone else pay the network fee, is not built.** The payment page (`/pay/[token]`) shows the invoice's `W...` address, the exact amount, a QR code, and a wallet button that asks a browser wallet to approve the prepared payment. A payment on the test network was approved with a test account that had practice funds; approving a payment through a browser wallet extension has not been checked yet. Customers can also pay with Stellar's own tools.
-- **Notices to other apps are only retried while the background tool is running.** `apps/worker` adds a check to these notices so other apps can tell they came from SottoLink, and it checks them for repeats. It can send pending notices once (`webhooks-once` mode). It does not run on a timer by itself, so it needs atool that starts it on a schedule or `pnpm worker`.
+- **Notices to other apps are only retried while the background tool is running.** `apps/worker` adds a check to these notices so other apps can tell they came from SottoLink, and it checks them for repeats. It can send pending notices once (`webhooks-once` mode). It does not run on a timer by itself, so it needs a tool that starts it on a schedule or `pnpm worker`.
 - **Refunds paid out from the website on the test network are switched off by default.** To turn them on, set `ENABLE_TESTNET_PAYOUTS=true` and `REFUND_PAYOUT_SECRET`. They only go to normal Stellar accounts that start with `G...`. For real use, the shop would sign the refund from its own wallet, or call `SottoLinkRouter::refund` directly.
 - **Paying out to local money (SO-14) and repeat billing are not built in this version.**
+- **Editing a saved product is not built.** Owners and cashiers can add products to the catalog and archive them. To change a product's name or price, archive it and add a new one.
 
 See [`docs/STELLAR_2026.md`](docs/STELLAR_2026.md), [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md), and [`docs/BUILD_STATUS.md`](docs/BUILD_STATUS.md) for full details.
