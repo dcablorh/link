@@ -1,5 +1,6 @@
 import {
   assertCan,
+  assetKey,
   assertRefundAllowed,
   canApproveRefund,
   canCashierRefund,
@@ -66,6 +67,14 @@ export async function requestRefund(db: Db, actor: Actor, input: RequestRefundIn
     );
     if (!paymentRes.rows[0]) {
       throw new DomainError("VALIDATION_ERROR", "Refund must reference a verified payment for this invoice");
+    }
+    const expectedIssuer = invoice.asset_kind === "native" ? null : invoice.asset_issuer ?? null;
+    const expectedAsset = invoice.asset_kind === "native" ? { kind: "native" as const } :
+      invoice.asset_kind === "contract" ? { kind: "contract" as const, contractId: expectedIssuer ?? undefined } :
+      { kind: "credit" as const, code: invoice.asset_code, issuer: expectedIssuer ?? undefined };
+    if (input.assetCode !== invoice.asset_code || (input.assetIssuer ?? null) !== expectedIssuer ||
+      (paymentRes.rows[0] as { asset_key: string }).asset_key !== assetKey(expectedAsset)) {
+      throw new DomainError("VALIDATION_ERROR", "Refund asset must match the original verified invoice asset and issuer");
     }
 
     const sums = await tx.query(

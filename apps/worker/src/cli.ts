@@ -1,5 +1,5 @@
 import { loadEnv } from "./env.js";
-import { createDb, migrate, seed } from "@sottolink/db";
+import { createDb, migrate, seed, provisionCircleWorkspace } from "@sottolink/db";
 import {
   runIndexerOnce,
   runIndexerLoop,
@@ -27,6 +27,18 @@ async function main(): Promise<void> {
     }
     await migrate(db);
 
+    if (command === "provision-circle-testnet") {
+      if (process.env.CONFIRM_CIRCLE_WORKSPACE_PROVISION !== "yes") throw new Error("Explicit Circle workspace provision confirmation required");
+      const input = {
+        email: process.env.CIRCLE_WORKSPACE_EMAIL ?? "",
+        password: process.env.CIRCLE_WORKSPACE_PASSWORD ?? "",
+        contractId: process.env.CIRCLE_ROUTER_CONTRACT_ID ?? "",
+        ownerAddress: process.env.CIRCLE_ROUTER_OWNER_ADDRESS ?? "",
+        settlementAddress: process.env.CIRCLE_SETTLEMENT_ADDRESS ?? "",
+      };
+      console.log(JSON.stringify(await provisionCircleWorkspace(db, input)));
+      return;
+    }
     if (command === "seed") {
       const summary = await seed(db);
       console.log(JSON.stringify(summary, null, 2));

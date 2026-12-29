@@ -91,3 +91,22 @@ evidence and [COMPATIBILITY.md](COMPATIBILITY.md) for versions and limits.
   cancelled without payment. New payment could not proceed because the
   custom Testnet token requires provisioning from its existing issuer/holder
   and the browser lacked its supported wallet extension.
+
+### Official Circle Testnet workspace (29 December 2026)
+
+A separate Testnet router was deployed and verified with the canonical Circle
+USDC issuer, and a distinct owner/store was provisioned in an isolated local
+database. The local app executed three signed Circle Testnet transfers (exact
+payment and two parts of a second purchase), reconciled both invoices to paid
+with exact receipts, checked duplicate indexing, refused repeat payment on
+the paid invoice and refused payment on a separate cancelled QA invoice. Full
+transaction hashes and deployment instructions are in [CIRCLE_TESTNET.md](CIRCLE_TESTNET.md).
+The hosted legacy shop remains unchanged; its separate Circle workspace needs
+explicit host-database provisioning before use.
+
+The source has exact-asset/route scoped indexer cursors, store-level report
+asset identity, refund issuer validation and private guest invoice fields
+removed. Optional new-invoice cutover activates only when Circle workspace
+provisioning exists. All 87 unit/database tests and all six typechecks passed;
+production build succeeded. The legacy sample and official Circle test token
+are not interchangeable.

@@ -84,11 +84,16 @@ export async function processVerifiedPayment(
     } else if (event.destination.kind === "contract" && event.reference) {
       seq = /^[0-9]{1,20}$/.test(event.reference) ? BigInt(event.reference) : null;
     }
-    if (seq !== null) {
+    // Invoice sequence is global, but a payment on another router must never
+    // become visible in another merchant's history.
+    const destinationMatchesRoute = event.destination.kind === "account"
+      ? event.destination.address === config.contractId
+      : event.destination.contractId === config.contractId;
+    if (seq !== null && destinationMatchesRoute) {
       const invRes = await tx.query(
         `select i.*, s.name as store_name from invoices i join stores s on s.id = i.store_id
-          where i.invoice_seq = $1 for update of i`,
-        [seq.toString()],
+          where i.invoice_seq = $1 and i.contract_id = $2 for update of i`,
+        [seq.toString(), config.contractId],
       );
       const row = invRes.rows[0];
       if (row) invoice = mapInvoice(row as any, []);

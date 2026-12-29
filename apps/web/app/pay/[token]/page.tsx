@@ -9,7 +9,7 @@ import {
 import { encodeMuxedContractAddress } from "@sottolink/stellar";
 import { DomainError } from "@sottolink/domain";
 import { CheckoutClient } from "@/components/CheckoutClient";
-import { invoiceView, quoteView } from "@/lib/view";
+import { publicInvoiceView, quoteView } from "@/lib/view";
 
 export const dynamic = "force-dynamic";
 
@@ -48,7 +48,7 @@ export default async function PayPage({ params }: { params: Promise<{ token: str
       <main className="customer-view min-h-screen px-4 py-8">
         <CheckoutClient
           token={token}
-          initialInvoice={invoiceView(invoice)}
+          initialInvoice={publicInvoiceView(invoice)}
           initialQuote={quote ? quoteView(quote, invoice.localCurrency) : null}
           initialReceipts={receipts.map((r) => ({
             publicToken: r.publicToken,

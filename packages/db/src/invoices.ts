@@ -13,7 +13,8 @@ import {
 import type { Db } from "./client.js";
 import { bool, num } from "./client.js";
 import { audit, newId } from "./auth.js";
-import { getContractId, getFxRate } from "./config.js";
+import { getFxRate } from "./config.js";
+import { circleNewInvoiceBlocked } from "./circle-workspace.js";
 import {
   mapInvoice,
   mapQuote,
@@ -120,6 +121,8 @@ export async function createInvoiceDraft(
   if (actor.storeId && input.storeId !== actor.storeId) {
     throw new DomainError("FORBIDDEN", "You can only create invoices for your store");
   }
+  if (input.storeId === "store_circle_testnet" && process.env.NEXT_PUBLIC_STELLAR_NETWORK !== "testnet") throw new DomainError("FORBIDDEN", "Official Circle QA workspace is restricted to Stellar Testnet.");
+  if (await circleNewInvoiceBlocked(db, input.storeId)) throw new DomainError("FORBIDDEN", "New invoices use the Circle Testnet workspace. Sign in there; the legacy invoice history remains available.");
   const store = await getStore(db, input.storeId, actor.merchantId);
   const totals = calculateInvoiceTotals({
     lines: input.lines.map((l) => ({
@@ -171,7 +174,7 @@ export async function createInvoiceDraft(
         input.customerName ?? null,
         input.customerContact ?? null,
         input.notes ?? null,
-        store.contractId ?? getContractId(),
+        store.contractId,
         dueAtMs,
         actor.userId,
       ],

@@ -1,12 +1,13 @@
 import {
   createRpcServer,
+  CIRCLE_TESTNET_USDC_ISSUER,
   fetchTransferEvents,
   parseRpcEvent,
   resolveNetwork,
   sacContractId,
   verifyNetworkIdentity,
 } from "@sottolink/stellar";
-import type { NetworkId } from "@sottolink/domain";
+import type { AssetId, NetworkId } from "@sottolink/domain";
 import type { Db } from "./client.js";
 import { getIndexerState, setIndexerState } from "./reports.js";
 import { getAssetContractId, getContractId, getSettlementAssetFromEnv } from "./config.js";
@@ -46,8 +47,9 @@ export function resolveIndexerConfig(options: IndexerOptions = {}): ResolvedInde
   if (!asset) {
     throw new Error("Settlement asset is not configured (SETTLEMENT_ASSET_ISSUER / SETTLEMENT_ASSET_CODE)");
   }
-  const assetContractId =
-    options.assetContractId ?? getAssetContractId() ?? sacContractId(asset, network.passphrase);
+  const derived = sacContractId(asset, network.passphrase);
+  const assetContractId = options.assetContractId ?? getAssetContractId() ?? derived;
+  if (assetContractId !== derived) throw new Error("Configured SAC does not match the declared settlement asset");
   return {
     network,
     networkId: network.name as NetworkId,
@@ -57,19 +59,75 @@ export function resolveIndexerConfig(options: IndexerOptions = {}): ResolvedInde
   };
 }
 
-/** Fetch and process one page of SAC transfer events, persisting the durable cursor. */
+/** Durable cursor is keyed by network + router + exact SAC, never token code alone. */
+export function indexerRouteId(networkId: NetworkId, contractId: string, assetContractId: string): string {
+  return `sac_transfer:${networkId}:${contractId}:${assetContractId}`;
+}
+
+export async function listIndexerRoutes(db: Db): Promise<ResolvedIndexerConfig[]> {
+  const network = resolveNetwork();
+  const rows = await db.query<{ contract_id: string; kind: AssetId["kind"]; code: string; issuer: string | null }>(
+    `select distinct contract_id, settlement_asset_kind as kind, settlement_asset_code as code, settlement_asset_issuer as issuer
+       from stores where contract_id is not null
+     union
+     select distinct contract_id, asset_kind as kind, asset_code as code, asset_issuer as issuer
+       from invoices where contract_id is not null`,
+  );
+  const routes = new Map<string, ResolvedIndexerConfig>();
+  for (const row of rows.rows) {
+    if (row.issuer === CIRCLE_TESTNET_USDC_ISSUER && network.name !== "testnet") continue;
+    const asset: AssetId = row.kind === "native" ? { kind: "native" } :
+      row.kind === "contract" ? { kind: "contract", contractId: row.issuer! } :
+      { kind: "credit", code: row.code, issuer: row.issuer! };
+    const assetContractId = sacContractId(asset, network.passphrase);
+    const route = { network, networkId: network.name as NetworkId, contractId: row.contract_id, assetContractId, asset };
+    routes.set(indexerRouteId(route.networkId, route.contractId, assetContractId), route);
+  }
+  if (!routes.size && getContractId() && getSettlementAssetFromEnv()) {
+    const route = resolveIndexerConfig();
+    routes.set(indexerRouteId(route.networkId, route.contractId, route.assetContractId), route);
+  }
+  return [...routes.values()];
+}
+
+/** Existing legacy environment cursor is inherited only by its exact old route. */
 export async function runIndexerOnce(db: Db, options: IndexerOptions = {}): Promise<IndexerSnapshot> {
-  const config = resolveIndexerConfig(options);
-  const state = await getIndexerState(db);
+  const routes = (await listIndexerRoutes(db)).filter(route => !options.assetContractId || options.assetContractId === route.assetContractId);
+  const totals: IndexerSnapshot = { credited: 0, exceptions: 0, rejected: 0, duplicates: 0, scanned: 0, latestLedger: 0 };
+  let succeeded = 0;
+  let lastError: unknown;
+  for (const config of routes) {
+    try {
+      const result = await runIndexerRoute(db, config, options);
+      for (const key of ["credited","exceptions","rejected","duplicates","scanned"] as const) totals[key] += result[key];
+      totals.latestLedger = Math.max(totals.latestLedger, result.latestLedger);
+      succeeded++;
+    } catch (error) {
+      lastError = error;
+      console.warn("[indexer] isolated route skipped", indexerRouteId(config.networkId, config.contractId, config.assetContractId), error instanceof Error ? error.message : error);
+    }
+  }
+  if (!succeeded && lastError) throw lastError;
+  return totals;
+}
+
+async function runIndexerRoute(db: Db, config: ResolvedIndexerConfig, options: IndexerOptions) {
+  const id = indexerRouteId(config.networkId, config.contractId, config.assetContractId);
+  let state = await getIndexerState(db, id);
+  let legacy = false;
+  if (getContractId() === config.contractId && getSettlementAssetFromEnv()) {
+    const legacyConfig = resolveIndexerConfig();
+    legacy = legacyConfig.assetContractId === config.assetContractId;
+  }
+  if (legacy && state.cursor === null && state.lastLedger === null) state = await getIndexerState(db);
 
   const cursor = state.cursor ?? undefined;
   let startLedger = options.startLedger ?? (state.lastLedger !== null ? state.lastLedger + 1 : undefined);
   if (!cursor && startLedger === undefined) {
     const health = await createRpcServer(config.network).getHealth();
     const configuredStart = Number(process.env.INDEXER_START_LEDGER);
-    startLedger = Number.isSafeInteger(configuredStart) && configuredStart > 0
-      ? configuredStart
-      : Math.max(health.oldestLedger, health.latestLedger - 100);
+    startLedger = legacy && Number.isSafeInteger(configuredStart) && configuredStart > 0
+      ? Math.max(health.oldestLedger, configuredStart) : health.oldestLedger;
   }
 
   const page = await fetchTransferEvents(
@@ -120,7 +178,7 @@ export async function runIndexerOnce(db: Db, options: IndexerOptions = {}): Prom
   }
 
   await setIndexerState(db, {
-    cursor: page.cursor || cursor || null,
+    id, cursor: page.cursor || cursor || null,
     lastLedger: page.latestLedger,
   });
   return snapshot;

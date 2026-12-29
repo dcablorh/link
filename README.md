@@ -10,7 +10,11 @@ The payment addresses are special Stellar addresses that start with `W...`. They
 
 - **Web app:** [https://sottolink.vercel.app](https://sottolink.vercel.app) (its saved data stays there between visits)
 
-## What was checked on the Stellar test network
+## Circle Testnet USDC
+
+New independently provisioned Circle Testnet workspaces use the [official Stellar Testnet Circle USDC issuer](https://developers.stellar.org/docs/build/agentic-payments/x402/quickstart-guide). See [Circle workspace setup and verification](docs/CIRCLE_TESTNET.md). The historical shared shop and its receipts below used a separate project test token; they are retained exactly and are not reclassified as Circle USDC. The hosted Circle account requires explicit provisioning by the deployment owner.
+
+## Historical Stellar Testnet evidence
 
 The test network is a practice copy of Stellar. No real money is used.
 
@@ -67,7 +71,7 @@ Open `http://localhost:3000` and sign in with any demo account (password `sottol
 ## Checks and tests
 
 ```bash
-pnpm test                                                          # 85 tests: domain (28), stellar (12), db (15), web (29), worker (1)
+pnpm test                                                          # 87 tests: domain (28), stellar (12), db (16), web (30), worker (1)
 pnpm typecheck                                                     # Checks the code in all 6 parts of the project for mistakes
 pnpm --filter @sottolink/web build                                 # Builds the website the way it runs live (all pages and the services behind them)
 pnpm contract:test                                                 # 6 tests for the Stellar payment program in contracts/sottolink
@@ -80,7 +84,7 @@ pnpm test:e2e                                                      # Browser che
 We only claim what the code really does. Here is what is not real or not finished:
 
 - **The exchange rate is a fixed sample value.** Price quotes use `FX_RATE_SCALED` (default `0.085` USDC per GHS). A quote expires after a set time, and the customer must agree before a new quote is used. The rate does **not** come from a live price source.
-- **The test dollar token is not Circle USDC.** It is a test token we created for checking the app on the test network.
+- **The historical shared shop uses a project-issued test dollar token.** New independently provisioned Circle Testnet workspaces use official Circle USDC and a separate router.
 - **Paying with a fingerprint or device sign-in, or having someone else pay the network fee, is not built.** The payment page (`/pay/[token]`) shows the invoice's `W...` address, the exact amount, a QR code, and a wallet button that asks a browser wallet to approve the prepared payment. A payment on the test network was approved with a test account that had practice funds; approving a payment through a browser wallet extension has not been checked yet. Customers can also pay with Stellar's own tools.
 - **Notices to other apps are only retried while the background tool is running.** `apps/worker` adds a check to these notices so other apps can tell they came from SottoLink, and it checks them for repeats. It can send pending notices once (`webhooks-once` mode). It does not run on a timer by itself, so it needs a tool that starts it on a schedule or `pnpm worker`.
 - **Refunds paid out from the website on the test network are switched off by default.** To turn them on, set `ENABLE_TESTNET_PAYOUTS=true` and `REFUND_PAYOUT_SECRET`. They only go to normal Stellar accounts that start with `G...`. For real use, the shop would sign the refund from its own wallet, or call `SottoLinkRouter::refund` directly.

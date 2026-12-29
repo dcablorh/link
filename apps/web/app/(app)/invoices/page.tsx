@@ -2,16 +2,18 @@ import Link from "next/link";
 import { can } from "@sottolink/domain";
 import { Badge, Card, EmptyState, LinkButton, Money, PageHeader, StatusBadge } from "@sottolink/ui";
 import { requireSession, sessionActor } from "@/lib/auth";
-import { getDb, listInvoices } from "@sottolink/db";
+import { circleNewInvoiceBlocked, getDb, listInvoices } from "@sottolink/db";
 
 export const dynamic = "force-dynamic";
 
 export default async function InvoicesPage({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
   const session = await requireSession();
   const actor = sessionActor(session);
-  const canCreate = can(actor, "invoice:create");
+  const db = await getDb();
+  const blocked = await circleNewInvoiceBlocked(db, actor.storeId);
+  const canCreate = can(actor, "invoice:create") && !blocked;
   const { status } = await searchParams;
-  const invoices = await listInvoices(await getDb(), actor, { status, limit: 100 });
+  const invoices = await listInvoices(db, actor, { status, limit: 100 });
   const filters = [
     { value: "", label: "All" },
     { value: "draft", label: "Draft" },
@@ -26,7 +28,7 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
     <div>
       <PageHeader
         eyebrow="Sales / Invoices" title="Invoices"
-        subtitle="GHS-priced invoices with a unique Stellar payment reference each."
+        subtitle={blocked ? "Legacy invoice history. New invoices use the separate Circle Testnet workspace." : "GHS-priced invoices with a unique Stellar payment reference each."}
         actions={canCreate ? <LinkButton as={Link} href="/invoices/new">New invoice</LinkButton> : undefined}
       />
 

@@ -19,9 +19,9 @@ export async function GET(req: Request) {
     }
     const report = await getDailyReport(await getDb(), ctx.actor, { fromMs, toMs });
     if (url.searchParams.get("format") === "csv") {
-      const header = "date,settled_asset_minor,refunds_asset_minor,net_asset_minor,payments_count,invoices_created,invoices_paid,local_invoiced_estimate_minor";
+      const header = "date,settled_asset_minor,refunds_asset_minor,net_asset_minor,payments_count,invoices_created,invoices_paid,local_invoiced_estimate_minor,asset_key";
       const lines = report.rows.map((r) =>
-        [r.date, r.settledAssetMinor, r.refundsAssetMinor, r.netAssetMinor, r.paymentsCount, r.invoicesCreated, r.invoicesPaid, r.localInvoicedEstimateMinor].join(","),
+        [r.date, r.settledAssetMinor, r.refundsAssetMinor, r.netAssetMinor, r.paymentsCount, r.invoicesCreated, r.invoicesPaid, r.localInvoicedEstimateMinor,report.assetKey].join(","),
       );
       const csv = [header, ...lines].join("\n");
       return new Response(csv, {

@@ -1,4 +1,4 @@
-import { assertCan, DomainError, type Actor } from "@sottolink/domain";
+import { assetKey, assetLabel, assertCan, DomainError, type Actor } from "@sottolink/domain";
 import type { Db } from "./client.js";
 import { num } from "./client.js";
 import { audit } from "./auth.js";
@@ -84,6 +84,8 @@ export interface DailyReportRow {
 export interface DailyReport {
   timezone: string;
   assetCode: string;
+  assetKey: string;
+  assetLabel: string;
   localCurrency: string;
   fromMs: number;
   toMs: number;
@@ -119,6 +121,7 @@ export async function getDailyReport(
   if (!actor.storeId) throw new DomainError("FORBIDDEN", "No store selected");
   const store = await getStore(db, actor.storeId, actor.merchantId);
   const assetCode = store.asset.kind === "native" ? "XLM" : store.asset.code!;
+  const exactAssetKey = assetKey(store.asset);
 
   const invoiceRows = await db.query(
     `select i.*, s.name as store_name from invoices i join stores s on s.id = i.store_id
@@ -129,13 +132,14 @@ export async function getDailyReport(
     `select le.*, i.public_token, i.invoice_seq from ledger_events le
        join invoices i on i.id = le.invoice_id
       where i.store_id = $1 and le.applied_minor > 0
-        and le.ledger_close_time_ms >= $2 and le.ledger_close_time_ms <= $3`,
-    [store.id, String(range.fromMs), String(range.toMs)],
+        and le.ledger_close_time_ms >= $2 and le.ledger_close_time_ms <= $3 and le.asset_key=$4`,
+    [store.id, String(range.fromMs), String(range.toMs), exactAssetKey],
   );
   const refundRows = await db.query(
     `select * from refunds where store_id = $1 and status = 'confirmed'
-       and updated_at >= to_timestamp($2 / 1000.0) and updated_at <= to_timestamp($3 / 1000.0)`,
-    [store.id, String(range.fromMs), String(range.toMs)],
+       and updated_at >= to_timestamp($2 / 1000.0) and updated_at <= to_timestamp($3 / 1000.0)
+       and asset_code=$4 and asset_issuer is not distinct from $5`,
+    [store.id, String(range.fromMs), String(range.toMs), assetCode, store.asset.kind === "credit" ? store.asset.issuer ?? null : store.asset.kind === "contract" ? store.asset.contractId ?? null : null],
   );
 
   const buckets = new Map<string, DailyReportRow>();
@@ -204,6 +208,8 @@ export async function getDailyReport(
   return {
     timezone: store.timezone,
     assetCode,
+    assetKey: exactAssetKey,
+    assetLabel: assetLabel(store.asset),
     localCurrency: store.displayCurrency,
     fromMs: range.fromMs,
     toMs: range.toMs,
@@ -245,6 +251,12 @@ export async function updateStoreSettlement(
   assertCan(actor, "wallet:change", actor.storeId);
   if (actor.role !== "owner" || !actor.storeId) {
     throw new DomainError("FORBIDDEN", "Only the owner can change the settlement destination");
+  }
+  if (actor.storeId === "store_circle_testnet") {
+    const current = await getStore(db, actor.storeId, actor.merchantId);
+    if (input.settlementAddress !== current.settlementAddress || (input.contractId && input.contractId !== current.contractId)) {
+      throw new DomainError("FORBIDDEN", "Circle Testnet settlement is locked to its independently verified router. Provision a new workspace to change it.");
+    }
   }
   await db.query(
     "update stores set settlement_address=$1, contract_id=coalesce($2, contract_id), updated_at=now() where id=$3 and merchant_id=$4",

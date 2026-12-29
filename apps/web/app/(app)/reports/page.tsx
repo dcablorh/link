@@ -29,6 +29,7 @@ export default async function ReportsPage() {
         <Stat label="Refunded" value={<Money amount={report.totals.refundsAssetMinor} decimals={7} code={asset} />} />
         <Stat label="Net settled" value={<Money amount={report.totals.netAssetMinor} decimals={7} code={asset} />} />
       </div>
+      <p className="mb-2 break-all text-sm text-muted">Settlement asset: {report.assetLabel}. This report includes only this workspace and exact asset issuer.</p>
       <p className="mb-3 text-sm text-muted">Gross invoice estimates include all invoices created in the period, including drafts and cancelled invoices. They are not settled revenue.</p>
       {report.rows.length === 0 ? (
         <EmptyState title="No activity in this period" body="Daily totals appear as invoices are created and payments or refunds are confirmed." />

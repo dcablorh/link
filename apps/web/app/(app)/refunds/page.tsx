@@ -33,7 +33,7 @@ export default async function RefundsPage() {
       assetIssuer: store.asset.kind === "credit" ? store.asset.issuer ?? null : null,
     }));
   const payoutEnabled =
-    process.env.ENABLE_TESTNET_PAYOUTS === "true" && process.env.NEXT_PUBLIC_STELLAR_NETWORK !== "public";
+    session.storeId !== "store_circle_testnet" && process.env.ENABLE_TESTNET_PAYOUTS === "true" && process.env.NEXT_PUBLIC_STELLAR_NETWORK !== "public";
 
   return (
     <div>

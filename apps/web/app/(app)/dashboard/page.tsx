@@ -3,6 +3,7 @@ import { can } from "@sottolink/domain";
 import { Badge, Card, EmptyState, LinkButton, Money, PageHeader, Stat, StatusBadge, formatMoney } from "@sottolink/ui";
 import { requireSession, sessionActor } from "@/lib/auth";
 import {
+  circleNewInvoiceBlocked,
   getDailyReport,
   getDb,
   getOpenShift,
@@ -21,6 +22,7 @@ export default async function DashboardPage() {
   const session = await requireSession();
   const actor = sessionActor(session);
   const db = await getDb();
+  const blocked = await circleNewInvoiceBlocked(db, actor.storeId);
   const now = Date.now();
   const report = can(actor, "report:read") ? await getDailyReport(db, actor, { fromMs: now - 86_400_000, toMs: now + 60_000 }) : null;
   const invoices = await listInvoices(db, actor, { limit: 8 });
@@ -42,13 +44,13 @@ export default async function DashboardPage() {
     <div>
       <PageHeader
         featured eyebrow="Your merchant workspace" title={`Good day, ${session.name.split(" ")[0]}`}
-        subtitle="See your latest invoices and verified payments."
+        subtitle={blocked ? "Legacy invoice history. New sales use the separate Circle Testnet workspace." : "See your latest invoices and verified payments."}
         actions={
           <>
-            {can(actor, "invoice:create") ? <LinkButton as={Link} href="/invoices/new" variant="primary">
+            {can(actor, "invoice:create") && !blocked ? <LinkButton as={Link} href="/invoices/new" variant="primary">
               New invoice
             </LinkButton> : null}
-            {can(actor, "pos:operate") ? <LinkButton as={Link} href="/pos" variant="secondary">
+            {can(actor, "pos:operate") && !blocked ? <LinkButton as={Link} href="/pos" variant="secondary">
               Open POS
             </LinkButton> : null}
           </>
@@ -75,7 +77,7 @@ export default async function DashboardPage() {
               <span className="text-sm font-medium text-muted">{report.assetCode}</span>
             </span>
           }
-          hint={`${report.totals.paymentsCount} verified payment${report.totals.paymentsCount === 1 ? "" : "s"} · last 24h`}
+          hint={`${report.totals.paymentsCount} verified payment${report.totals.paymentsCount === 1 ? "" : "s"} · last 24h · ${report.assetLabel}`}
         /> : null}
         <Stat
           label="Outstanding invoices"
@@ -107,7 +109,7 @@ export default async function DashboardPage() {
               <EmptyState
                 title="No invoices yet"
                 body="Create your first GHS-priced invoice. Customers pay with the configured Stellar asset."
-                action={can(actor, "invoice:create") ? <LinkButton as={Link} href="/invoices/new">Create an invoice</LinkButton> : undefined}
+                action={can(actor, "invoice:create") && !blocked ? <LinkButton as={Link} href="/invoices/new">Create an invoice</LinkButton> : undefined}
               />
             </div>
           ) : (

@@ -55,10 +55,10 @@ export default function LoginPage() {
             SottoLink
           </a>
           <h1 className="mt-3 text-[34px] font-semibold leading-none tracking-[-0.03em] sm:text-[40px]">Merchant sign in</h1>
-          <p className="mt-3 text-sm leading-6 text-muted">Select your role to continue.</p>
+          <p className="mt-3 text-sm leading-6 text-muted">Select a legacy sample role, or use an individually provisioned Circle Testnet workspace account.</p>
         </header>
         <div className="sl-card mt-5 rounded-card border border-line bg-surface p-4">
-          <p className="mb-2 text-[13px] font-medium text-muted">Role</p>
+          <p className="mb-2 text-[13px] font-medium text-muted">Legacy sample roles</p>
           <div className="space-y-2">
             {DEMO_USERS.map((u) => (
               <button
@@ -78,6 +78,7 @@ export default function LoginPage() {
             ))}
           </div>
         </div>
+        <button type="button" className="mb-3 mt-3 text-sm font-medium text-accent underline" onClick={() => { setEmail(""); setPassword(""); setError(null); }}>Sign in to your Circle Testnet workspace</button>
         <form method="post" onSubmit={submit} className="sl-card rounded-card border border-line bg-surface p-6" aria-label="Sign in">
           <div className="mb-4">
             <label htmlFor="email" className="mb-1 block text-[13px] font-medium">

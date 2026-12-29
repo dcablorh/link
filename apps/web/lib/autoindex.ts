@@ -13,7 +13,6 @@ export async function maybeRunIndexer(db: Db): Promise<void> {
   const enabled = !process.env.DATABASE_URL || process.env.WEB_AUTO_INDEX === "true";
   if (!enabled || running) return;
   if (Date.now() - lastRun < 4000) return;
-  if (!process.env.NEXT_PUBLIC_SOTTOLINK_CONTRACT_ID) return;
   running = true;
   lastRun = Date.now();
   try {

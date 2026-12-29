@@ -7,7 +7,7 @@ import {
 } from "@sottolink/db";
 import { maybeRunIndexer } from "@/lib/autoindex";
 import { handleError, json } from "@/lib/api";
-import { invoiceView, quoteView, receiptView } from "@/lib/view";
+import { publicInvoiceView, quoteView, receiptView } from "@/lib/view";
 
 export async function GET(_req: Request, { params }: { params: Promise<{ token: string }> }) {
   try {
@@ -18,7 +18,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ token: 
     const latest = await listLatestQuote(db, invoice.id);
     const receipts = await listReceiptsForInvoice(db, invoice.id);
     return json({
-      invoice: invoiceView(invoice),
+      invoice: publicInvoiceView(invoice),
       quote: latest ? quoteView(latest, invoice.localCurrency) : null,
       receipts: receipts.map(receiptView),
       serverTimeMs: Date.now(),

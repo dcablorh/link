@@ -54,6 +54,11 @@ export function assetIssuerOf(asset: AssetId): string | null {
   return asset.kind === "credit" ? asset.issuer ?? null : null;
 }
 
+/** Public checkout must not serialize merchant-only customer details or internal notes. */
+export function publicInvoiceView(inv: InvoiceRecord): InvoiceView {
+  return invoiceView({ ...inv, customerName: null, customerContact: null, notes: null, createdBy: null });
+}
+
 export function invoiceView(inv: InvoiceRecord, baseUrl = ""): InvoiceView {
   const expected = inv.expectedAssetMinor;
   return {

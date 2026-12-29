@@ -1,5 +1,5 @@
 import { can } from "@sottolink/domain";
-import { getDb, getOpenShift, getStore, listProducts, shiftTotals } from "@sottolink/db";
+import { circleNewInvoiceBlocked, getDb, getOpenShift, getStore, listProducts, shiftTotals } from "@sottolink/db";
 import { EmptyState, PageHeader } from "@sottolink/ui";
 import { PosClient } from "@/components/PosClient";
 import { requireSession, sessionActor } from "@/lib/auth";
@@ -10,6 +10,7 @@ export default async function PosPage() {
     return <EmptyState title="Point of sale access required" body="An owner or cashier assigned to this store can take payments." />;
   }
   const db = await getDb();
+  if (await circleNewInvoiceBlocked(db, actor.storeId)) return <EmptyState title="New checkout uses Circle Testnet USDC" body="Sign out and use your provisioned Circle Testnet workspace. The legacy shop remains available for historical records." />;
   const [products, shift, store] = await Promise.all([
     listProducts(db, actor),
     getOpenShift(db, actor),

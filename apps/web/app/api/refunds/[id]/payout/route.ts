@@ -17,6 +17,9 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     if (ctx.actor.role !== "owner") {
       return errorResponse("FORBIDDEN", "Only the owner can submit refunds", 403);
     }
+    if (ctx.actor.storeId === "store_circle_testnet") {
+      return errorResponse("FORBIDDEN", "Circle workspace refunds require its own verified merchant wallet; shared legacy payout credentials cannot be used.", 403);
+    }
     const network = resolveNetwork();
     const payoutSecret = process.env.TESTNET_PAYOUT_SECRET;
     if (

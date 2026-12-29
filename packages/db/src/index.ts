@@ -11,3 +11,5 @@ export * from "./developers.js";
 export * from "./reports.js";
 export * from "./seed.js";
 export * from "./indexer.js";
+
+export * from "./circle-workspace.js";

@@ -12,6 +12,7 @@ import {
 import type { Db } from "./client.js";
 import { audit, newId } from "./auth.js";
 import { getFxRate } from "./config.js";
+import { circleNewInvoiceBlocked } from "./circle-workspace.js";
 import { getInvoiceById, getInvoiceByIdRow, getInvoiceByPublicToken, loadInvoiceLines } from "./invoices.js";
 import { mapInvoice, mapQuote, type InvoiceRecord, type QuoteRecord } from "./types.js";
 
@@ -92,6 +93,7 @@ export async function updateInvoiceDraft(
 export async function publishInvoice(db: Db, actor: Actor, invoiceId: string): Promise<InvoiceRecord> {
   assertCan(actor, "invoice:create");
   const existing = await getInvoiceById(db, actor, invoiceId);
+  if (await circleNewInvoiceBlocked(db, existing.storeId)) throw new DomainError("FORBIDDEN", "New payment links use the Circle Testnet workspace. Existing published invoice history is unchanged.");
   assertTransitionInvoice(existing.status, "open");
   if (!existing.contractId) {
     throw new DomainError(
