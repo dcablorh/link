@@ -3,14 +3,16 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Badge, Button, Card, Money, Notice, StatusBadge, inputClass, formatMoney } from "@sottolink/ui";
-import { ApiError, apiSend, parseAmountToMinor } from "@/lib/client";
+import { ApiError, apiSend } from "@/lib/client";
 import { CopyButton } from "./CopyButton";
+import { isRefundAddress, validateRefundAmount } from "@/lib/refund-validation";
 
 interface PaymentOption {
   id: string;
   invoiceId: string;
   invoiceLabel: string;
   appliedMinor: string;
+  remainingMinor: string;
   txHash: string;
   assetCode: string;
   assetIssuer: string | null;
@@ -57,6 +59,9 @@ export function RefundsClient({
   const [notice, setNotice] = useState<string | null>(null);
 
   const selected = payments.find((p) => p.id === paymentId);
+  const addressError = isRefundAddress(destination) ? null : "Enter a valid Stellar address starting with G or M.";
+  const amountCheck = selected ? validateRefundAmount(amount, assetDecimals, selected.assetCode, selected.remainingMinor) : null;
+  const invalidRequest = !selected || !amountCheck || !!amountCheck.error || !!addressError || reason.trim().length < 3 || BigInt(selected.remainingMinor) <= 0n;
 
   async function submitRequest(e: React.FormEvent) {
     e.preventDefault();
@@ -64,9 +69,10 @@ export function RefundsClient({
     setNotice(null);
     if (!canRequest || busy) return;
     if (!selected) return setError("Select a verified payment to refund against.");
-    const minor = parseAmountToMinor(amount, assetDecimals);
-    if (!minor || BigInt(minor) <= 0n) return setError(`Enter a valid ${selected.assetCode} amount.`);
-    if (destination.trim().length < 20) return setError("Enter the destination Stellar address.");
+    const checked = validateRefundAmount(amount, assetDecimals, selected.assetCode, selected.remainingMinor);
+    const minor = checked.minor;
+    if (!minor || checked.error) return setError(checked.error ?? `Enter a valid ${selected.assetCode} amount.`);
+    if (addressError) return setError(addressError);
     if (reason.trim().length < 3) return setError("Add a refund reason.");
     setBusy("request");
     try {
@@ -128,27 +134,39 @@ export function RefundsClient({
                 <select id="refund-payment" className={inputClass} value={paymentId} onChange={(e) => setPaymentId(e.target.value)}>
                   {payments.map((p) => (
                     <option key={p.id} value={p.id}>
-                      {p.invoiceLabel} · {formatMoney(p.appliedMinor, assetDecimals)} {p.assetCode} · {p.txHash.slice(0, 10)}…
+                      {p.invoiceLabel.replace(/^Invoice /, "#")} · {formatMoney(p.appliedMinor, assetDecimals)} {p.assetCode}
                     </option>
                   ))}
                 </select>
+                {selected ? <p className="mt-1 text-[13px] text-muted [overflow-wrap:anywhere]">
+                  {selected.invoiceLabel} · {formatMoney(selected.appliedMinor, assetDecimals)} {selected.assetCode} · Transaction {selected.txHash.slice(0, 10)}…
+                </p> : null}
               </div>
               <div>
                 <label htmlFor="refund-amount" className="mb-1 block text-[13px] font-medium">
                   Amount ({selected?.assetCode ?? "asset"})
                 </label>
-                <input id="refund-amount" className={inputClass} inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="e.g. 5.00" />
+                <input id="refund-amount" className={inputClass} inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="e.g. 5.00"
+                  aria-invalid={amount !== "" && !!amountCheck?.error}
+                  aria-describedby={amount !== "" && amountCheck?.error ? "refund-amount-limit refund-amount-error" : "refund-amount-limit"} />
+                {selected ? <p id="refund-amount-limit" className="mt-1 text-[13px] text-muted">
+                  Available to refund for this invoice: {formatMoney(selected.remainingMinor, assetDecimals)} {selected.assetCode}
+                </p> : null}
+                {amount !== "" && amountCheck?.error ? <p id="refund-amount-error" className="mt-1 text-[13px] text-danger">{amountCheck.error}</p> : null}
               </div>
               <div>
                 <label htmlFor="refund-destination" className="mb-1 block text-[13px] font-medium">Destination Stellar address</label>
-                <input id="refund-destination" className={inputClass} value={destination} onChange={(e) => setDestination(e.target.value)} placeholder="G… or M…" />
+                <input id="refund-destination" className={inputClass} value={destination} onChange={(e) => setDestination(e.target.value)} placeholder="G… or M…"
+                  aria-invalid={destination !== "" && !!addressError}
+                  aria-describedby={destination !== "" && addressError ? "refund-destination-error" : undefined} />
+                {destination !== "" && addressError ? <p id="refund-destination-error" className="mt-1 text-[13px] text-danger">{addressError}</p> : null}
               </div>
               <div className="sm:col-span-2">
                 <label htmlFor="refund-reason" className="mb-1 block text-[13px] font-medium">Reason</label>
                 <input id="refund-reason" className={inputClass} value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Customer returned an item" maxLength={300} />
               </div>
               <div className="sm:col-span-2">
-                <Button type="submit" disabled={busy !== null}>
+                <Button type="submit" disabled={busy !== null || invalidRequest}>
                   {busy === "request" ? "Submitting…" : "Request refund"}
                 </Button>
               </div>

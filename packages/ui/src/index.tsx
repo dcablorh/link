@@ -208,7 +208,7 @@ export function EmptyState({
 }
 
 export const inputClass =
-  "sl-control min-h-[44px] w-full rounded-ctl border border-line bg-surface px-3 text-sm text-ink placeholder:text-muted/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent";
+  "sl-control min-h-[44px] w-full rounded-ctl border border-line bg-surface px-3 text-sm text-ink placeholder:text-muted placeholder:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent";
 
 export const labelClass = "mb-1 block text-[13px] font-medium text-ink";
 
@@ -273,7 +273,7 @@ export function Stat({
     <Card tone="cloud" className={cx("p-4 sm:p-5", emphasis && "sl-metric-emphasis !border-accent/30 !bg-[#edf4f6]")}>
       <p className="text-[13px] font-medium text-muted">{label}</p>
       <p className="mt-1 break-words text-xl font-semibold tabular-nums text-ink [overflow-wrap:anywhere] sm:text-2xl">{value}</p>
-      {hint ? <p className="mt-1 text-[13px] text-muted">{hint}</p> : null}
+      {hint ? <p className="mt-1 text-[13px] text-muted [overflow-wrap:anywhere]">{hint}</p> : null}
     </Card>
   );
 }

@@ -139,8 +139,13 @@ export function PosClient({
     setQuickAmount("");
   }
 
+  function clearQuickAmountError() {
+    setError(prev => prev === "Enter an amount like 25 or 25.50" ? null : prev);
+  }
+
   function keypad(key: string) {
     if (editDisabled) return;
+    clearQuickAmountError();
     if (key === "C") return setQuickAmount("");
     setQuickAmount(prev => {
       if (key === "." && prev.includes(".") || prev.length >= 10) return prev;
@@ -322,7 +327,7 @@ export function PosClient({
           <h2 className="text-base font-semibold">Quick amount</h2>
           <p className="mt-1 text-[13px] text-muted">Enter a custom GHS amount or use the keypad.</p>
           <div className="mt-2 flex items-center gap-2">
-            <input aria-label="Quick amount in GHS" className={inputClass} inputMode="decimal" disabled={editDisabled} value={quickAmount} onChange={(e) => setQuickAmount(e.target.value)} placeholder="0.00" />
+            <input aria-label="Quick amount in GHS" className={inputClass} inputMode="decimal" disabled={editDisabled} value={quickAmount} onChange={(e) => { clearQuickAmountError(); setQuickAmount(e.target.value); }} placeholder="0.00" />
             <Button variant="secondary" onClick={addQuickAmount} disabled={editDisabled}>Add</Button>
           </div>
           <div className="mt-2 grid grid-cols-3 gap-2">

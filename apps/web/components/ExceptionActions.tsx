@@ -47,12 +47,17 @@ export function ExceptionActions({ exceptionId, canResolve }: { exceptionId: str
       </label>
       <textarea
         id={`note-${exceptionId}`}
-        className={inputClass + " min-h-[64px] py-2"}
+        className={inputClass + " py-2"}
+        rows={4}
+        style={{ minHeight: 112 }}
+        aria-describedby={`note-hint-${exceptionId}`}
         value={note}
         onChange={(e) => setNote(e.target.value)}
         maxLength={300}
-        placeholder="e.g. Contacted customer; excess to be refunded separately"
       />
+      <p id={`note-hint-${exceptionId}`} className="text-[13px] text-muted">
+        For example: Contacted customer; excess to be refunded separately.
+      </p>
       {error ? <Notice tone="danger">{error}</Notice> : null}
       <div className="flex flex-wrap gap-2">
         <Button size="sm" onClick={() => submit("resolve")} disabled={busy !== null}>

@@ -15,6 +15,7 @@ import {
 } from "@sottolink/db";
 import { formatUsdc } from "@/lib/client";
 import { assetCode as formatAssetCode, paymentView } from "@/lib/view";
+import { assetDetails, isReviewOnly } from "@/lib/display";
 
 export const dynamic = "force-dynamic";
 
@@ -27,7 +28,7 @@ export default async function DashboardPage() {
   const report = can(actor, "report:read") ? await getDailyReport(db, actor, { fromMs: now - 86_400_000, toMs: now + 60_000 }) : null;
   const invoices = await listInvoices(db, actor, { limit: 8 });
   const payments = (await listPayments(db, actor, 5)).map(paymentView);
-  const openExceptions = (await listExceptions(db, actor)).filter((e) => e.status === "open");
+  const openExceptions = (await listExceptions(db, actor)).filter((e) => e.status === "open" && !isReviewOnly(e));
   const refunds = await listRefunds(db, actor).catch(() => []);
   const pendingRefunds = refunds.filter((r) => r.status === "pending_approval" || r.status === "approved");
   const openInvoices = await listInvoices(db, actor, { limit: 200 });
@@ -137,7 +138,7 @@ export default async function DashboardPage() {
                   {invoices.map((inv) => (
                     <tr key={inv.id} className="border-b border-line last:border-0">
                       <td className="px-5 py-3">
-                        <span className="font-medium">{inv.publicToken.slice(5, 12)}</span>
+                        <span className="font-medium">{inv.publicToken.slice(5, 13)}</span>
                         <span className="block text-[12px] text-muted">#{inv.invoiceSeq.toString()}</span>
                       </td>
                       <td className="px-5 py-3 text-muted">{inv.customerName ?? "—"}</td>
@@ -182,11 +183,12 @@ export default async function DashboardPage() {
                 {payments.map((p) => (
                   <li key={p.id} className="px-5 py-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <Money amount={p.appliedMinor} decimals={7} code={assetCode} />
+                      <span className="text-sm"><span className="mr-1 text-muted">Received</span><Money amount={p.amountMinor} decimals={7} code={assetDetails(p.assetKey).code} /></span>
                       <Badge tone={p.outcome === "allocated" ? "success" : p.outcome === "exception" ? "warning" : "danger"}>
                         {p.outcomeReason ?? p.outcome}
                       </Badge>
                     </div>
+                    <p className="mt-1 text-[13px]"><span className="mr-1 text-muted">Applied</span><Money amount={p.appliedMinor} decimals={7} code={assetDetails(p.assetKey).code} /></p>
                     <p className="mt-1 truncate font-mono text-[12px] text-muted" title={p.txHash}>
                       {p.txHash.slice(0, 18)}…
                     </p>

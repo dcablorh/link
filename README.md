@@ -117,7 +117,7 @@ We only claim what the code really does. Here is what is not real or not finishe
 - **Editing a saved product is not built.** Owners and cashiers can add products to the catalog and archive them. To change a product's name or price, archive it and add a new one.
 
 - **A discount cannot be bigger than the amount it is taken from.** If a line discount is bigger than that line, or the invoice discount is bigger than the amount left after line discounts, the form shows a message next to that discount and will not save or publish. The server refuses the same amounts. A discount equal to the full amount can be saved as a draft, but it cannot be published because the total is zero. The cashier checkout does not offer a discount box.
-- **Rejected payments stay on the review list.** A payment that was sent to the wrong place, or that could not be matched to an invoice, is shown on Payments and on Exceptions. It is not credited, and it is not removed.
+- **Rejected payments stay on the review list.** A payment that was sent to the wrong place, or that could not be matched to an invoice, is shown on Payments and on Exceptions. It is not credited, and it is not removed. Payments that were turned away are listed separately from those still waiting for review.
 - **Cashiers can add and archive products.** Accountants cannot change the catalog.
 
 See [`docs/STELLAR_2026.md`](docs/STELLAR_2026.md), [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md), and [`docs/BUILD_STATUS.md`](docs/BUILD_STATUS.md) for full details.

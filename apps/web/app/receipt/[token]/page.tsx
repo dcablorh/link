@@ -4,6 +4,7 @@ import { BrandMark, BrandIcon } from "@/components/BrandIcon";
 import { Card } from "@sottolink/ui";
 import { getDb, getReceiptByPublicId } from "@sottolink/db";
 import { DomainError } from "@sottolink/domain";
+import { receiptTime } from "@/lib/display";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Receipt — SottoLink" };
@@ -53,9 +54,9 @@ export default async function ReceiptPage({ params }: { params: Promise<{ token:
                 <dt className="text-muted">Ledger</dt>
                 <dd className="tabular-nums">{receipt.ledgerSequence}</dd>
               </div>
-              <div className="flex justify-between gap-3 border-b border-line pb-2">
-                <dt className="text-muted">Ledger close time</dt>
-                <dd>{new Date(Number(receipt.ledgerCloseTimeMs)).toLocaleString()} <span className="text-[12px] text-muted">({receipt.ledgerCloseTimeMs} ms)</span></dd>
+              <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 border-b border-line pb-2">
+                <dt className="text-muted">Ledger close time (UTC)</dt>
+                <dd className="min-w-0 [overflow-wrap:anywhere]"><time dateTime={receiptTime(receipt.ledgerCloseTimeMs)}>{receiptTime(receipt.ledgerCloseTimeMs)}</time> <span className="block text-[12px] text-muted">({receipt.ledgerCloseTimeMs} ms)</span></dd>
               </div>
               <div className="border-b border-line pb-2">
                 <dt className="text-muted">Transaction hash</dt>
@@ -64,9 +65,9 @@ export default async function ReceiptPage({ params }: { params: Promise<{ token:
                   View on Stellar Expert
                 </a>
               </div>
-              <div className="flex justify-between gap-3">
-                <dt className="text-muted">Receipt issued</dt>
-                <dd>{new Date(Number(receipt.issuedAtMs)).toLocaleString()}</dd>
+              <div className="flex flex-wrap justify-between gap-x-3 gap-y-1">
+                <dt className="text-muted">Receipt issued (UTC)</dt>
+                <dd className="min-w-0 [overflow-wrap:anywhere]"><time dateTime={receiptTime(receipt.issuedAtMs)}>{receiptTime(receipt.issuedAtMs)}</time></dd>
               </div>
             </dl>
             <p className="mt-5 text-[12px] text-muted">
